@@ -341,6 +341,11 @@ def c_backup(a):
 
 
 def c_test(a):
+    try:
+        import pytest  # noqa: F401
+    except ImportError:
+        out("pytest is not installed in this Python. Run: pip install -e .   (from the jarvis folder)")
+        return 1
     return subprocess.call([sys.executable, "-m", "pytest", "-q", *a], cwd=ROOT)
 
 
