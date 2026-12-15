@@ -1,6 +1,6 @@
 ---
 name: capture
-description: Files whatever the user throws at it: a task, idea, note, reminder, fact about himself, decision, or project update. Use when a Telegram or chat message states something to remember, do, or track rather than asking a question.
+description: Files whatever the user throws at it: a task, idea, note, reminder, fact about himself, decision, or project update. Use when a message states something to remember, do, or track rather than asking a question.
 ---
 
 # Capture

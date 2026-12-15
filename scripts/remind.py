@@ -6,7 +6,7 @@ CLI (what Claude runs):
   python scripts/remind.py add 2026-11-12T09:00 "check WVU email" --repeat weekdays     (daily, weekdays, weekly)
   python scripts/remind.py list
   python scripts/remind.py cancel <id>
-Times without an offset are America/New_York.
+Times without an offset are in the time zone from data/profile.json ("timezone").
 """
 import json
 import sys
@@ -16,7 +16,18 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 FILE = Path(__file__).resolve().parent.parent / "data" / "reminders.json"
-TZ = ZoneInfo("America/New_York")
+
+def _tz():
+    """The user's time zone from data/profile.json ("timezone"), else America/New_York."""
+    try:
+        import json
+        name = json.loads((Path(__file__).resolve().parent.parent / "data" / "profile.json").read_text(encoding="utf-8")).get("timezone")
+        return ZoneInfo(name or "America/New_York")
+    except Exception:  # no profile yet, or an unknown zone name
+        return ZoneInfo("America/New_York")
+
+
+TZ = _tz()
 
 
 def _load():

@@ -14,7 +14,7 @@ description: Builds data/brief.md, the morning one-pager covering tasks, reminde
    1. TOP 3: the three things that matter most today, one line each with why
    2. TIMED: calendar events, reminders and tracker items due today, with times. Flag two things at the same hour. Overdue items: one line with the count and the newest three
    3. JOB SEARCH: top 3 packets to submit, drafts waiting, interviews, new strong matches (one line each)
-   4. SCHOOL: upcoming WVU dates within 14 days, if any are on file
+   4. SCHOOL: upcoming school dates within 14 days, if any are on file
    5. OPEN TASKS: from tasks.md, due-dated first, cap at 8
 5. If a section is empty, omit it.
 

@@ -34,7 +34,18 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "data" / "memory"
 DB = DIR / "memory.db"
-TZ = ZoneInfo("America/New_York")
+
+def _tz():
+    """The user's time zone from data/profile.json ("timezone"), else America/New_York."""
+    try:
+        import json
+        name = json.loads((Path(__file__).resolve().parent.parent / "data" / "profile.json").read_text(encoding="utf-8")).get("timezone")
+        return ZoneInfo(name or "America/New_York")
+    except Exception:  # no profile yet, or an unknown zone name
+        return ZoneInfo("America/New_York")
+
+
+TZ = _tz()
 KINDS = ("fact", "preference", "decision", "project", "note")
 TAGS = ("stated", "verified", "assumed")
 SOURCES = ("user", "email", "web", "file", "inference")

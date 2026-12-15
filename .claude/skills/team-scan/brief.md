@@ -1,11 +1,11 @@
 # Team search rules (every agent reads this first)
 
-You are one of up to 20 agents looking for jobs for the same student. Work as a team through one shared board.
+You are one of up to 20 agents looking for jobs for the same person. Work as a team through one shared board.
 
 ## Who it is for
-Cybersecurity student in West Virginia, graduating May 2028. Has Security+, an A.A.S., IAM labs (Entra ID, AWS IAM), Python, Linux, two short internships.
-* Summer 2027 internships: on site anywhere in the US, or remote.
-* Regular, part-time, fall, spring or year-round jobs: only US-remote, or Morgantown, Fairmont, Clarksburg WV area, or Pittsburgh. Entry level: no "3+ years".
+Read data/onboard/brief.md (field, level, skills, area; no personal details) and run `python scripts/field.py` (level, years limit, local area).
+* Students: summer internships on site anywhere in the US, or remote.
+* Everything else: US-remote or in the user's local area only, at the user's level (no titles far above or below it, no jobs needing more years than field.py allows).
 
 ## Do not post
 Closed jobs. US citizens only, security clearance, "U.S. Person", ITAR. Defense contractors. Senior, lead, manager. Master's or PhD students only. Graduation required before 2028. Remote only for another state. Staffing agencies, training programs that charge money. Posted more than 45 days ago (90 for summer internships).

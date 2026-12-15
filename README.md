@@ -4,6 +4,8 @@ A personal chief of staff built on [Claude Code](https://docs.claude.com/en/docs
 
 It prepares, you decide. Jarvis never sends email, submits applications, pays, signs, creates accounts or trades. A hook enforces this.
 
+**New here? Read the [user guide](docs/USER_GUIDE.md)**: install, setup from your resume, daily use, scheduling, phone access, safety and troubleshooting.
+
 ## Features
 - **Job search:** scans employer boards (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable and more), JobSpy (Indeed, Glassdoor), RSS feeds and GitHub internship lists. Filters dealbreakers, scores fit with a fixed formula, and dedupes against a SQLite tracker.
 - **Application packets:** a tailored resume and cover letter for each strong match. Every claim must trace back to your master resume, and a checker blocks anything that doesn't.
