@@ -6,7 +6,7 @@ argument-hint: [tracker id]
 
 # Interview prep for $0
 
-APP FOLDER: run `python scripts/apply_state.py $0 dir` to get the folder path (folders are named "<Company> - <Job Title>").
+APP FOLDER: run `python scripts/applied.py --find $0` to get the folder path (folders are named "<Company> - <Job Title>").
 
 ## Steps
 1. Read the tracker row $0, data/master_resume.md, data/profile.json.

@@ -96,7 +96,7 @@ def run_checks():
         prof = (ROOT / "data" / "profile.json").read_text()
         nulls = len(re.findall(r'": null', prof))
         if nulls:
-            r.append(("WARN", "profile.json", f"{nulls} answers still null. apply-assist will halt on them."))
+            r.append(("WARN", "profile.json", f"{nulls} answers still null. Packets will mark those questions OWNER TO ANSWER."))
     except Exception:
         r.append(("WARN", "profile.json", "missing"))
     try:

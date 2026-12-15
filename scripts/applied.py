@@ -11,6 +11,7 @@
   python scripts/applied.py <id>             move one packet into its applied/ folder
   python scripts/applied.py --sync           move every packet to the folder its tracker status belongs in
   python scripts/applied.py --where "<title>" print the folder a new packet for that title belongs in
+  python scripts/applied.py --find <id>      print the existing packet folder for a tracker id
   python scripts/applied.py --migrate        move packets from the old flat layout into the kind folders
   python scripts/applied.py --folder <id>    print the full folder for a new packet, level prefix included
   python scripts/applied.py --relevel        rename open packets to their current freshness level
@@ -174,6 +175,13 @@ def main(argv):
     if argv[0] == "--where" and len(argv) > 1:
         print(rel(APPS / kind_of(" ".join(argv[1:]))))
         return 0
+    if argv[0] == "--find" and len(argv) > 1:  # the existing packet folder for a tracker id
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,60}", argv[1]):
+            print("bad tracker id")
+            return 2
+        d = find(argv[1])
+        print(rel(d) if d else f"no packet folder for {argv[1]}")
+        return 0 if d else 1
     if argv[0] == "--migrate":
         for p in migrate():
             print(f"moved -> {rel(p)}")

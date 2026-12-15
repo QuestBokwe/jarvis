@@ -36,7 +36,7 @@ data/          your personal data (git-ignored, created by you)
    This sets up `data/` and writes `data/master_resume.md`. Check that file: every tailored resume is built only from it.
 4. In Claude, say **"onboard me"**. See [Onboarding](#onboarding) below.
 5. Optional: copy `.env.example` to `.env` for a local model or a USAJOBS key.
-6. Optional: connect Gmail and job boards under Settings, Connectors in Claude. Add Playwright with `claude mcp add playwright npx @playwright/mcp@latest`.
+6. Optional: connect Gmail and job boards under Settings, Connectors in Claude.
 7. Check the setup with `python scripts/preflight.py`, then run the tests with `python -m pytest -q`.
 
 ## Scheduled jobs

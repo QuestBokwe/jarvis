@@ -28,34 +28,17 @@ class Sandbox(unittest.TestCase):
                               capture_output=True, text=True)
 
 
-class ApplyState(Sandbox):
-    ID = "acme-soc-260101"
-
-    def state(self):
-        return json.loads((self.root / "data" / "applications" / self.ID / "apply-state.json").read_text())
-
-    def test_progress_survives_and_resumes(self):
-        self.run_script("apply_state.py", self.ID, "start", "workday", "https://x.example/job/1")
-        self.run_script("apply_state.py", self.ID, "page", "2", "My", "Experience")
-        self.run_script("apply_state.py", self.ID, "filled", "profile", "First", "name")
-        self.run_script("apply_state.py", self.ID, "filled", "profile", "First", "name")  # no duplicate
-        s = self.state()
-        self.assertEqual((s["page"], s["page_title"], s["ats"]), (2, "My Experience", "workday"))
-        self.assertEqual(len(s["filled"]), 1)
-        self.assertEqual(s["filled"][0], {"page": 2, "field": "First name", "source": "profile"})
-
-    def test_halt_sets_blocked_and_replaces_same_field(self):
-        self.run_script("apply_state.py", self.ID, "halt", "GPA", "::", "school not stated")
-        self.run_script("apply_state.py", self.ID, "halt", "GPA", "::", "still unknown")
-        s = self.state()
-        self.assertEqual(s["status"], "blocked")
-        self.assertEqual([h["reason"] for h in s["halts"]], ["still unknown"])
-
-    def test_rejects_bad_input(self):
-        self.assertNotEqual(self.run_script("apply_state.py", "../../etc", "show").returncode, 0)
-        self.assertNotEqual(self.run_script("apply_state.py", "no-such-app-000", "show").returncode, 0)
-        self.assertNotEqual(self.run_script("apply_state.py", self.ID, "status", "submitted").returncode, 0)
-        self.assertNotEqual(self.run_script("apply_state.py", self.ID, "filled", "guessed", "GPA").returncode, 0)
+class FindPacket(Sandbox):
+    """interview-prep finds a packet folder by tracker id (was apply_state.py dir, removed with apply-assist)."""
+    def test_find_by_tracker_id(self):
+        d = self.root / "data" / "applications" / "jobs" / "Acme - SOC Analyst"
+        d.mkdir(parents=True)
+        (d / "job.md").write_text("# Acme\nTracker id: acme-soc-260102\n", encoding="utf-8")
+        r = self.run_script("applied.py", "--find", "acme-soc-260102")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Acme - SOC Analyst", r.stdout)
+        self.assertEqual(self.run_script("applied.py", "--find", "nope-000").returncode, 1)
+        self.assertEqual(self.run_script("applied.py", "--find", "../../etc").returncode, 2)
 
 
 class Tracker(Sandbox):

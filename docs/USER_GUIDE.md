@@ -50,7 +50,6 @@ It works for any field (accounting, nursing, marketing, software, trades...) and
 | A computer | Windows 10 (1809+) or 11, macOS 13+, or Linux (Ubuntu 20.04+, Debian 10+). 4 GB RAM or more. |
 | Python 3.12 or newer | [python.org/downloads](https://www.python.org/downloads/). On Windows, tick "Add python.exe to PATH" during install. |
 | Git | To download Jarvis. Windows: [Git for Windows](https://git-scm.com/download/win) (also recommended by Claude Code). |
-| Optional: Node.js 18+ | Only for `apply-assist`, which fills application forms in a browser (Playwright). |
 | Optional: GnuPG | Only for encrypted off-computer backups. |
 
 Claude Code is available in [Anthropic's supported countries](https://www.anthropic.com/supported-countries). Requirements from the [Claude Code setup page](https://code.claude.com/docs/en/setup), checked 2026-12-14.
@@ -149,7 +148,7 @@ Run `claude` in the `jarvis` folder and type in plain English. Claude picks the 
 | `research: is a PMP worth it for me?` | One-page answer with sources |
 | `weekly review` | Funnel numbers, what worked, next week's plan |
 
-**Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, apply-assist, batch-apply, follow-ups, interview-prep, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
+**Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
 
 Some skills from the original owner are optional and can be ignored or deleted: `school-watch` (one university), `trade-journal`, `dropship-ops`.
 
@@ -223,7 +222,7 @@ For every job scoring 70+, Jarvis builds a folder under `data/applications/inter
 
 **Then you apply yourself:**
 1. Read the packet. `python scripts/packet_audit.py` lists every packet ready to submit.
-2. Open the employer's link in `job.md` and apply. Optional: `apply-assist` fills the form in a browser and stops before Submit; you click Submit.
+2. Open the employer's link in `job.md` and apply, copying from the packet. `batch-apply` can prepare several packets at once into one review list.
 3. Tell Jarvis: `I applied to <company>`, or run `python scripts/tracker.py update <id> status=applied date_applied=YYYY-MM-DD`. The packet moves to `applied/`.
 
 Form questions Jarvis cannot answer from your files are marked `OWNER TO ANSWER`. `python scripts/answers.py open` lists them; answer once (`python scripts/answers.py add <topic> "<your answer>"`) and every packet can use it.
@@ -383,7 +382,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 ## 20. FAQ
 
-**Does it apply for me?** No. It prepares everything and can fill a form, but you press Submit.
+**Does it apply for me?** No. It prepares the resume, cover letter and answers; you fill in and submit the form yourself.
 
 **Can it send emails?** No. It writes drafts in your Gmail; you send them.
 
