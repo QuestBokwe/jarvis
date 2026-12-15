@@ -142,7 +142,7 @@ def finish_packets(res, secs, turns, task):
         room = secs - used
         if res["status"] != "ok" or not left or room < 600:
             break
-        n = agents()
+        n = fit_to_memory(agents())[0]
         how = ("Build them in parallel: up to {n} agents at a time, one id each, each told to read "
                ".claude/skills/team-scan/packet-brief.md and follow it for its id. ".format(n=n) if n > 1 else "")
         prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
@@ -188,6 +188,46 @@ def agents():
         return 10
 
 
+GB_PER_AGENT = 0.5  # each agent plus its searches; 10 agents on a PC with 1 GB free got the scan killed (2026-12-15)
+
+
+def free_memory_gb():
+    """Memory the computer can still give out, in GB. None when it can't be read (then no limit)."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            class Status(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            s = Status()
+            s.dwLength = ctypes.sizeof(Status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)):
+                return s.ullAvailPhys / 1024 ** 3
+            return None
+        for line in Path("/proc/meminfo").read_text().splitlines():  # Linux
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1024 ** 2
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None  # macOS and anything else: no check
+
+
+def fit_to_memory(n, free_gb="check"):
+    """Shrink the team so it fits in free memory. Returns (agents, note or "")."""
+    free_gb = free_memory_gb() if free_gb == "check" else free_gb
+    if free_gb is None or n <= 1:
+        return n, ""
+    room = max(1, int(free_gb / GB_PER_AGENT))
+    if room >= n:
+        return n, ""
+    return room, (f"Only {free_gb:.1f} GB of memory is free, so this scan uses {room} agent(s) instead of {n}. "
+                  "Close browser tabs or other apps for a bigger team.")
+
+
 def team_words(n=None):
     n = agents() if n is None else n
     return "Solo mode: 1 agent, you do every step yourself." if n == 1 else f"Team mode with {n} agents."
@@ -206,7 +246,10 @@ def main(task):
 def _main(task):
     prompt, out_file = TASKS[task]
     if task == "scout":
-        prompt = f"{prompt} {team_words()}"
+        n, note = fit_to_memory(agents())
+        if note:
+            print(note, flush=True)
+        prompt = f"{prompt} {team_words(n)}"
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
     if task == "scout":

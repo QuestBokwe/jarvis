@@ -25,6 +25,17 @@ def test_team_size(monkeypatch, tmp_path):
     assert "Solo mode" in run_task.team_words(1) and "Team mode with 10 agents" in run_task.team_words(10)
 
 
+def test_team_shrinks_when_memory_is_low():
+    assert run_task.fit_to_memory(10, free_gb=8) == (10, "")
+    n, note = run_task.fit_to_memory(10, free_gb=1.1)
+    assert n == 2 and "1.1 GB" in note and "instead of 10" in note
+    assert run_task.fit_to_memory(10, free_gb=0.2)[0] == 1  # never zero
+    assert run_task.fit_to_memory(10, free_gb=None) == (10, "")  # unknown: no limit
+    assert run_task.fit_to_memory(1, free_gb=0.1) == (1, "")
+    free = run_task.free_memory_gb()
+    assert free is None or free > 0
+
+
 def test_split_shares_jobs_without_duplicates(tmp_path):
     a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
     jobs = [{"company": f"Co{i}", "role": "Operations Coordinator", "url": f"https://x/{i}"} for i in range(7)]
