@@ -2,8 +2,8 @@
 """Reminder store for Jarvis. Claude adds reminders, daily.py run writes them to data/notifications.md.
 
 CLI (what Claude runs):
-  python scripts/remind.py add 2026-11-12T15:00 "call WVU enrollment"
-  python scripts/remind.py add 2026-11-12T09:00 "check WVU email" --repeat weekdays     (daily, weekdays, weekly)
+  python scripts/remind.py add 2026-11-12T15:00 "call the recruiter"
+  python scripts/remind.py add 2026-11-12T09:00 "check email" --repeat weekdays     (daily, weekdays, weekly)
   python scripts/remind.py list
   python scripts/remind.py cancel <id>
 Times without an offset are in the time zone from data/profile.json ("timezone").

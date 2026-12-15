@@ -134,7 +134,7 @@ class Drill(Temp):
         first = drill.pick(bank, st)
         self.assertIn("gap", bank[first]["tags"])
         drill.next_question()
-        self.assertIn("/got", drill.answer())
+        self.assertIn("practice got", drill.answer())
         self.assertIn("Box 1", drill.grade("ok", date(2026, 12, 1)))  # new card: box 0 -> 1
         _, st = drill.load()
         self.assertEqual(st["cards"][first]["due"], "2026-12-02")
@@ -143,7 +143,7 @@ class Drill(Temp):
         self.assertIn("Box 1", drill.grade("miss", date(2026, 12, 2)))
         _, st = drill.load()
         self.assertEqual(st["cards"][first]["missed"], 1)
-        self.assertEqual(drill.grade("ok"), "No question open. /q for one.")
+        self.assertEqual(drill.grade("ok"), "No question open. Run: jarvis practice")
 
 
 class Funnel(Temp):

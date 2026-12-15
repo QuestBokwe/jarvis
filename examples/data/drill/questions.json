@@ -1,32 +1,201 @@
 [
- {"id": "siem1", "tags": ["siem", "gap"], "q": "A SIEM fires: 40 failed logons (4625) for one account in 5 minutes, then a success (4624). Walk through your triage.", "a": "Check the source IP and host (one IP or many, internal or external, known VPN or not). Check the logon type (3 network, 10 RDP). Was it the real user (ask them, check MFA logs, normal hours and location)? Look at what the account did after the 4624. If unexplained: disable the account or reset the password and revoke sessions, block the IP, scope other accounts hit from the same IP, then document it in the ticket."},
- {"id": "siem2", "tags": ["siem", "gap"], "q": "What is the difference between a false positive and a true positive that is benign? Give an example of each.", "a": "False positive: the rule fired but the activity it looks for did not happen (a 'malware' alert on a hash that is a known clean file). Benign true positive: the activity really happened but was allowed (an admin running a scanner during an approved pen test). You tune false positives by fixing the rule; you suppress benign true positives with a scoped exception, not by deleting the rule."},
- {"id": "siem3", "tags": ["siem", "gap"], "q": "Name four Windows Security event IDs a SOC analyst should know and what each means.", "a": "4624 successful logon, 4625 failed logon, 4720 user account created, 4728/4732 member added to a security group (global/local), 4740 account locked out, 1102 audit log cleared, 4672 special privileges assigned at logon. Any four of these."},
- {"id": "siem4", "tags": ["siem", "gap"], "q": "A detection rule is too noisy and analysts ignore it. How do you tune it without blinding yourself?", "a": "Find what drives the noise (top hosts, users, processes). Exclude only the specific, verified benign pattern (a named service account on named hosts), never a whole user or subnet. Raise thresholds only with data behind them. Record the change and why, compare alert counts before and after, and re-test that the rule still fires on the real attack."},
- {"id": "soc1", "tags": ["soc", "gap"], "q": "Walk me through the incident response lifecycle.", "a": "NIST SP 800-61: Preparation; Detection and Analysis; Containment, Eradication and Recovery; Post-Incident Activity (lessons learned). In practice: confirm it is real, scope it, contain it (isolate a host, disable an account), remove the cause, restore, then write up what happened and fix the gap."},
- {"id": "soc2", "tags": ["soc", "gap"], "q": "A user reports a phishing email they clicked. What do you do in the first 30 minutes?", "a": "Get the email (headers, links, attachments) without opening it on a normal machine. Ask what they did: clicked only, entered credentials, opened a file. If credentials were entered: reset the password, revoke sessions and tokens, check MFA and sign-in logs. If a file ran: isolate the host. Search the mail system for the same sender or subject and purge copies. Block the sender domain and URL. Log the ticket."},
- {"id": "soc3", "tags": ["soc"], "q": "What is the difference between an IOC and an IOA?", "a": "An indicator of compromise is evidence something already happened (a malicious hash, IP, or domain). An indicator of attack is behavior showing an attack in progress (credential dumping from LSASS, mass file renames). IOCs are easy to change for the attacker; IOAs catch new tools doing the same thing."},
- {"id": "soc4", "tags": ["soc"], "q": "What is lateral movement and how might you spot it?", "a": "An attacker moving from the first compromised host to others. Signs: one account logging on to many hosts (4624 type 3 or 10) in a short time, PsExec or WMI remote execution, new services created remotely (7045), admin shares (C$) accessed, and Kerberos ticket anomalies."},
- {"id": "iam1", "tags": ["iam"], "q": "Explain joiner, mover, leaver, and the risk in each.", "a": "Joiner: a new hire gets access based on role (risk: too much access on day one). Mover: a role change (risk: keeping old access, called privilege creep). Leaver: departure (risk: an account left active, especially for contractors). Fix: role-based provisioning from HR as the source of truth, removal of old access on a move, same-day disable on a leave, and periodic access reviews."},
- {"id": "iam2", "tags": ["iam"], "q": "What is the difference between SAML and OIDC?", "a": "Both do single sign-on. SAML is older, XML-based, and common for enterprise web apps; the identity provider sends a signed assertion. OIDC is an identity layer on OAuth 2.0, JSON and JWT based, and common for modern web and mobile apps; it returns an ID token. OAuth 2.0 alone is authorization (access to APIs), not authentication."},
- {"id": "iam3", "tags": ["iam"], "q": "What is least privilege, and how would you apply it to a new finance hire?", "a": "Give only the access needed for the job, for as long as it is needed. For the finance hire: assign the finance role group (not copy another user), no admin rights, access to finance apps only, and time-bound elevation for anything extra, all reviewed in the next access review."},
- {"id": "iam4", "tags": ["iam"], "q": "What is an access review, and what do you do with a 'reviewer approved everything' result?", "a": "A periodic check where managers or app owners confirm each person still needs their access. Rubber-stamping is a known failure: compare against sign-in activity and role changes, flag inactive and mover accounts, require justification, and escalate when a reviewer approves everything in seconds. (Your Lab 05 did exactly this.)"},
- {"id": "iam5", "tags": ["iam"], "q": "What does Conditional Access do in Entra ID? Give a policy example.", "a": "It evaluates signals (user, group, app, device state, location, sign-in risk) and then allows, requires something (MFA, a compliant device), or blocks. Example: require MFA for all admins on every sign-in, and block legacy authentication for everyone."},
- {"id": "iam6", "tags": ["iam", "gap"], "q": "What is SCIM and why does it matter?", "a": "System for Cross-domain Identity Management: a standard REST API and schema for provisioning users and groups from an identity provider to apps. It automates create, update, and deactivate, so a leaver disabled in the IdP loses app access too, with no manual tickets."},
- {"id": "iam7", "tags": ["iam", "gap"], "q": "What is PAM and how is it different from normal IAM?", "a": "Privileged Access Management controls admin and other high-risk accounts: password vaulting and rotation, just-in-time elevation, session recording, and approval workflows. IAM covers everyone's identity and access; PAM adds extra controls for the accounts that can do the most damage."},
- {"id": "iam8", "tags": ["iam"], "q": "Explain RBAC versus ABAC.", "a": "Role-based access control grants permissions through roles (Finance Analyst). Attribute-based access control decides from attributes of the user, resource, and context (department = finance AND device compliant AND business hours). RBAC is simpler to audit; ABAC is more flexible but harder to review."},
- {"id": "iam9", "tags": ["iam"], "q": "Which MFA methods are phishing-resistant, and why are push notifications weaker?", "a": "FIDO2 security keys, passkeys, and certificate-based authentication are phishing-resistant because they are bound to the real site's origin. Push approvals can be abused through MFA fatigue (spamming prompts until the user taps Approve); number matching reduces this. SMS codes can be phished or SIM-swapped."},
- {"id": "ad1", "tags": ["ad", "gap"], "q": "What is the difference between a domain, an OU, and a security group in Active Directory?", "a": "A domain is the security boundary with its own database of users and computers. An OU is a container for organizing objects and applying Group Policy and delegation. A security group grants permissions to resources. You link GPOs to OUs and assign access through groups."},
- {"id": "ad2", "tags": ["ad", "gap"], "q": "What is Kerberoasting and how do you defend against it?", "a": "Any domain user can request a Kerberos service ticket for an account with an SPN; part of it is encrypted with that service account's password hash, so it can be cracked offline. Defend with long random passwords or group Managed Service Accounts, AES instead of RC4, least privilege on service accounts, and alerting on unusual 4769 requests (RC4 encryption type, many SPNs from one user)."},
- {"id": "ad3", "tags": ["ad"], "q": "How does Kerberos authentication work, in a few steps?", "a": "1) The user authenticates to the KDC and gets a Ticket Granting Ticket (TGT). 2) The user presents the TGT to request a service ticket for a specific service. 3) The user presents the service ticket to the service. Passwords are never sent over the network; tickets have lifetimes, and time sync matters."},
- {"id": "net1", "tags": ["network"], "q": "What happens when you type a URL into a browser and press Enter?", "a": "DNS resolves the name to an IP. The browser opens a TCP connection (three-way handshake) to port 443, then a TLS handshake verifies the certificate and sets up encryption. It sends the HTTP request, the server responds, and the browser renders the page, fetching further resources."},
- {"id": "net2", "tags": ["network"], "q": "Name the ports for SSH, DNS, RDP, LDAP, LDAPS, SMB, and HTTPS.", "a": "SSH 22, DNS 53, HTTPS 443, SMB 445, RDP 3389, LDAP 389, LDAPS 636."},
- {"id": "net3", "tags": ["network"], "q": "In Wireshark, how would you spot a port scan?", "a": "One source sending many SYN packets to many ports (or many hosts) in a short time, with RST or no reply from closed ports. Filters such as tcp.flags.syn==1 && tcp.flags.ack==0, then Statistics > Conversations to see one IP talking to many ports."},
- {"id": "vuln1", "tags": ["vuln"], "q": "A Nessus scan returns 300 findings. How do you prioritize?", "a": "Not by CVSS alone. Start with what is exploited in the wild (CISA KEV), internet-facing systems, and critical assets, then severity. Group by fix (one patch can close dozens of findings). Confirm false positives, assign owners with due dates, and rescan to verify."},
- {"id": "vuln2", "tags": ["vuln"], "q": "What is the difference between a vulnerability, a threat, and a risk?", "a": "A vulnerability is a weakness (an unpatched server). A threat is something that could exploit it (ransomware crew). Risk is the likelihood and impact of the threat exploiting the vulnerability. You reduce risk by fixing the weakness, reducing exposure, or reducing impact."},
- {"id": "cloud1", "tags": ["cloud"], "q": "In AWS IAM, what is the difference between a user, a group, a role, and a policy?", "a": "A user is a long-lived identity with credentials. A group is a collection of users for attaching policies. A role is an identity with temporary credentials that users, services, or other accounts assume. A policy is the JSON document that allows or denies actions on resources. Best practice: roles over long-lived access keys."},
- {"id": "cloud2", "tags": ["cloud"], "q": "An S3 bucket with customer data is found public. What do you do?", "a": "Block public access on the bucket (and enable account-level Block Public Access). Check CloudTrail and S3 access logs for who read the data and when. Find who made it public and why. Rotate anything exposed, involve legal or privacy if personal data was accessed, and add a guardrail (an SCP or AWS Config rule) so it cannot recur."},
- {"id": "grc1", "tags": ["grc"], "q": "What are the functions of the NIST Cybersecurity Framework 2.0?", "a": "Govern, Identify, Protect, Detect, Respond, Recover. Govern was added in version 2.0 (2024)."},
- {"id": "beh1", "tags": ["behavioral"], "q": "Tell me about a time something broke in one of your labs and how you fixed it.", "a": "Use one of your real 'What broke' sections from the portfolio. Structure: Situation (the lab and goal), Task (what you needed to work), Action (how you diagnosed it, step by step), Result (fixed, and what you would do differently). Keep it under 2 minutes. Never invent details."},
- {"id": "beh2", "tags": ["behavioral"], "q": "Why IAM or security, and why this company?", "a": "Connect a real reason (your labs: you built joiner/mover/leaver and access reviews and liked the control and audit side) to something specific about the company (its product, its customers, or a team in the posting). One specific detail beats general praise."}
+ {
+  "id": "intro",
+  "tags": [
+   "intro",
+   "gap"
+  ],
+  "q": "Tell me about yourself.",
+  "a": "Two minutes, present, past, future. Present: your current role or studies and one thing you are good at. Past: one or two experiences that led here, each with a result. Future: why this job is the next step. End by tying it to their posting. Practice it out loud until it sounds natural, not memorized."
+ },
+ {
+  "id": "why-us",
+  "tags": [
+   "motivation",
+   "gap"
+  ],
+  "q": "Why do you want to work here?",
+  "a": "Name two specific things: something about the company (a product, mission, customer or recent news you actually read) and something about the role (a responsibility from the posting). Connect each to your experience or goals. Avoid answers that would fit any company, like 'great culture'."
+ },
+ {
+  "id": "why-you",
+  "tags": [
+   "motivation",
+   "gap"
+  ],
+  "q": "Why should we hire you?",
+  "a": "Pick the posting's top three requirements and give one proof for each from your resume, with a number where you can. Finish with one thing that makes you different. Keep it under a minute."
+ },
+ {
+  "id": "weakness",
+  "tags": [
+   "self",
+   "gap"
+  ],
+  "q": "What is your greatest weakness?",
+  "a": "Choose a real weakness that is not central to the job. Say what it cost you once, what you do about it now (a habit, a tool, a course), and the result. Do not use a disguised strength like 'I work too hard'."
+ },
+ {
+  "id": "failure",
+  "tags": [
+   "behavioral",
+   "gap"
+  ],
+  "q": "Tell me about a time you failed.",
+  "a": "STAR: Situation, Task, Action, Result. Own the mistake in one sentence without blaming others. Spend most of the time on what you did to fix it and what you changed afterwards. End with proof you learned: a later situation where it went right."
+ },
+ {
+  "id": "conflict",
+  "tags": [
+   "behavioral",
+   "gap"
+  ],
+  "q": "Tell me about a disagreement with a coworker or teammate.",
+  "a": "STAR. Show you listened first, focused on the shared goal, used facts, and found a way forward (a compromise, a test, or escalating politely). The result should include the working relationship afterwards, not only who was right."
+ },
+ {
+  "id": "pressure",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Describe a time you worked under a tight deadline.",
+  "a": "STAR. Explain how you prioritized (what you cut or delayed and why), who you told early, and how you kept quality. Give the outcome and what you would plan differently next time."
+ },
+ {
+  "id": "initiative",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a time you went beyond what was asked.",
+  "a": "STAR. Pick something you started without being told: you saw a problem, proposed or built a fix, and it helped others. Quantify the result (time saved, errors cut, money, people helped)."
+ },
+ {
+  "id": "teamwork",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a successful team project and your role in it.",
+  "a": "STAR. Be clear about what YOU did versus the team. Mention how you coordinated (meetings, shared tracker, dividing work) and the measurable result."
+ },
+ {
+  "id": "leadership",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a time you led others.",
+  "a": "STAR. Leadership can be informal: organizing a group, training a new person, running an event. Show how you set direction, helped people, handled a problem, and what the group achieved."
+ },
+ {
+  "id": "learn-fast",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a time you had to learn something quickly.",
+  "a": "STAR. Name the skill or tool, how fast you had to learn it, your method (docs, a mentor, practice), and the result. This shows you can ramp up in the new role."
+ },
+ {
+  "id": "feedback",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a time you received critical feedback.",
+  "a": "STAR. Thank-and-act: you listened without arguing, asked clarifying questions, changed something specific, and later results improved. Show you seek feedback, not just accept it."
+ },
+ {
+  "id": "mistake-catch",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Tell me about a time you caught a mistake before it caused a problem.",
+  "a": "STAR. Explain what made you notice (a check you run, a number that looked off), what you did, who you told, and what would have happened otherwise. Mention any check you added so it cannot repeat."
+ },
+ {
+  "id": "difficult-customer",
+  "tags": [
+   "behavioral"
+  ],
+  "q": "Describe a time you dealt with a difficult customer or stakeholder.",
+  "a": "STAR. Stay calm, acknowledge their concern, find what they actually need, offer options within the rules, and follow up. Result: problem solved or relationship kept, ideally with a number (rating, repeat business)."
+ },
+ {
+  "id": "priorities",
+  "tags": [
+   "work-style"
+  ],
+  "q": "How do you prioritize when everything is urgent?",
+  "a": "Describe a simple method: list everything, rank by impact and deadline, confirm priorities with your manager when they conflict, and tell people early when something will slip. Give one quick real example."
+ },
+ {
+  "id": "organized",
+  "tags": [
+   "work-style"
+  ],
+  "q": "How do you stay organized?",
+  "a": "Name your actual tools and habits (a task list, calendar blocks, a weekly review, notes). Give one example where it helped you hit a deadline or juggle several projects."
+ },
+ {
+  "id": "strength",
+  "tags": [
+   "self"
+  ],
+  "q": "What is your greatest strength?",
+  "a": "Pick the strength the posting needs most. Give one short story that proves it, with a result. One strength, well proven, beats a list."
+ },
+ {
+  "id": "five-years",
+  "tags": [
+   "motivation"
+  ],
+  "q": "Where do you see yourself in five years?",
+  "a": "Show ambition that fits this company: getting very good at this role, taking on more responsibility, maybe leading projects or people. Keep it realistic and tied to the path this job offers."
+ },
+ {
+  "id": "why-leaving",
+  "tags": [
+   "motivation"
+  ],
+  "q": "Why are you leaving your current job? (or: why this change?)",
+  "a": "Stay positive and forward-looking: what you want more of (growth, scope, a field you care about) and why this role offers it. Never criticize a past employer."
+ },
+ {
+  "id": "salary",
+  "tags": [
+   "logistics",
+   "gap"
+  ],
+  "q": "What are your salary expectations?",
+  "a": "Research the range first (the posting, levels.fyi, Glassdoor, government wage data). Give a researched range and say you are flexible for the right role and total package. If you are early in the process, you can ask what range they budgeted."
+ },
+ {
+  "id": "questions-for-us",
+  "tags": [
+   "closing"
+  ],
+  "q": "Do you have any questions for us?",
+  "a": "Always ask two or three. Good ones: what does success look like in the first 90 days, what is the team's biggest challenge right now, how is performance reviewed, what do you enjoy about working here. Avoid pay and vacation in a first interview."
+ },
+ {
+  "id": "gap-resume",
+  "tags": [
+   "self"
+  ],
+  "q": "Can you explain this gap or change on your resume?",
+  "a": "One honest sentence about why (study, family, health, a move, a career change), then pivot to what you did or learned and why you are ready now. Keep it short and confident; do not over-explain."
+ },
+ {
+  "id": "project-deep-dive",
+  "tags": [
+   "technical"
+  ],
+  "q": "Walk me through a project you are proud of.",
+  "a": "Pick one project from your resume. Cover the goal, your role, the hardest decision or problem and how you solved it, the tools you used, and the measurable result. Be ready for follow-up questions on any detail you mention."
+ },
+ {
+  "id": "tool-skill",
+  "tags": [
+   "technical"
+  ],
+  "q": "Which tools or software from our posting have you used, and how?",
+  "a": "Go through the posting's tools one by one. For each you know, give a concrete use and result. For ones you do not, say so honestly and how quickly you would learn it (name a similar tool you already use)."
+ }
 ]

@@ -25,22 +25,22 @@ FILE = ROOT / "data" / "answers.json"
 OLD_DAYS = 180
 # topic: (question to the user, pattern for form questions and packet notes)
 TOPICS = {  # the first match wins
-    "housing": ("If the job is in another city, what is your housing plan for the summer?", r"housing|relocat\w+ .*(plan|stipend)|cover(s)? .*summer"),
-    "senior": ("Will you be a senior at WVU in fall 2027 (a rising senior in summer 2027)?",
+    "housing": ("If the job is in another city, what is your plan (relocate, commute, housing)?", r"housing|relocat\w+ .*(plan|stipend)|cover(s)? .*summer"),
+    "standing": ("What is your year in school or class standing, if you are a student (for example, rising senior)?",
                r"rising[- ]senior|class standing|year in school|academic standing"),
-    "onsite": ("Would you work on site all summer in another city, if the pay covers it?",
+    "onsite": ("Would you work on site in another city if the pay covers it?",
                r"work(ing)? (on[- ]?site|hybrid)|on[- ]?site (for|five|5)|days in office"),
     "sql": ("Have you used SQL? Where?", r"\bsql\b"),
     "git": ("Do you use Git, and may I say so?", r"\bgit\b(?!hub)|version control"),
     "word": ("Do you use Microsoft Word?", r"\bword\b(?!ing)"),
     "excel": ("Do you use Microsoft Excel?", r"\bexcel\b"),
     "customer": ("Have you had any customer-facing work (retail, support, tutoring)?", r"customer[- ](facing|experience)|customer experience"),
-    "labs": ("Do you use TryHackMe, Hack The Box or another home lab?", r"tryhackme|\bhtb\b|hack the box|home ?lab"),
+    "portfolio": ("Do you have a portfolio, projects or work samples to point to? Where?", r"portfolio|work samples?|writing samples?|github|home ?lab"),
     "adult": ("Are you 18 or older?", r"\b18\b.*(older|age|years)|at least 18"),
     "background": ("Will you agree to a background check if you get an offer?", r"background check"),
     "oncall": ("Can you be on call some evenings or weekends?", r"on[- ]call|evenings|weekend"),
-    "hours": ("How many hours a week can you work during the semester?", r"hours per week|hours a week"),
-    "semester": ("Can you keep working part time in fall or spring?", r"fall and spring|extend(ing)? (past|beyond|remotely)|past summer"),
+    "hours": ("How many hours a week can you work (during the semester, if you are a student)?", r"hours per week|hours a week"),
+    "semester": ("If you are a student: can you keep working part time in fall or spring?", r"fall and spring|extend(ing)? (past|beyond|remotely)|past summer"),
 }
 ASK = re.compile(r"OWNER TO (ANSWER|CONFIRM)", re.I)
 # Not stored here, by rule: health, demographic and immigration details, ID numbers.
@@ -71,7 +71,7 @@ def add(key, answer, question="", today=None):
     if key not in TOPICS and not question:
         raise ValueError(f"I do not know the topic '{key}'. Topics: {', '.join(TOPICS)}")
     if not answer:
-        raise ValueError("What is the answer? Example: /answer sql I used it in a database class")
+        raise ValueError("What is the answer? Example: jarvis answer sql I used it in a database class")
     if PRIVATE.search(answer + " " + question) or quick.SECRET.search(answer):
         raise ValueError("That looks like a private detail, so I did not save it. Answer that one on the form yourself.")
     d = load()
@@ -144,7 +144,7 @@ def report():
     out = [f"{len(topics)} questions to answer once:"] if topics else ["No repeat questions open."]
     out += [f"- {k}: {TOPICS[k][0]} ({len(v)} packet{'s' if len(v) > 1 else ''})" for k, v in topics.items()]
     if topics:
-        out.append(f"Reply like: /answer {next(iter(topics))} your answer")
+        out.append(f"Reply like: jarvis answer {next(iter(topics))} your answer")
     if single:
         out.append(f"{len(single)} more belong to one job only. They are in that job's answers.md.")
     return "\n".join(out)

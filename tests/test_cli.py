@@ -1,0 +1,55 @@
+"""The `jarvis` command: every command is listed in help, and the simple ones work without Claude."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import jarvis_cli as cli  # noqa: E402
+
+
+def listed():
+    return {sig.split()[0] for _, rows in cli.GROUPS for sig, _ in rows}
+
+
+def test_help_and_commands_match():
+    assert listed() | {"help"} == set(cli.COMMANDS), "every command needs a help line, and every help line a command"
+
+
+def test_help_runs(capsys):
+    assert cli.main([]) == 0
+    text = capsys.readouterr().out
+    assert "setup [resume file]" in text and "jarvis onboard" in text and "my-resume" in text
+    assert cli.main(["help", "applied"]) == 0 and "--earlier" in capsys.readouterr().out
+
+
+def test_unknown_command(capsys):
+    assert cli.main(["bogus"]) == 2 and "jarvis help" in capsys.readouterr().out
+
+
+def test_needs_setup_first(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    for cmd in ("today", "scan", "find", "ready", "jobs", "due", "onboard"):
+        assert cli.main([cmd]) == 1, cmd
+    assert "jarvis setup" in capsys.readouterr().out
+
+
+def test_usage_errors(capsys):
+    for cmd in (["applied"], ["skip"], ["outcome", "x"], ["undo"], ["job"], ["add-board"], ["remind", "soon"]):
+        assert cli.main(cmd) == 2, cmd
+    capsys.readouterr()
+
+
+def test_add_board_refuses_unreadable_links(capsys):
+    assert cli.main(["add-board", "https://www.example.com/careers"]) == 1
+    assert "Apply" in capsys.readouterr().out
+
+
+def test_schedule_prints_runnable_commands(capsys):
+    assert cli.main(["schedule"]) == 0
+    text = capsys.readouterr().out
+    assert "jarvis_cli.py" in text and "run-due" in text and "find" in text
+
+
+def test_claude_missing(monkeypatch, capsys):
+    monkeypatch.setattr(cli.shutil, "which", lambda name: None)
+    assert cli.main(["chat"]) == 1 and "code.claude.com" in capsys.readouterr().out

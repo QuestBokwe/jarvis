@@ -81,7 +81,7 @@ def find(text, rows=None):
     rows = tracker.load() if rows is None else rows
     t = (text or "").strip().lower()
     if not t:
-        return None, "Which job? Example: /applied zoox"
+        return None, "Which job? Example: jarvis applied acme"
     hit = [r for r in rows if r["id"].lower() == t]
     if not hit:
         hit = [r for r in rows if t in r["id"].lower() or t in r["company"].lower()]
@@ -90,7 +90,7 @@ def find(text, rows=None):
     if len(hit) == 1:
         return hit[0], ""
     if not hit:
-        return None, f"No job matches '{t[:40]}'. /prepared shows the ids."
+        return None, f"No job matches '{t[:40]}'. `jarvis ready` shows the ids."
     return None, "Which one?\n" + "\n".join(f"- {r['id']} ({r['status']})" for r in hit[:8])
 
 
@@ -248,7 +248,7 @@ def todo(text):
 def note(text):
     text = _clean(text)
     if not text:
-        return "Usage: /note the thing to remember"
+        return "Usage: jarvis note the thing to remember"
     if SECRET.search(text):
         return "That looks like a password or ID number, so I did not save it."
     return _append(INBOX, "# Inbox (raw captures)\n\n", f"- {date.today().isoformat()}: {text}", "Note saved.")
@@ -266,7 +266,7 @@ def parse_remind(args, now=None):
     """['30m', 'x'] | ['2h', ..] | ['1d', ..] | ['daily', '08:00', ..] | ['2026-12-20T15:00', ..]
     -> (iso time, text, repeat). Raises ValueError with a message the user can act on."""
     now = now or datetime.now(remind.TZ)
-    usage = "Try: /remind 30m call WVU, or /remind daily 08:00 check email"
+    usage = "Try: jarvis remind 30m call the recruiter, or jarvis remind daily 08:00 check email"
     if len(args) < 2:
         raise ValueError(usage)
     head = args[0].lower()

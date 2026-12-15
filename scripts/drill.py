@@ -58,21 +58,21 @@ def next_question():
     st["current"], st["asked"] = qid, today().isoformat()
     save(st)
     q = bank[qid]
-    return f"Interview question ({', '.join(t for t in q['tags'] if t != 'gap')}):\n{q['q']}\n\nAnswer it out loud, then /a for the model answer."
+    return f"Interview question ({', '.join(t for t in q['tags'] if t != 'gap')}):\n{q['q']}\n\nAnswer it out loud, then: jarvis practice answer"
 
 
 def answer():
     bank, st = load()
     if st.get("current") not in bank:
-        return "No question open. /q for one."
-    return bank[st["current"]]["a"] + "\n\nDid you get it? /got or /miss"
+        return "No question open. Run: jarvis practice"
+    return bank[st["current"]]["a"] + "\n\nDid you get it? jarvis practice got, or jarvis practice miss"
 
 
 def grade(result, d=None):
     bank, st = load()
     qid = st.get("current")
     if qid not in bank:
-        return "No question open. /q for one."
+        return "No question open. Run: jarvis practice"
     card = st["cards"].get(qid, {"box": 0})
     box = min(card["box"] + 1, 4) if result == "ok" else 1
     st["cards"][qid] = {"box": box, "due": ((d or today()) + timedelta(days=INTERVAL[box])).isoformat(),

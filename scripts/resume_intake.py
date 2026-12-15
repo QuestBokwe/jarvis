@@ -33,7 +33,7 @@ def pick(folder=None):
              and p.name.lower() != "readme.md" and not p.name.startswith(("~$", "."))]  # ~$ = Word's lock file
     if not files:
         raise ValueError(f"no resume in {folder.name}/. Put your .pdf, .docx, .md or .txt file there, "
-                         "or run: python scripts/resume_intake.py <path to your resume>")
+                         "or run: jarvis setup <path to your resume>")
     return max(files, key=lambda p: p.stat().st_mtime)
 
 
@@ -136,7 +136,7 @@ def main(argv):
           if res["master_written"] else "Kept the existing data/master_resume.md (use --force to replace it).")
     if res["copied"]:
         print(f"Sample files added to data/: {', '.join(res['copied'])}")
-    print("Next: in Claude, run the onboard skill (say: onboard me).")
+    print("Next: jarvis onboard   (or open Claude here and say: onboard me)")
     return 0
 
 

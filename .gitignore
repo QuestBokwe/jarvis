@@ -26,3 +26,5 @@ Thumbs.db
 # Your resume: only the instructions file is tracked
 my-resume/*
 !my-resume/README.md
+*.egg-info/
+build/

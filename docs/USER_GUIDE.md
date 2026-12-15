@@ -68,14 +68,14 @@ curl -fsSL https://claude.ai/install.sh | bash
 ```
 (macOS, Linux, WSL. Homebrew also works: `brew install --cask claude-code`.)
 
-**Step 2: download Jarvis and its Python packages**
+**Step 2: download Jarvis and install the `jarvis` command**
 
 ```bash
 git clone https://github.com/<owner>/jarvis.git
 cd jarvis
-pip install -r requirements.txt
+pip install -e .
 ```
-On macOS and Linux use `python3` and `pip3` if `python` is not found. A virtual environment (`python -m venv .venv`) is a good idea but not required.
+This installs Jarvis's Python packages and a `jarvis` command you can run from any folder. Check it with `jarvis help`. On macOS and Linux use `pip3` if `pip` is not found. A virtual environment (`python -m venv .venv`) is a good idea but not required. If `jarvis` is not found after installing, run `python jarvis_cli.py help` from the jarvis folder instead: every `jarvis ...` command in this guide also works as `python jarvis_cli.py ...`.
 
 **Step 3: log in to Claude Code**
 
@@ -92,30 +92,30 @@ The first run opens a browser to log in. Type `/exit` to leave when done. Run `c
 
 - **Easiest:** copy your resume file into the `my-resume` folder inside `jarvis`, then run:
   ```bash
-  python scripts/resume_intake.py
+  jarvis setup
   ```
   It uses the file in that folder (the newest one if there are several). Nothing in `my-resume` except its README ever goes to GitHub.
 - **Or** give the path to the file wherever it is:
   ```bash
-  python scripts/resume_intake.py path/to/your_resume.pdf
+  jarvis setup path/to/your_resume.pdf
   ```
 
 This creates your private `data/` folder from the samples, saves the resume text, and writes `data/master_resume.md`. A scanned PDF (a picture of text) cannot be read: export it from Word or Google Docs instead.
 
 **Step 2: check `data/master_resume.md`.** Open it in any text editor. Fix anything the conversion mangled and add anything true that is missing. This file is the single source of truth: every tailored resume can only use claims that appear here, and a checker blocks anything that does not trace back to it. Write only true things.
 
-**Step 3: onboard.** Start Claude and say:
+**Step 3: onboard.**
 
+```bash
+jarvis onboard
 ```
-claude
-> onboard me
-```
+This opens Claude in the jarvis folder and starts onboarding. (Same as running `claude` there and typing `onboard me`.)
 What happens:
 1. Claude reads your resume and works out your field, level (student, entry, mid, senior or executive) and years from your titles and dates.
 2. It asks you, once: is that level right and what level you want next, where to search (city, state, remote or not), what kind of work (full-time, part-time, contract, internships), and what to avoid. Answer in plain words.
 3. **13 AI agents research in parallel** for about 5 to 10 minutes: job titles at your level, internship or alternate titles, nearby titles, other names for each title, words that define your field, in-demand skills, niche job boards, employers on Greenhouse/Lever/Ashby, on Workday, local employers, remote employers, public sector employers, and search words. They see a short summary of your field and skills, never your name or contact details.
 4. Claude merges their findings and shows a proposal: your titles, field words, skills employers ask for, and how many employers and boards were found. A title needs two agents behind it, and titles outside your level are dropped.
-5. Say yes and it saves your settings, then tests every employer it found against their live job board and adds the ones with real jobs in your field.
+5. Say yes and it saves your settings, tests every employer it found against their live job board, adds the ones with real jobs in your field, and writes interview practice questions for your field.
 
 **Step 4: fill in the rest of `data/profile.json`.** Onboarding sets your titles and area. Open `data/profile.json` and check:
 - `name` and `contact` (used on resumes)
@@ -128,14 +128,36 @@ Also fill in `data/tone.md` (how you write emails; paste two or three of your ow
 **Step 5: check the setup.**
 
 ```bash
-python scripts/preflight.py
-python -m pytest -q
+jarvis check
+jarvis test
 ```
-`preflight` should show no FAIL. The tests should all pass.
+`check` should show no FAIL. The tests should all pass.
 
 ## 5. Talking to Jarvis
 
-Run `claude` in the `jarvis` folder and type in plain English. Claude picks the right skill. Examples:
+There are two ways to use Jarvis, and you can mix them.
+
+**The `jarvis` command** for quick things that need no AI (instant, free). `jarvis help` lists them all:
+
+| Command | What it does |
+|---|---|
+| `jarvis today` | One screen: news, deadlines, packets ready, reminders, tasks |
+| `jarvis ready` | Packets ready to submit, best first |
+| `jarvis applied acme` | Record that you applied (by id or company name). `--earlier` if it was not today |
+| `jarvis outcome <id> interview` | What happened next: assessment, interview, offer, rejected, ghosted |
+| `jarvis undo <id>` | Undo the last applied, skip or outcome |
+| `jarvis skip <id>` | Drop a job |
+| `jarvis jobs [status]`, `jarvis job <id>`, `jarvis due [days]`, `jarvis stats` | Your tracker |
+| `jarvis questions`, `jarvis answer <topic> <answer>` | Form questions to answer once for every packet |
+| `jarvis remind 2h call Acme`, `jarvis reminders` | Reminders (30m, 2h, 1d, a date like 2026-12-20T15:00, or `daily 08:00 ...`) |
+| `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
+| `jarvis news` | Latest alerts and reports |
+| `jarvis practice`, then `jarvis practice answer`, then `got` or `miss` | Interview practice |
+| `jarvis scan` | Read every job board and score what fits (no Claude) |
+| `jarvis add-board <link>` | Test an employer's job board and add it |
+| `jarvis settings` | Your field, area and level |
+
+**Claude** for anything that needs judgment. Run `jarvis chat` (or `claude` in the jarvis folder) and type in plain English. Claude picks the right skill. Examples:
 
 | You say | What happens |
 |---|---|
@@ -167,18 +189,20 @@ Jarvis finds jobs in two layers.
 
 | Command | What it reads | Time |
 |---|---|---|
-| `python scripts/deep_scan.py` | Every non-Workday employer on your watchlist; keeps what fits your field, level and area, then reads and scores each posting | about 5 minutes |
-| `python scripts/deep_scan.py --workday` | The Workday employers (slower; they limit request speed) | up to 1 hour |
+| `jarvis scan` | Every non-Workday employer on your watchlist; keeps what fits your field, level and area, then reads and scores each posting | about 5 minutes |
+| `jarvis scan --workday` | The Workday employers (slower; they limit request speed) | up to 1 hour |
 | `python scripts/watchlist.py --days 7` | New on-target jobs from your watchlist in the last 7 days | minutes |
 | `python scripts/jobspy_scout.py --hours 168` | Indeed, Glassdoor and LinkedIn (public guest search, no login) | minutes |
 | `python scripts/github_lists.py --days 7` | Community internship lists on GitHub (students) | seconds |
 | `python scripts/feeds.py` | A few smaller boards with official feeds | seconds |
 
+`jarvis scan` and `jarvis find` run these for you. The `python scripts/...` lines are only for running one source on its own.
+
 The watchlist (`data/watchlist.json`) ships with 663 employers that hire outside IT, checked live on 2026-12-14. Onboarding, `discover.py`, board-hunt and add-job-board add employers from your own field over time. Never edit the watchlist by hand: `discover.py` adds an employer only after its live board shows a fitting job.
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
-**Layer 2: Claude (uses your plan).** Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` or run `python scripts/run_task.py scout`.
+**Layer 2: Claude (uses your plan).** Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
 **Every job goes through the same checks**, in this order:
 1. Dealbreakers: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejected jobs are saved in `data/scout_rejects.json` and never shown again (`python scripts/rejects.py restore <link>` undoes a wrong reject).
@@ -210,7 +234,7 @@ Weights are in `data/profile.json` under `scoring`. Bands: **80+ strong**, **70 
 | senior | senior, lead, principal, staff, manager, director | VP and chief; internships, junior, entry, analyst, associate | your years + 3 |
 | executive | up to chief | internships, junior, entry | your years + 3 |
 
-`python scripts/field.py` shows your current settings. `python scripts/field.py check` validates the file after you edit it by hand.
+`jarvis settings` shows your current settings. `jarvis settings check` validates the file after you edit it by hand.
 
 ## 8. Application packets
 
@@ -228,23 +252,24 @@ For every job scoring 70+, Jarvis builds a folder under `data/applications/inter
 **The claim check:** `python scripts/make_pdf.py <folder>/resume.md` runs `resume_check.py` first. Any number, acronym or name not found in your master resume stops the build. The PDF must fit one page. Check every open packet with `python scripts/resume_check.py --open`.
 
 **Then you apply yourself:**
-1. Read the packet. `python scripts/packet_audit.py` lists every packet ready to submit.
+1. Read the packet. `jarvis ready` lists every packet ready to submit, best first.
 2. Open the employer's link in `job.md` and apply, copying from the packet. `batch-apply` can prepare several packets at once into one review list.
-3. Tell Jarvis: `I applied to <company>`, or run `python scripts/tracker.py update <id> status=applied date_applied=YYYY-MM-DD`. The packet moves to `applied/`.
+3. Record it: `jarvis applied <company or id>` (add `--earlier` if you applied on an earlier day), or tell Claude `I applied to <company>`. The packet moves to `applied/`. Made a mistake? `jarvis undo <id>`.
+4. When you hear back: `jarvis outcome <id> interview` (or assessment, offer, rejected, ghosted).
 
-Form questions Jarvis cannot answer from your files are marked `OWNER TO ANSWER`. `python scripts/answers.py open` lists them; answer once (`python scripts/answers.py add <topic> "<your answer>"`) and every packet can use it.
+Form questions Jarvis cannot answer from your files are marked `OWNER TO ANSWER`. `jarvis questions` lists them; answer each once (`jarvis answer <topic> <your answer>`) and every packet can use it.
 
 ## 9. The job tracker
 
 `data/tracker.db` (SQLite) holds every job. `data/tracker.csv` is a read-only copy you can open in Excel. Never edit either by hand; use:
 
 ```bash
-python scripts/tracker.py list [status]      # all jobs, or one status
-python scripts/tracker.py show <id>          # every field of one job
-python scripts/tracker.py due 14             # deadlines and follow-ups in the next 14 days
-python scripts/tracker.py update <id> status=interview next_action="thank-you note" next_action_date=2026-12-20
-python scripts/funnel.py                     # response rates by source, score band, job type
+jarvis jobs [status]      # all jobs, or one status
+jarvis job <id>           # every field of one job
+jarvis due 14             # deadlines and follow-ups in the next 14 days
+jarvis stats              # response rates by source, score band, job type
 ```
+For other changes, ask Claude (`set the Acme job's next action to "thank-you note" on 2026-12-20`) or use `python scripts/tracker.py update <id> field=value`.
 Statuses: found, shortlisted, prepared, applied, confirmed, assessment, interview, offer, rejected, ghosted, skipped, withdrawn, awaiting_approval. Closed jobs (skipped, rejected, ghosted, withdrawn) move their packet to `archived/`.
 
 ## 10. Email (optional)
@@ -255,12 +280,13 @@ Then `check my job email` reads recent job email, updates the tracker (confirmat
 
 ## 11. Reminders, tasks and notifications
 
-- **Reminders:** say `remind me tomorrow 3pm to call Acme`, or run `python scripts/remind.py add 2026-12-20T15:00 "call Acme"` (add `--repeat daily|weekdays|weekly`). `python scripts/remind.py list` shows them.
-- **Tasks:** `data/tasks.md`, one line each: `- [ ] text (due YYYY-MM-DD)`.
-- **Notes and ideas:** `data/notes/inbox.md` and `data/notes/ideas.md`.
-- **Notifications:** alerts, reminders that came due, the daily interview question, deadline warnings and scan reports go to `data/notifications.md`, newest first. Read it with `python scripts/notify.py --show`, or ask Claude `what's new?`.
+- **Reminders:** `jarvis remind 2h call Acme`, `jarvis remind 2026-12-20T15:00 call Acme`, or `jarvis remind weekdays 09:00 check email` (also `daily` and `weekly`). `jarvis reminders` lists them. You can also just tell Claude.
+- **Tasks:** `jarvis todo pay the deposit due 2026-12-20`; `jarvis todo` lists them. They live in `data/tasks.md`.
+- **Notes:** `jarvis note <text>` saves to `data/notes/inbox.md`.
+- **Interview practice:** `jarvis practice` asks a question; `jarvis practice answer` shows a model answer; then `jarvis practice got` or `jarvis practice miss`. Missed questions come back sooner.
+- **Notifications:** alerts, reminders that came due, the daily interview question, deadline warnings and scan reports go to `data/notifications.md`, newest first. Read it with `jarvis news` (or `jarvis today`), or ask Claude `what's new?`.
 
-`python scripts/daily.py run` is what delivers due reminders and the daily alerts (new jobs at 07:30 and 17:00, an interview practice question at 08:00, deadlines and self-checks at 08:15). It only does what is due and never repeats a delivery, so it is safe to run every 15 minutes (see the next section).
+`jarvis run-due` is what delivers due reminders and the daily alerts (new jobs at 07:30 and 17:00, an interview practice question at 08:00, deadlines and self-checks at 08:15). It only does what is due and never repeats a delivery, so it is safe to run every 15 minutes (see the next section).
 
 ## 12. Running it automatically
 
@@ -268,33 +294,31 @@ Nothing runs in the background until you schedule it. Your computer must be on (
 
 | Command | When | Uses Claude |
 |---|---|---|
-| `python scripts/run_task.py scout` | daily, early morning | yes (most) |
-| `python scripts/run_task.py brief` | daily, 08:00 | yes |
-| `python scripts/daily.py run` | every 15 minutes | no |
-| `python scripts/taskq.py work --all` | every 15 minutes (only if you queue background tasks) | yes |
-| `python scripts/backup.py weekly` then `python scripts/tidy.py` | weekly | no |
-| `python scripts/run_task.py weekly` | weekly | yes |
+| `jarvis find` | daily, early morning | yes (most) |
+| `jarvis brief` | daily, 08:00 | yes |
+| `jarvis run-due` | every 15 minutes | no |
+| `jarvis backup` | weekly (backup, then cleanup) | no |
+| `python scripts/taskq.py work --all` | every 15 minutes, only if you queue background tasks | yes |
+| `python scripts/run_task.py weekly` | weekly review | yes |
+
+**The easy way:** run `jarvis schedule`. It prints the exact commands for your computer, with your real paths filled in, ready to paste.
 
 `run_task.py` logs each run, saves the report and adds it to your notifications. Scheduled Claude runs use the allow list in `.claude/settings.json` and the safety hook still applies.
 
-**Windows (Task Scheduler)**, one command per job in PowerShell. Replace the paths with your own (`where python` shows Python's path):
+**What `jarvis schedule` prints** looks like this (your paths will differ).
 
+Windows, pasted into PowerShell (creates Task Scheduler tasks; `schtasks /Delete /TN "Jarvis Find"` removes one):
 ```powershell
-schtasks /Create /TN "Jarvis Scout" /SC DAILY /ST 06:30 /TR "\"C:\Path\To\python.exe\" \"C:\Path\To\jarvis\scripts\run_task.py\" scout"
+schtasks /Create /TN "Jarvis Find" /SC DAILY /ST 06:30 /TR "\"C:\Python312\pythonw.exe\" \"C:\Users\you\jarvis\jarvis_cli.py\" find"
 ```
-```powershell
-schtasks /Create /TN "Jarvis Daily" /SC MINUTE /MO 15 /TR "\"C:\Path\To\python.exe\" \"C:\Path\To\jarvis\scripts\daily.py\" run"
-```
-Use `pythonw.exe` instead of `python.exe` to run without a console window.
 
-**macOS and Linux (cron):** run `crontab -e` and add lines like these (use your own paths; `which python3` shows Python's path):
-
+macOS and Linux, added with `crontab -e`:
 ```
-30 6 * * *   cd /path/to/jarvis && /usr/bin/python3 scripts/run_task.py scout
-*/15 * * * * cd /path/to/jarvis && /usr/bin/python3 scripts/daily.py run
-0 8 * * *    cd /path/to/jarvis && /usr/bin/python3 scripts/run_task.py brief
+PATH=/home/you/.local/bin:/usr/local/bin:/usr/bin:/bin
+30 6 * * *   /usr/bin/python3 /home/you/jarvis/jarvis_cli.py find
+*/15 * * * * /usr/bin/python3 /home/you/jarvis/jarvis_cli.py run-due
 ```
-cron needs `claude` on its PATH: add `PATH=/usr/local/bin:/usr/bin:/bin:$HOME/.local/bin` at the top of the crontab, or wherever `which claude` points.
+The `PATH` line matters: scheduled runs must be able to find `claude`.
 
 ## 13. Using it from your phone
 
@@ -324,7 +348,7 @@ Everything personal lives in `data/`, which is excluded from git (`.gitignore`).
 |---|---|---|
 | `master_resume.md` | Every true fact about your experience | Yes, the most important file |
 | `profile.json` | Titles, contact, form answers, dealbreakers, scoring weights, timezone | Yes |
-| `field.json` | Field words, area, career level (written by onboarding) | Yes, then `python scripts/field.py check` |
+| `field.json` | Field words, area, career level (written by onboarding) | Yes, then `jarvis settings check` |
 | `title_aliases.json` | Other names for each target title | Yes; keys must match profile titles (`python scripts/titles.py --check`) |
 | `watchlist.json` | Employers whose boards are scanned | No: `discover.py` only |
 | `tracker.db` / `tracker.csv` | Your applications | No: `tracker.py` only |
@@ -365,11 +389,11 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 ## 18. Backups, updates, uninstall
 
-**Backups:** `python scripts/backup.py` zips the project (without `.env`) into `backups/` and keeps the newest 10. `python scripts/backup.py verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `python scripts/backup.py setup` once; write the passphrase on paper, because nobody can open the copy without it.
+**Backups:** `jarvis backup` zips the project (without `.env`) into `backups/` and keeps the newest 10. `jarvis backup verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `jarvis backup setup` once; write the passphrase on paper, because nobody can open the copy without it.
 
-**Updates:** `git pull` then `pip install -r requirements.txt`. Your `data/` folder is never touched by updates. Run `python -m pytest -q` afterwards.
+**Updates:** `git pull` then `pip install -e .`. Your `data/` folder is never touched by updates. Run `jarvis test` afterwards.
 
-**Uninstall:** remove any scheduled tasks you created (`schtasks /Delete /TN "Jarvis Scout"` on Windows, `crontab -e` on macOS/Linux), then delete the folder. Back up `data/` first if you want to keep your history.
+**Uninstall:** remove any scheduled tasks you created (`schtasks /Delete /TN "Jarvis Find"` on Windows, `crontab -e` on macOS/Linux), then delete the folder. Back up `data/` first if you want to keep your history.
 
 ## 19. Troubleshooting
 
@@ -380,13 +404,13 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 | `ZoneInfoNotFoundError` | `pip install tzdata` |
 | Resume intake finds no text | The PDF is a scanned image: export a text PDF or .docx |
 | Onboarding found almost nothing | Check `data/onboard/proposal.md`; rerun `onboard me`, or add titles to `profile.json` by hand |
-| No jobs found | `python scripts/field.py` to check your field words and area; widen `field_terms`; run `python scripts/deep_scan.py` |
+| No jobs found | `jarvis settings` to check your field words and area; widen `field_terms` in `data/field.json`; run `jarvis scan` |
 | Too many wrong jobs | Add words to `wrong_terms` in `data/field.json`; reject one with `rejects.py add` |
 | A good job was rejected | `python scripts/rejects.py list`, then `python scripts/rejects.py restore <link>` |
 | PDF build stopped ("untraced claim") | The resume says something not in `master_resume.md`: add it there if true, or remove it |
 | Gmail tools missing | Connect Gmail at claude.ai/customize/connectors and log in to Claude Code with that same subscription (not an API key) |
 | Something blocked that should not be | Read the last lines of `logs/hook_decisions.jsonl`; do not disable the hook |
-| General check | `python scripts/health.py` and `python scripts/preflight.py` |
+| General check | `jarvis check` |
 
 ## 20. FAQ
 
@@ -402,4 +426,4 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 **Can I use it without onboarding?** Yes: edit `data/profile.json`, `data/field.json` and `data/title_aliases.json` by hand. Onboarding just does it faster.
 
-**How do I add an employer?** Paste its careers or job-board link and say `add this job board`. Jarvis tests it and adds it if it has jobs in your field.
+**How do I add an employer?** `jarvis add-board <link>`, or paste the link to Claude and say `add this job board`. Jarvis tests it and adds it if it has jobs in your field.

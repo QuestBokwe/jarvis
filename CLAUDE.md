@@ -42,6 +42,8 @@ When the user states a durable fact, preference, or decision, append ONE dated l
 
 ## Files
 
+* The `jarvis` command (jarvis_cli.py, `jarvis help`) wraps the scripts for the user. When you tell the user what to run, give the `jarvis ...` form if one exists (jarvis today, ready, applied, outcome, remind, todo, scan, add-board, settings, check). Use the scripts directly yourself.
+
 * data/field.json: the field, area and career level (student, entry, mid, senior, executive) every scanner uses (scripts/field.py; written by onboard). Without it the defaults are a student in security and IT near Morgantown, WV. Judge fit at the user's level: never push a senior user toward internships, or a student toward senior roles.
 
 * data/tasks.md: open tasks, format `- \\\[ ] text (due YYYY-MM-DD)`
