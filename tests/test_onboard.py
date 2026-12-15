@@ -100,3 +100,22 @@ def test_merge_votes_filters_and_applies(tmp_path):
     assert list((data / "onboard").glob("backup-*/profile.json"))
     with pytest.raises(ValueError, match="no titles"):
         om.apply({**p, "target_roles": [], "target_jobs": []}, data=data)
+
+
+def test_picks_the_newest_resume_in_the_folder(tmp_path):
+    import os
+    (tmp_path / "README.md").write_text("instructions", encoding="utf-8")
+    with pytest.raises(ValueError, match="no resume"):
+        ri.pick(tmp_path)
+    old, new = tmp_path / "old.txt", tmp_path / "new.docx"
+    old.write_text(RESUME, encoding="utf-8")
+    new.write_text("x", encoding="utf-8")
+    (tmp_path / "~$new.docx").write_text("lock", encoding="utf-8")  # Word's lock file is skipped
+    (tmp_path / "photo.jpg").write_text("x", encoding="utf-8")       # not a resume type
+    os.utime(old, (1, 1))
+    assert ri.pick(tmp_path) == new
+
+
+def test_gitignore_keeps_resumes_out_of_git():
+    text = (Path(__file__).resolve().parent.parent / ".gitignore").read_text(encoding="utf-8")
+    assert "my-resume/*" in text and "!my-resume/README.md" in text

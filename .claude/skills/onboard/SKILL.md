@@ -8,7 +8,7 @@ description: Sets Jarvis up for a new user from their resume. Reads the resume, 
 Jarvis ships tuned for one person (security and IT, Morgantown WV). This skill retunes it for whoever uploads a resume. It prepares and proposes; the user approves before anything is applied. Nothing is submitted, sent, or signed up for.
 
 ## Steps
-1. **Resume.** Ask for the file path if you don't have it (PDF, Word, Markdown or text). Run `python scripts/resume_intake.py "<path>"`. If it fails (for example a scanned PDF), say why in one line and stop.
+1. **Resume.** If the user gave a path, run `python scripts/resume_intake.py "<path>"`. Otherwise run `python scripts/resume_intake.py`: it reads the file they put in the `my-resume` folder. If it says the folder is empty, tell them to copy their resume (PDF, Word, Markdown or text) into `my-resume` and run it again. If it fails (for example a scanned PDF), say why in one line and stop.
 2. **Read** data/onboard/resume.txt. Note the field, the highest title held, years of work in the field (count from the dates), degree and dates, skills, and the city and state in the contact line. Use only what the resume says. Pick a level: student (in school or interning), entry (0 to 2 years), mid (3 to 6), senior (7 or more, or senior, lead or principal titles), executive (director, head, VP or chief).
 3. **Ask once**, in one message, and wait for the answer:
    - "You look like <level>, about <N> years in <field>. Right? What level do you want next: same, one step up, or a change of field?"

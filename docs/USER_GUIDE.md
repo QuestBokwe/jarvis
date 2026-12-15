@@ -88,11 +88,18 @@ The first run opens a browser to log in. Type `/exit` to leave when done. Run `c
 
 ## 4. First-time setup: your resume
 
-**Step 1: load your resume** (PDF, Word .docx, Markdown or text):
+**Step 1: load your resume** (PDF, Word .docx, Markdown or text). Two ways:
 
-```bash
-python scripts/resume_intake.py path/to/your_resume.pdf
-```
+- **Easiest:** copy your resume file into the `my-resume` folder inside `jarvis`, then run:
+  ```bash
+  python scripts/resume_intake.py
+  ```
+  It uses the file in that folder (the newest one if there are several). Nothing in `my-resume` except its README ever goes to GitHub.
+- **Or** give the path to the file wherever it is:
+  ```bash
+  python scripts/resume_intake.py path/to/your_resume.pdf
+  ```
+
 This creates your private `data/` folder from the samples, saves the resume text, and writes `data/master_resume.md`. A scanned PDF (a picture of text) cannot be read: export it from Word or Google Docs instead.
 
 **Step 2: check `data/master_resume.md`.** Open it in any text editor. Fix anything the conversion mangled and add anything true that is missing. This file is the single source of truth: every tailored resume can only use claims that appear here, and a checker blocks anything that does not trace back to it. Write only true things.
@@ -328,6 +335,7 @@ Everything personal lives in `data/`, which is excluded from git (`.gitignore`).
 | `memory/` | What Jarvis has learned about you and your preferences | Yes; say `forget X` to remove a line |
 | `tone.md` | How you write email | Yes |
 | `tasks.md`, `notes/`, `reminders.json` | Tasks, notes, reminders | tasks and notes yes; reminders through `remind.py` |
+| `my-resume/` (project root) | The resume file you dropped in for setup | Yes; git ignores it |
 | `.env` (project root) | Optional keys (local model, USAJOBS) | Yes, never commit it |
 
 ## 16. Safety and privacy

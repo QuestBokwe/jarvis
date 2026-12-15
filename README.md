@@ -23,16 +23,18 @@ scripts/       job scanners, tracker, dashboard, backups, reminders
 tests/         pytest suite
 docs/          ARCHITECTURE.md
 examples/data/ sample profile, resume and memory files
+my-resume/     drop your resume here for setup (git-ignored)
 data/          your personal data (git-ignored, created by you)
 ```
 
 ## Setup
 1. Install [Claude Code](https://docs.claude.com/en/docs/claude-code), run `claude` in this folder, then `/login`.
 2. `pip install -r requirements.txt`
-3. Load your resume (PDF, Word, Markdown or text):
+3. Copy your resume (PDF, Word, Markdown or text) into the `my-resume` folder, then run:
    ```
-   python scripts/resume_intake.py path/to/resume.pdf
+   python scripts/resume_intake.py
    ```
+   (Or give a path: `python scripts/resume_intake.py path/to/resume.pdf`.)
    This sets up `data/` and writes `data/master_resume.md`. Check that file: every tailored resume is built only from it.
 4. In Claude, say **"onboard me"**. See [Onboarding](#onboarding) below.
 5. Optional: copy `.env.example` to `.env` for a local model or a USAJOBS key.

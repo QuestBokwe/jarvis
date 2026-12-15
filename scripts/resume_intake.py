@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Step 1 of onboarding: read the user's resume and set up data/.
 
-  python scripts/resume_intake.py <resume.pdf|.docx|.md|.txt> [--force]
+  python scripts/resume_intake.py                 read the resume you put in the my-resume/ folder
+  python scripts/resume_intake.py <file> [--force]  or give the file's path (.pdf, .docx, .md, .txt)
 
 - Copies the sample files from examples/data into data/ (never overwrites).
 - Writes the resume text to data/onboard/resume.txt for the onboard agents.
@@ -19,9 +20,21 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 ONBOARD = DATA / "onboard"
+DROP = ROOT / "my-resume"  # the folder people put their resume in by hand
 MAX_BYTES = 5_000_000
 TYPES = (".pdf", ".docx", ".md", ".txt")
 SAMPLE_ONLY = {"master_resume.md", "profile.json"}  # written by onboarding, not copied from the samples
+
+
+def pick(folder=None):
+    """The resume in my-resume/: the newest readable file. Raises ValueError when there is none."""
+    folder = Path(folder or DROP)
+    files = [p for p in folder.glob("*") if p.is_file() and p.suffix.lower() in TYPES
+             and p.name.lower() != "readme.md" and not p.name.startswith(("~$", "."))]  # ~$ = Word's lock file
+    if not files:
+        raise ValueError(f"no resume in {folder.name}/. Put your .pdf, .docx, .md or .txt file there, "
+                         "or run: python scripts/resume_intake.py <path to your resume>")
+    return max(files, key=lambda p: p.stat().st_mtime)
 
 
 def read_pdf(path):
@@ -104,11 +117,17 @@ def intake(path, force=False, data=None):
 
 
 def main(argv):
-    if not argv or argv[0].startswith("-"):
+    if argv and argv[0] in ("-h", "--help"):
         print(__doc__)
         return 1
+    files = [a for a in argv if not a.startswith("--")]
     try:
-        res = intake(argv[0], force="--force" in argv)
+        src = Path(files[0]) if files else pick()
+        if not files:
+            others = [p.name for p in DROP.glob("*") if p.is_file() and p.suffix.lower() in TYPES
+                      and p.name.lower() != "readme.md" and p != src and not p.name.startswith(("~$", "."))]
+            print(f"Using {DROP.name}/{src.name}" + (f" (newest; also there: {', '.join(others)})" if others else ""))
+        res = intake(src, force="--force" in argv)
     except (ValueError, zipfile.BadZipFile, KeyError) as e:
         print(f"Could not read the resume: {e}")
         return 2
