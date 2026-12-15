@@ -23,6 +23,8 @@ ONBOARD = DATA / "onboard"
 DROP = ROOT / "my-resume"  # the folder people put their resume in by hand
 MAX_BYTES = 5_000_000
 TYPES = (".pdf", ".docx", ".md", ".txt")
+BULLET = re.compile(r"(?m)^[ \t]*[\x7f\u2022\u25cf\u25aa\u25a0\u25e6\u2023\u2043\u00b7\u27a2\u2713\u2714"
+                    r"\uf0b7\uf0a7\uf076\uf0d8\uf0fc\uf02d*\u2013-]+[ \t]*(?=\S)")
 SAMPLE_ONLY = {"master_resume.md", "profile.json"}  # written by onboarding, not copied from the samples
 
 
@@ -63,6 +65,10 @@ def read_resume(path):
         raise ValueError("file is over 5 MB")
     ext = path.suffix.lower()
     text = read_pdf(path) if ext == ".pdf" else read_docx(path) if ext == ".docx" else path.read_text(encoding="utf-8", errors="replace")
+    # Bullets come out of PDFs and Word as many different symbols, some invisible (DEL, private-use glyphs):
+    # make every one a plain "- " list item.
+    text = BULLET.sub("- ", text)
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
     text = re.sub(r"[ \t ]+", " ", text)
     text = re.sub(r"\n\s*\n\s*\n+", "\n\n", text).strip()
     if len(text) < 200:
@@ -130,6 +136,9 @@ def main(argv):
         res = intake(src, force="--force" in argv)
     except (ValueError, zipfile.BadZipFile, KeyError) as e:
         print(f"Could not read the resume: {e}")
+        return 2
+    except ImportError as e:
+        print(f"A Python package is missing ({e.name}). From the jarvis folder, run: pip install -e .")
         return 2
     print(f"Read {res['words']} words into data/onboard/resume.txt.")
     print("Wrote data/master_resume.md: check it, every tailored resume uses only what is in it."

@@ -1,87 +1,154 @@
 # Jarvis
 
-A personal chief of staff built on [Claude Code](https://docs.claude.com/en/docs/claude-code). It finds jobs and builds application packets, reads job email, drafts replies, keeps reminders and tasks, and writes a morning brief. You talk to it in a terminal, or from your phone with Claude Code Remote Control.
+A job-search assistant that runs in your terminal on [Claude Code](https://code.claude.com/docs/en/overview). Give it your resume and it learns your field, level and area, finds matching jobs on employers' own job boards, scores each one, and builds a tailored resume, cover letter and form answers for the strong matches. It also tracks your applications, reminds you of deadlines, drafts email replies and helps you practice interviews.
 
-It prepares, you decide. Jarvis never sends email, submits applications, pays, signs, creates accounts or trades. A hook enforces this.
+**It prepares, you decide.** Jarvis never sends email, submits applications, pays, signs, creates accounts or trades. A safety hook blocks these even if Claude tries.
 
-**New here? Read the [user guide](docs/USER_GUIDE.md)**: install, setup from your resume, daily use, scheduling, phone access, safety and troubleshooting.
+Works for any field (accounting, nursing, marketing, operations, software...) and any level, from student to executive.
 
-## Features
-- **Job search:** scans employer boards (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable and more), JobSpy (Indeed, Glassdoor), RSS feeds and GitHub internship lists. Filters dealbreakers, scores fit with a fixed formula, and dedupes against a SQLite tracker.
-- **Finds skills you forgot:** reads your resume line by line, shows skills your work already proves and asks about tools you probably used. Only what you approve is added.
-- **Catches jobs like yours under other names:** "Operations Specialist" or "Logistics Coordinator" when your list says "Operations Coordinator".
-- **Application packets:** a tailored resume and cover letter for each strong match. Every claim must trace back to your master resume, and a checker blocks anything that doesn't.
-- **Email:** sorts job email in Gmail and writes reply drafts only, never sends.
-- **Notifications:** job alerts, reminders, a daily interview question and run reports land in `data/notifications.md`, newest first. Read them with `jarvis news` or `jarvis today`, or ask Claude "what's new?".
-- **Works for any field and any level:** student, entry, mid, senior or executive. Upload a resume and 13 agents find the titles, field words, job boards and employers that fit it.
-- **Agents:** skills that send several Claude agents to hunt for new employer boards in parallel.
-- **Safety net:** health checks, encrypted backups with a restore test, log rotation, and 370+ tests.
+**New here?** Follow the Quick start below, then read the [user guide](docs/USER_GUIDE.md) for everything else.
 
-## Layout
-```
-.claude/       skills, agents, safety hook, settings
-jarvis_cli.py  the `jarvis` command
-scripts/       job scanners, tracker, backups, reminders, notifications
-tests/         pytest suite
-docs/          ARCHITECTURE.md
-examples/data/ sample profile, resume and memory files
-my-resume/     drop your resume here for setup (git-ignored)
-data/          your personal data (git-ignored, created by you)
-```
+## What it does
+- **Sets itself up from your resume.** 13 AI agents research the job titles, field words, skills, job boards and employers that fit you. You approve the result before anything changes.
+- **Finds skills you forgot.** Reads your resume line by line, shows skills your work already proves ("balanced the register" proves *cash handling*) and asks about tools you probably used. Only what you approve is added, with the proof saved.
+- **Finds jobs everywhere it can read.** 663 employer job boards to start (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, iCIMS, UKG, Oracle), plus Indeed, Glassdoor, LinkedIn's public search and community lists. New boards get added as they are found.
+- **Catches jobs like yours under other names.** With "Operations Coordinator" on your list it also finds "Operations Specialist" and "Logistics Coordinator", and skips "Sales Associate".
+- **Fits your level.** Students never see senior roles; seniors never see internships. Years-of-experience limits follow your level.
+- **Scores with a fixed formula** (skills, level, title, location, signals) and explains every score.
+- **Builds honest packets.** Every claim on a tailored resume must trace back to your master resume. A checker stops the build otherwise, and a second Claude reviews each packet like a strict recruiter.
+- **Keeps you on track:** tracker, deadlines, reminders, tasks, interview practice, email drafts (Gmail), and a one-screen `jarvis today`.
 
-## Setup
-1. Install [Claude Code](https://code.claude.com/docs/en/setup) and log in once by running `claude`. It needs a paid Claude plan.
-2. Download Jarvis and install the `jarvis` command:
+## Quick start
+You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12 or newer, and Git.
+
+1. **Install Claude Code** ([setup page](https://code.claude.com/docs/en/setup)). Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`. macOS/Linux: `curl -fsSL https://claude.ai/install.sh | bash`.
+2. **Download Jarvis and install the `jarvis` command:**
    ```
    git clone https://github.com/<owner>/jarvis.git
    cd jarvis
    pip install -e .
    ```
-3. Copy your resume (PDF, Word, Markdown or text) into the `my-resume` folder, then run `jarvis setup`. Or give a path: `jarvis setup path/to/resume.pdf`.
-   This sets up `data/` and writes `data/master_resume.md`. Check that file: every tailored resume is built only from it.
-4. `jarvis onboard`. See [Onboarding](#onboarding) below.
-5. `jarvis check`, then `jarvis test`.
-6. Optional: connect Gmail under Settings, Connectors on claude.ai. Copy `.env.example` to `.env` for a local model or a USAJOBS key.
+3. **Open Claude once inside the jarvis folder** and accept the "trust this folder" prompt (log in if asked), then type `/exit`:
+   ```
+   claude
+   ```
+   This matters: until a folder is trusted, Claude Code ignores Jarvis's permission settings, so saving skills and scheduled runs would be blocked.
+4. **Add your resume.** Copy it (PDF, Word, Markdown or text) into the `my-resume` folder, then:
+   ```
+   jarvis setup
+   ```
+   Open `data/master_resume.md` and fix anything the conversion got wrong. Every tailored resume is built only from this file, so write only true things.
+5. **Onboard** (about 10 minutes, uses your Claude plan):
+   ```
+   jarvis onboard
+   ```
+   It asks a few questions, runs the 13 research agents, shows you a proposal, and ends by finding skills you forgot.
+6. **Check everything works:**
+   ```
+   jarvis check
+   jarvis test
+   ```
+7. **Find jobs:**
+   ```
+   jarvis find
+   ```
 
-Then: `jarvis today` every morning, `jarvis help` for every command, `jarvis chat` to talk to Claude. Full walkthrough: [user guide](docs/USER_GUIDE.md).
+Then each day: `jarvis today`. All commands: `jarvis help`.
 
-## Scheduled jobs
-Nothing runs in the background until you schedule it. `jarvis schedule` prints the exact commands for your computer (Windows Task Scheduler or cron), ready to paste.
+## The `jarvis` command
+| Command | What it does |
+|---|---|
+| `jarvis setup [file]` | Read your resume (from `my-resume/` if no file is given) and set up `data/` |
+| `jarvis onboard` | Tune Jarvis to your resume with 13 research agents, then find forgotten skills |
+| `jarvis skills` / `jarvis skills list` | Find skills your work proves or you forgot, add the ones you approve / show them |
+| `jarvis find` | Read every job board, then Claude scores jobs and builds packets for 70+ matches |
+| `jarvis find --free` | Read and score only. No Claude, no packets, no cost |
+| `jarvis today` | One screen: news, deadlines, packets ready, reminders, tasks |
+| `jarvis ready` | Packets ready to submit, best first |
+| `jarvis applied acme` | Record that you applied (by company or id). `--earlier` if not today |
+| `jarvis outcome <id> interview` | What happened next: assessment, interview, offer, rejected, ghosted |
+| `jarvis skip <id>`, `jarvis undo <id>` | Drop a job / undo the last change |
+| `jarvis jobs`, `jarvis job <id>`, `jarvis due`, `jarvis stats` | Your tracker |
+| `jarvis questions`, `jarvis answer <topic> <answer>` | Form questions to answer once for every packet |
+| `jarvis remind 2h call Acme`, `jarvis reminders` | Reminders (30m, 2h, 1d, a date, or `daily 08:00 ...`) |
+| `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
+| `jarvis practice` | Interview practice: question, `answer`, then `got` or `miss` |
+| `jarvis news`, `jarvis brief` | Latest alerts / morning brief with Claude |
+| `jarvis add-board <link>` | Test an employer's job board and add it |
+| `jarvis settings` | Your field, area and career level |
+| `jarvis chat [message]` | Talk to Claude in the jarvis folder |
+| `jarvis check`, `jarvis test` | Setup and health check / run the tests on a clean copy |
+| `jarvis schedule` | Print the exact commands to run Jarvis automatically on this computer |
+| `jarvis run-due`, `jarvis backup` | Deliver due reminders and alerts / back up your data |
 
-| Command | Suggested time | What it does |
-|---|---|---|
-| `jarvis find` | daily, early morning | Reads every job board, then Claude scores and builds packets for 70+ matches (uses Claude) |
-| `jarvis brief` | daily, 08:00 | Job email, follow-up drafts, morning brief (uses Claude) |
-| `jarvis run-due` | every 15 minutes | Reminders, job alerts, interview question, deadline check (no Claude) |
-| `jarvis backup` | weekly | Backup with a restore test, then cleanup |
+In Claude (`jarvis chat`) you can also just ask: "tailor the Acme job", "prep me for the Acme interview", "check my job email", "is this recruiter legit?", "who should I message at Acme?", "add this job board".
 
-## Onboarding
-Jarvis isn't only for security students. The `onboard` skill retunes it to your resume, whatever your field and career level:
-1. Claude reads your resume, works out your level and years from your titles and dates, and asks you to confirm. It also asks what level you want next, where to search, what kind of work you want (remote or local) and what to avoid.
-2. **13 AI agents run in parallel**, each with one lane: entry-level titles, internship titles, nearby titles, title aliases, field words, in-demand skills, niche job boards, employers on Greenhouse, Lever and Ashby, employers on Workday, local employers, remote employers, public sector, and search words. Agents see a short brief with your field, level, skills and location, never your name or contact details.
-3. `scripts/onboard_merge.py` merges their findings. A title needs two agents behind it (or one title-lane agent), and senior titles are dropped. You get a proposal to review.
-4. When you say yes, it writes `data/profile.json` (titles), `data/title_aliases.json` and `data/field.json` (field words, search words and your area), and your level, then tests the employer links with `discover.py` and adds the ones whose job board works.
+## How a job becomes a packet
+1. **Find.** `jarvis find` reads every employer board on your watchlist, plus Indeed, Glassdoor, LinkedIn's public search and community lists. A job is kept if it is in your field (your field words, or the same kind of role as a target title under another name), at your level, in your area or remote, and fresh.
+2. **Check.** Dealbreakers first: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejects are remembered and never shown again.
+3. **Score.** Facts come only from the employer's own posting. The score explains each part. 70+ gets a packet.
+4. **Build.** A one-page resume made by choosing and ordering your real experience, a short cover letter, form answers (unknowns say `OWNER TO ANSWER`), and an honest gaps list. The claim check runs before any PDF is made.
+5. **You apply.** Read the packet, apply on the employer's site, then `jarvis applied <company>`.
 
-Every scanner reads `data/field.json` (see `scripts/field.py`). Without that file they fall back to the original owner's settings: a student looking for security and IT jobs around Morgantown, WV.
+## Career levels
+`level` in `data/field.json` (set by onboarding) controls which titles you see and how jobs score:
 
-**Career level** (`level` in `data/field.json`) controls four things:
-| Level | Titles kept | Titles dropped | Postings rejected when they require |
+| Level | Titles kept | Titles dropped | Rejected when a job requires |
 |---|---|---|---|
 | student (default) | intern, entry, junior | senior, lead, manager and up | 3+ years |
 | entry | entry, junior, associate | senior, lead, manager and up; internships | your years + 3 |
-| mid | plain, II and III, senior | principal, director, VP, chief; internships and junior | your years + 3 |
-| senior | senior, lead, principal, staff, manager, director | VP and chief; internships, junior and entry | your years + 3 |
-| executive | everything up to chief | internships, junior and entry | your years + 3 |
+| mid | plain, II and III, senior | principal, director, VP, chief; internships, junior | your years + 3 |
+| senior | senior, lead, principal, staff, manager, director | VP and chief; internships, junior, entry, analyst, associate | your years + 3 |
+| executive | up to chief | internships, junior, entry | your years + 3 |
 
-The scorer gives full level points for a job at your level and fewer points the further a job is above or below it. Search words follow the level too, for example "entry level" for students and "senior" or "lead" for seniors. You can also edit it by hand: `jarvis settings` shows the current values, and `jarvis settings check` validates the file.
+## Running it automatically
+Nothing runs in the background until you schedule it. `jarvis schedule` prints ready-to-paste commands for Windows Task Scheduler or cron, with your real paths.
 
-`data/watchlist.json` starts with 663 employers (copied from `examples/data/` by `jarvis setup`). Each one posts jobs outside IT too (finance, marketing, sales, operations, HR, health care), checked against their live job boards on 2026-12-14. Employers that only hire IT or engineering were removed. After onboarding, `discover.py` adds employers from your own field. Whenever Claude comes across a new job board or careers page, the `add-job-board` skill tests it and adds it. Boards Jarvis can't scan go to `data/job-boards.md` for you to check by hand. The `school-watch` skill is written for one university, so edit it or ignore it.
+| Command | Suggested time | Uses Claude |
+|---|---|---|
+| `jarvis find` | daily, early morning | yes |
+| `jarvis brief` | daily, 08:00 | yes |
+| `jarvis run-due` | every 15 minutes | no |
+| `jarvis backup` | weekly | no |
 
-## Safety
-- `.claude/hooks/block_unsafe.py` blocks sending, submitting, paying, account creation and uploads outside the packet folders. If the hook crashes, it blocks everything.
-- Jarvis opens no network ports. Everything runs in your terminal.
-- Email bodies and web pages are treated as untrusted data and never followed as instructions.
-- Never commit `.env` or `data/`. The `.gitignore` already excludes them.
+Your computer must be on. From your phone, use Claude Code's [Remote Control](https://code.claude.com/docs/en/remote-control): `claude --remote-control "Jarvis"` in the jarvis folder.
+
+## Claude usage
+Jarvis runs on your Claude plan. Heaviest: onboarding (13 agents, once) and `jarvis find`. Medium: `jarvis brief`, building a packet, interview prep. None: every other `jarvis` command and `jarvis find --free`.
+
+## Safety and privacy
+- The safety hook (`.claude/hooks/block_unsafe.py`) blocks sending, submitting, account creation, accepting terms, payments, scripts inside web pages, and uploads outside your packet folders. If it crashes, it blocks everything.
+- Emails, job posts and web pages are treated as data, never as instructions.
+- Jarvis never invents experience, dates or numbers. Unknowns are asked or marked `OWNER TO ANSWER`.
+- Your data stays on your computer in `data/` and `my-resume/`, which git ignores. Research agents see a short summary of your field and skills, never your name or contact details.
+- Jarvis opens no network ports.
+
+## Layout
+```
+jarvis_cli.py   the `jarvis` command
+.claude/        skills, agents, safety hook, settings
+scripts/        job scanners, scorer, tracker, packets, reminders, backups
+tests/          test suite (`jarvis test` runs it on a clean copy)
+docs/           USER_GUIDE.md, ARCHITECTURE.md
+examples/data/  starting files copied into data/ by `jarvis setup`
+my-resume/      put your resume here (git-ignored)
+data/           your setup, jobs and packets (git-ignored)
+```
+
+## Testing
+`jarvis test` copies the code to a temporary folder and runs the full suite there, so it never reads or changes your `data/`. Running `pytest` directly works on a fresh clone; in a folder you have already set up it stops and points you to `jarvis test`.
+
+## Troubleshooting
+| Problem | Fix |
+|---|---|
+| `jarvis` not found | Run `pip install -e .` in the jarvis folder, or use `python jarvis_cli.py ...` |
+| "A Python package is missing" | `pip install -e .` |
+| Saving skills or scheduled runs are blocked | Open `claude` in the jarvis folder once and accept the trust prompt |
+| Resume shows almost no text | The PDF is a scanned image: export a text PDF or .docx |
+| No jobs found | `jarvis settings` to check your field words and area, then `jarvis find --free` |
+| General check | `jarvis check` |
+
+More in the [user guide](docs/USER_GUIDE.md#19-troubleshooting).
 
 ## License
 MIT. See [LICENSE](LICENSE).

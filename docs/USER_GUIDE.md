@@ -82,7 +82,7 @@ This installs Jarvis's Python packages and a `jarvis` command you can run from a
 ```bash
 claude
 ```
-The first run opens a browser to log in. Type `/exit` to leave when done. Run `claude` from inside the `jarvis` folder every time: that is how it finds Jarvis's skills and safety rules.
+Run it from inside the `jarvis` folder. The first run opens a browser to log in, and Claude Code asks whether you **trust this folder: say yes**. Until a folder is trusted, Claude Code ignores Jarvis's permission settings, so saving skills and scheduled runs would be blocked. Type `/exit` to leave when done. Always run `claude` from inside the `jarvis` folder: that is how it finds Jarvis's skills and safety rules.
 
 **Important:** do not set `ANTHROPIC_API_KEY` in your environment or in `.env` unless you mean to pay per use through the API. With it set, Claude Code bills the API instead of your plan.
 
@@ -417,6 +417,8 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 | Problem | Fix |
 |---|---|
+| Saving skills, or scheduled runs, are blocked | Run `claude` in the jarvis folder once and accept the "trust this folder" prompt |
+| "A Python package is missing" | `pip install -e .` in the jarvis folder |
 | `python` not found | Reinstall Python with "Add to PATH" (Windows), or use `python3` (macOS/Linux) |
 | `claude` not found in scheduled runs | Put `claude` on the scheduler's PATH (see section 12) |
 | `ZoneInfoNotFoundError` | `pip install tzdata` |

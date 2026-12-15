@@ -119,3 +119,13 @@ def test_picks_the_newest_resume_in_the_folder(tmp_path):
 def test_gitignore_keeps_resumes_out_of_git():
     text = (Path(__file__).resolve().parent.parent / ".gitignore").read_text(encoding="utf-8")
     assert "my-resume/*" in text and "!my-resume/README.md" in text
+
+
+def test_bullet_symbols_become_list_items(tmp_path):
+    raw = RESUME + "\n\x7f Balanced the register daily\n• Tracked inventory\n Trained new staff\n- Already a dash\n"
+    p = tmp_path / "r.txt"
+    p.write_text(raw, encoding="utf-8")
+    text = ri.read_resume(p)
+    for line in ("- Balanced the register daily", "- Tracked inventory", "- Trained new staff", "- Already a dash"):
+        assert line in text.splitlines()
+    assert "\x7f" not in text and "" not in text
