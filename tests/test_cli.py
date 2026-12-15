@@ -8,7 +8,7 @@ import jarvis_cli as cli  # noqa: E402
 
 
 def listed():
-    return {sig.split()[0] for _, rows in cli.GROUPS for sig, _ in rows}
+    return {sig.split()[0] for _, rows in cli.GROUPS for sig, _, _ in rows}
 
 
 def test_help_and_commands_match():

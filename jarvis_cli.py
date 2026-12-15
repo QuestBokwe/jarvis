@@ -15,52 +15,57 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SCRIPTS = ROOT / "scripts"
 
+# (usage, short line for the main screen, details for `jarvis help <command>`)
 GROUPS = [
-    ("Get started", [
-        ("setup [resume file] [--force]", "Read your resume (from my-resume/ if no file is given) and set up data/"),
-        ("onboard", "Open Claude and tune Jarvis to your resume with 13 research agents"),
-        ("skills [list]", "Find skills your work proves (or you forgot) and add the ones you approve"),
-        ("check", "Check the setup and Jarvis's health"),
-        ("settings [check]", "Show (or validate) your field, area and career level"),
-    ]),
-    ("Talk to Jarvis", [
-        ("chat [message]", "Open Claude in the jarvis folder, optionally with a first message"),
+    ("Start here", [
+        ("setup [resume file]", "Read your resume and set Jarvis up",
+         "Reads the resume in my-resume/ (or the file you give) and creates data/.\n--force: start over (replaces your setup)."),
+        ("onboard", "Tune Jarvis to your resume (Claude)",
+         "13 research agents find the job titles, skills, boards and employers that fit you."),
+        ("skills", "Find skills you forgot to list (Claude)",
+         "Adds only the ones you approve. `jarvis skills list` shows what was added."),
+        ("settings", "Your field, area and career level", "`jarvis settings check` validates data/field.json."),
+        ("check", "Is everything working?", "Checks your setup and Jarvis's health."),
     ]),
     ("Find jobs", [
-        ("find [--free] [--agents N] [--auto] [--check]", "Find jobs with a team of agents (3 unless you pick), score them, build "
-                                       "packets for 70+ (uses Claude). Shows how many agents your free memory can handle and "
-                                       "asks. --agents N: team size (1 = one Claude). --auto: team grows and shrinks with "
-                                       "free memory. --check: only show what memory can handle. --free: score only, no Claude"),
-        ("add-board <url> [company]", "Test an employer's job board and add it if it has jobs that fit"),
+        ("find", "Find jobs and build packets (Claude)",
+         "Shows how many agents your free memory can handle, then asks how many to use (default 3).\n"
+         "Every job scoring 70+ gets a packet.\n"
+         "  --agents N   use N agents, no question (1 to 20)\n"
+         "  --auto       the team grows and shrinks with free memory\n"
+         "  --check      only show what memory can handle\n"
+         "  --free       read and score only: no Claude, no packets"),
+        ("add-board <link>", "Add a company's job board", "jarvis add-board <link> [company name]: tests the board and adds it if it has jobs that fit."),
     ]),
-    ("Your applications", [
-        ("today", "One screen: news, deadlines, packets ready, reminders, tasks"),
-        ("ready", "Packets ready to submit, best first"),
-        ("jobs [status]", "Every job in the tracker, or one status (applied, interview...)"),
-        ("job <id>", "Everything about one job"),
-        ("due [days]", "Deadlines, interviews and follow-ups coming up (default 7 days)"),
-        ("applied <id or company> [--earlier]", "You sent it: record it (--earlier: not today)"),
-        ("skip <id or company>", "Drop a job you will not apply to"),
-        ("outcome <id> <assessment|interview|offer|rejected|ghosted>", "What happened after you applied"),
-        ("undo <id>", "Undo the last applied, skip or outcome for a job"),
-        ("questions", "Form questions Jarvis needs you to answer once"),
-        ("answer <topic> <your answer>", "Save an answer for every packet (see `jarvis questions`)"),
-        ("stats", "Response rates by source, score band and job type"),
+    ("Your jobs", [
+        ("today", "Everything for today on one screen", "News, deadlines, packets ready, reminders and tasks."),
+        ("ready", "Packets ready to send, best first", "Read the packet, apply on the employer's site, then: jarvis applied <company>."),
+        ("jobs", "Every job you're tracking", "jarvis jobs [status]: one status only, e.g. jarvis jobs interview."),
+        ("job <id>", "Everything about one job", "Score, dates, links and its packet folder."),
+        ("due", "What's coming up this week", "jarvis due [days]: deadlines, interviews and follow-ups (default 7 days)."),
+        ("applied <job>", "You applied: record it", "jarvis applied <id or company> [--earlier]  (--earlier: you applied before today)."),
+        ("skip <job>", "Drop a job", "jarvis skip <id or company>: you won't apply to it."),
+        ("outcome <id> <what>", "What happened after you applied", "<what> is one of: assessment, interview, offer, rejected, ghosted."),
+        ("undo <id>", "Undo the last applied, skip or outcome", "Puts the job back the way it was."),
+        ("questions", "Form questions to answer once", "Answer them with: jarvis answer <topic> <your answer>."),
+        ("answer <topic> <text>", "Save an answer for every packet", "See the topics with: jarvis questions."),
+        ("stats", "Your response rates", "By source, score band and job type."),
     ]),
-    ("Everyday", [
-        ("news", "Latest alerts, reminders and scan reports"),
-        ("brief", "Morning brief with Claude: email, follow-ups, today's plan"),
-        ("remind <when> <text>", "when: 30m, 2h, 1d, 2026-12-20T15:00, or daily|weekdays|weekly 08:00"),
-        ("reminders", "List reminders"),
-        ("todo [text]", "Add a task (end with: due 2026-12-20), or list open tasks"),
-        ("note <text>", "Save a note"),
-        ("practice [answer|got|miss]", "Interview practice: a question, then its model answer, then grade yourself"),
+    ("Every day", [
+        ("news", "Latest alerts and scan reports", "Newest first."),
+        ("brief", "Morning brief (Claude)", "Email, follow-ups and today's plan."),
+        ("remind <when> <text>", "Set a reminder", "<when>: 30m, 2h, 1d, 2026-12-20T15:00, or daily|weekdays|weekly 08:00."),
+        ("reminders", "List your reminders", "All reminders not yet delivered."),
+        ("todo [text]", "Add a task, or list them", "End the text with: due 2026-12-20 to set a date. No text lists open tasks."),
+        ("note <text>", "Save a note", "Goes to data/notes/inbox.md."),
+        ("practice", "Interview practice", "jarvis practice: a question. Then: jarvis practice answer, then got or miss."),
     ]),
     ("Upkeep", [
-        ("run-due", "Deliver due reminders and daily alerts (schedule this every 15 minutes)"),
-        ("schedule", "Show the exact commands to run Jarvis automatically on this computer"),
-        ("backup [verify|setup]", "Back up your data (verify: test the newest backup)"),
-        ("test", "Run Jarvis's own tests"),
+        ("chat [message]", "Open Claude in the jarvis folder", "Optionally with a first message."),
+        ("run-due", "Deliver due reminders", "Schedule this every 15 minutes (see jarvis schedule)."),
+        ("schedule", "Run Jarvis automatically", "Prints the exact commands for your computer."),
+        ("backup", "Back up your data", "jarvis backup [verify|setup]: verify tests the newest backup."),
+        ("test", "Run Jarvis's own tests", "Tests a clean copy; your data is never touched."),
     ]),
 ]
 
@@ -99,19 +104,19 @@ def need_data():
 def usage(cmd=None):
     if cmd:
         for _, rows in GROUPS:
-            for sig, what in rows:
+            for sig, short, more in rows:
                 if sig.split()[0] == cmd:
-                    out(f"jarvis {sig}\n  {what}")
+                    out(f"jarvis {sig}\n  {short}.\n\n" + "\n".join("  " + ln for ln in more.splitlines()))
                     return 0
         out(f"No command '{cmd}'. Run: jarvis help")
         return 2
-    out("Jarvis: your job-search assistant. Usage: jarvis <command>\n")
+    out("Jarvis, your job-search assistant.  Type: jarvis <command>\n")
     for title, rows in GROUPS:
         out(title)
-        for sig, what in rows:
-            out(f"  {sig:<34} {what}")
+        for sig, short, _ in rows:
+            out(f"  {sig:<22} {short}")
         out("")
-    out("New here? Put your resume in my-resume/, then: jarvis setup, then: jarvis onboard")
+    out("More about one command:  jarvis help <command>    New here?  jarvis setup, then jarvis onboard")
     return 0
 
 
