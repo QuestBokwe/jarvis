@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import backup  # noqa: E402
 import health  # noqa: E402
-import stats  # noqa: E402
 import tidy  # noqa: E402
 
 
@@ -36,15 +35,6 @@ def test_health_speaks_once_then_on_mondays(monkeypatch):
 def test_broken_check_is_reported(monkeypatch):
     monkeypatch.setattr(backup, "age_days", lambda: 1 / 0)
     assert any(c == "backups-check" for c, _ in health.problems())
-
-
-def test_rules_followed_against_broken():
-    rows = [{"r_multiple": r, "rules_broken": b} for r, b in
-            (("2", ""), ("-1", "none"), ("-1", "No stop; max trades"), ("-2", "no stop"), ("", "no stop"))]
-    text = "\n".join(stats.rule_report(rows))
-    assert "rules followed: 2 trades, win rate 50%, avg +0.50R  (too few" in text
-    assert "rules broken: 2 trades, win rate 0%, avg -1.50R" in text
-    assert "no stop: 3 times, -3.0R" in text and stats.rule_report([]) == []
 
 
 def test_tidy_moves_data_and_deletes_only_snapshots(tmp_path):

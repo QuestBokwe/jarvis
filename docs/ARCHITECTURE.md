@@ -35,4 +35,4 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 - Background programs never open a window.
 - A mistake that code can catch becomes code plus a test.
 
-Also here: `local_llm.py` (chat with a model on this PC), `scripts/dropship/` (the store store numbers, reads only).
+Also here: `local_llm.py` (chat with a model on this PC).

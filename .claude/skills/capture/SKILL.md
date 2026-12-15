@@ -18,7 +18,6 @@ Route the message to the right place, confirm in one line, done.
 - Project status change: `python scripts/memory.py search <project>`, then `update <id> "<new status and next step>"` (or add kind `project` if new)
 - "Forget X": `python scripts/memory.py search X`, then `forget <id>`
 - Job search event ("applied to X", "heard back from Y"): update the tracker with `python scripts/tracker.py`
-- Trade ("long MES at ..."): use the trade-journal skill
 
 ## Rules
 - One message can hit several routes. File each part.

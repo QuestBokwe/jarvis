@@ -53,7 +53,7 @@ class HookCase(unittest.TestCase):
     def nav(self, url="https://jobs.example.com/apply"):
         return self.call(PW + "browser_navigate", {"url": url})
 
-    # ---- money, orders, credentials (dropshipping, ads) ----
+    # ---- money, orders, credentials (online stores, payments, ads) ----
     def call_at(self, tool, level="3", optin=True):
         env = {**os.environ, "JARVIS_HOOK_DIR": str(self.logs), "JARVIS_SNAPSHOT_DIR": str(self.snaps),
                "JARVIS_ALLOW_SUBMIT": "1" if optin else "", "JARVIS_MAX_LEVEL": level}

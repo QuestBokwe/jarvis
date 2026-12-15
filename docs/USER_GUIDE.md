@@ -186,7 +186,7 @@ There are two ways to use Jarvis, and you can mix them.
 
 **Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
 
-Some skills from the original owner are optional and can be ignored or deleted: `school-watch` (one university), `trade-journal`, `dropship-ops`.
+One skill from the original owner is optional and can be ignored or deleted: `school-watch` (written for one university).
 
 ## 6. How job finding works
 
