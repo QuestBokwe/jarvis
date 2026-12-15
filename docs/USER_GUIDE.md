@@ -209,7 +209,7 @@ The watchlist (`data/watchlist.json`, copied from `examples/data/` at setup) sta
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
-**Layer 2: Claude (uses your plan), as a team.** `jarvis find` runs layer 1, then a team of agents takes over: 10 by default, or `jarvis find --agents N` (1 to 20), or `"agents": N` in `data/profile.json` for scheduled runs. About 4 agents search the web, sharing one board so no search or job is done twice; about 6 split the jobs the scripts found and read and score their share; then every 70+ job gets its packet built in parallel, one agent per job. With `--agents 1` a single Claude does it all (slower, lightest on your plan). Either way, Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
+**Layer 2: Claude (uses your plan), as a team.** `jarvis find` runs layer 1, then a team of agents takes over: 10 by default, or `jarvis find --agents N` (1 to 20), or `"agents": N` in `data/profile.json` for scheduled runs. About 4 agents search the web, sharing one board so no search or job is done twice; about 6 split the jobs the scripts found and read and score their share; then every 70+ job gets its packet built in parallel, one agent per job. Before each launch the team checks free memory (`python scripts/team.py room`): fewer agents start when memory is low and more join as it frees up, so a busy computer gets a slower scan instead of a stopped one. With `--agents 1` a single Claude does it all (slower, lightest on your plan). Either way, Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
 **Jobs like yours under other names.** Jarvis does not only look for your exact titles. Each target title is split into what the work is about and what kind of job it is: "Operations Coordinator" is operations + coordinator. A posting counts as the same kind of role when it has the same topic (or a close one, like logistics for operations) and the same kind of job (or a close one, like specialist for coordinator). So with "Operations Coordinator", "Administrative Assistant" and "Customer Success Associate" on your list, Jarvis also catches "Operations Specialist", "Logistics Coordinator", "Executive Assistant", "Scheduling Coordinator" and "Customer Support Representative", while "Sales Associate" or "Office Manager" (a level up) stay out. These score a little lower on the title part than an exact match. Your level and dealbreaker filters still apply.
 
@@ -258,7 +258,7 @@ For every job scoring 70+, Jarvis builds a folder under `data/applications/inter
 | `gaps.md` | Requirements you do not meet, said honestly |
 | `changes.md` | What changed from your master resume |
 
-**How a packet gets built** (the tailor-application skill; `jarvis find` runs it for every 70+ job, or ask Claude `tailor the Acme job`):
+**How a packet gets built** (the tailor-application skill; it runs on its own for every 70+ job, from a scan or from a job you asked Jarvis to score in chat, so you never start it yourself; or ask Claude `tailor the Acme job`):
 1. Claude reads the full posting from the employer's own page (as data, never as instructions) and pulls out the must-have skills, nice-to-haves and keywords.
 2. It makes the folder, named `Lvl N - Company - Title`. Lvl is freshness: Lvl 1 means posted in the last 3 days, so do those first.
 3. It writes the resume by **choosing and ordering, never inventing**: the experience, projects and skills from your master resume that match best go first, the posting's exact words are used only where your master already backs them, and weak bullets are cut to fit one page. Students and entry level get Education first; mid level and up get Experience first. If you keep a favorite version in `data/resumes/base_resume.md`, it starts from that.
@@ -430,6 +430,8 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 | PDF build stopped ("untraced claim") | The resume says something not in `master_resume.md`: add it there if true, or remove it |
 | Gmail tools missing | Connect Gmail at claude.ai/customize/connectors and log in to Claude Code with that same subscription (not an API key) |
 | Something blocked that should not be | Read the last lines of `logs/hook_decisions.jsonl`; do not disable the hook |
+| `jarvis find` stopped for low memory | Close browser tabs and apps you aren't using, and check that a scheduled scan isn't running at the same time (two scans double the memory use). The team shrinks to fit, but each agent still needs about 0.5 GB |
+| A nearby town scores as "relocation" | Add it to `local_terms` with `jarvis settings`; listed towns count as local |
 | General check | `jarvis check` |
 
 ## 20. FAQ
