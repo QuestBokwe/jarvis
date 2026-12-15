@@ -205,7 +205,7 @@ Jarvis finds jobs in two layers.
 
 `jarvis find` runs all of these for you, then hands the results to Claude. The `python scripts/...` lines are only for running one source on its own.
 
-The watchlist (`data/watchlist.json`) ships with 663 employers that hire outside IT, checked live on 2026-12-14. Onboarding, `discover.py`, board-hunt and add-job-board add employers from your own field over time. Never edit the watchlist by hand: `discover.py` adds an employer only after its live board shows a fitting job.
+The watchlist (`data/watchlist.json`, copied from `examples/data/` at setup) starts with 663 employers that hire outside IT, checked live on 2026-12-14. Onboarding, `discover.py`, board-hunt and add-job-board add employers from your own field over time. Never edit the watchlist by hand: `discover.py` adds an employer only after its live board shows a fitting job.
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 

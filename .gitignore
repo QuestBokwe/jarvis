@@ -8,10 +8,8 @@ backups/
 .env.*
 !.env.example
 .pytest_cache/
-# Everything personal lives in data/. Only the non-personal lists are tracked.
-data/*
-!data/watchlist.json
-!data/title_aliases.json
+# Everything in data/ is yours and never tracked. Setup copies the starting files from examples/data/.
+data/
 *.pdf
 *.docx
 *.db
