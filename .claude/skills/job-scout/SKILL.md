@@ -10,15 +10,17 @@ argument-hint: [max listings per source, default 15]
 The user's field, area and career level (student, entry, mid, senior, executive) live in data/field.json (`python scripts/field.py` shows them). The scripts already apply them: titles above or below the level are dropped, and postings needing more years than the level allows are rejected. Where the steps below say internship, 3+ years or classes, that is the student default. For a mid, senior or executive user, read them at that level: full-time roles, no internships, and the years limit from field.py.
 
 ## Team mode (default: 10 agents)
-Unless the prompt says "solo" or "1 agent", run the search as a team. The prompt says how many agents (default 10, never more than 20). Agents work in parallel (Agent tool, subagent_type general-purpose, run_in_background true), launched in ONE message per wave, at most 10 per wave.
+Unless the prompt says "solo" or "1 agent", run the search as a team. The prompt says the team size N (default 10, never more than 20). Agents work in parallel (Agent tool, subagent_type general-purpose, run_in_background true).
+
+**Memory decides how many run at once.** The jobs below form a queue. Before every launch, run `python scripts/team.py room <N> <agents running now>` and start at most the number it prints, all in ONE message. Each time an agent finishes, run `room` again and start that many more from the queue. So when memory drops, fewer start; when it frees up, more start, up to N. Never stop a running agent to save memory: it finishes its piece. If `room` says 0 while agents run, wait for the next one to finish.
 1. **Scripts first, alone** (free): steps 2c to 2g. Save each script's JSON output under data/scout_runs/<today>-*.jsonl (`--json`; the prefetch may already have written them).
 2. **Plan the team.** N = agents. Searchers S = max(1, round(N * 0.4)), readers R = N - S. If the scripts found no jobs to read, all N are searchers.
 3. **Split the reading:** `python scripts/team.py split <R> <every jsonl the scripts wrote today>`. Each part file goes to one reader.
-4. **Wave 1, everyone at once:** `python scripts/team.py new`, then launch the S searchers and R readers in one message.
+4. **Launch the team:** `python scripts/team.py new`, then put the S searchers and R readers in the queue (readers first) and launch them as `room` allows.
    - Searcher k gets: "Read .claude/skills/team-scan/brief.md in the jarvis folder and follow it exactly. Your name is s<k>. Your area: <area>. Use at least 6 different searches." Areas come from step 2b's query batches (`python scripts/scout_queries.py --batch K`) plus `python scripts/field.py` (local area, remote, discovery areas): give each searcher different ones.
    - Reader k gets: "Read .claude/skills/job-scout/reader-brief.md in the jarvis folder and follow it exactly. Your file: data/scout_runs/<today>-part-<k>.jsonl."
 5. **Wait** for every agent. Don't poll. Then `python scripts/team.py export data/scout_runs/<today>-team.jsonl` and run steps 3 to 7 yourself on the searchers' finds (or, when there are more than 20, `team.py split` them and send a second wave of readers).
-6. **Packets in parallel:** list every 70+ row without a packet folder (`python scripts/packet_audit.py`). Launch up to N packet agents at a time, one job each: "Read .claude/skills/team-scan/packet-brief.md in the jarvis folder and follow it for tracker id <id>." Then check each folder: `python scripts/resume_check.py "<folder>"` must pass, and only then is the row prepared.
+6. **Packets in parallel:** list every 70+ row without a packet folder (`python scripts/packet_audit.py`). Queue one packet agent per job and launch them as `room` allows: "Read .claude/skills/team-scan/packet-brief.md in the jarvis folder and follow it for tracker id <id>." Then check each folder: `python scripts/resume_check.py "<folder>"` must pass, and only then is the row prepared.
 7. Then steps 8a, 8b and 9 as usual. In the report, add one line: agents used, jobs each wave read, packets built.
 
 Solo mode (one agent, the prompt says so): the steps below, done by you alone.

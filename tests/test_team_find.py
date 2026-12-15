@@ -36,6 +36,18 @@ def test_team_shrinks_when_memory_is_low():
     assert free is None or free > 0
 
 
+def test_room_follows_free_memory():
+    assert team.room(10, 0, free_gb=8)[0] == 10      # plenty: whole team
+    assert team.room(10, 0, free_gb=1.6)[0] == 3     # tight: 3 start
+    assert team.room(10, 3, free_gb=0.3)[0] == 0     # memory dropped: none added, running ones finish
+    assert team.room(10, 3, free_gb=4.0)[0] == 7     # memory freed: more join, never past the team
+    assert team.room(10, 0, free_gb=0.1)[0] == 1     # nothing running: always one, so work goes on
+    assert team.room(10, 10, free_gb=9)[0] == 0
+    assert team.room(4, 1, free_gb=None)[0] == 3     # unknown memory: fill the team
+    assert "free memory 1.6 GB" in team.room(10, 0, free_gb=1.6)[1]
+    assert "team.py room" in run_task.team_words(10)
+
+
 def test_split_shares_jobs_without_duplicates(tmp_path):
     a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
     jobs = [{"company": f"Co{i}", "role": "Operations Coordinator", "url": f"https://x/{i}"} for i in range(7)]

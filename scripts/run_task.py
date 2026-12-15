@@ -143,8 +143,10 @@ def finish_packets(res, secs, turns, task):
         if res["status"] != "ok" or not left or room < 600:
             break
         n = fit_to_memory(agents())[0]
-        how = ("Build them in parallel: up to {n} agents at a time, one id each, each told to read "
-               ".claude/skills/team-scan/packet-brief.md and follow it for its id. ".format(n=n) if n > 1 else "")
+        how = ("Build them in parallel, one agent per id, each told to read "
+               ".claude/skills/team-scan/packet-brief.md and follow it for its id. Before each launch run "
+               "`python scripts/team.py room {n} <agents running now>` and start at most what it prints. ".format(n=agents())
+               if n > 1 else "")
         prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
                   f"which scored 70+ and have none: {', '.join(left)}. {how}Set each to prepared once its PDF builds. "
                   f"Then update data/scout-{TODAY}.md in place if it exists (one page). Never submit anything.")
@@ -230,7 +232,9 @@ def fit_to_memory(n, free_gb="check"):
 
 def team_words(n=None):
     n = agents() if n is None else n
-    return "Solo mode: 1 agent, you do every step yourself." if n == 1 else f"Team mode with {n} agents."
+    return ("Solo mode: 1 agent, you do every step yourself." if n == 1 else
+            f"Team mode with {n} agents. Free memory decides how many run at once: "
+            "check `python scripts/team.py room` before every launch.")
 
 
 def main(task):
@@ -248,8 +252,9 @@ def _main(task):
     if task == "scout":
         n, note = fit_to_memory(agents())
         if note:
-            print(note, flush=True)
-        prompt = f"{prompt} {team_words(n)}"
+            print(note.replace("this scan uses", "this scan starts with")
+                  + " More join as memory frees up.", flush=True)
+        prompt = f"{prompt} {team_words(agents())}"  # full team; team.py room sets how many run at once
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
     if task == "scout":

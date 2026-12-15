@@ -62,7 +62,7 @@ Then each day: `jarvis today`. All commands: `jarvis help`.
 | `jarvis onboard` | Tune Jarvis to your resume with 13 research agents, then find forgotten skills |
 | `jarvis skills` / `jarvis skills list` | Find skills your work proves or you forgot, add the ones you approve / show them |
 | `jarvis find` | Read every job board, then a team of 10 Claude agents searches, scores, and builds packets for 70+ matches |
-| `jarvis find --agents N` | Same with N agents (1 to 20). `--agents 1` = one Claude, lightest on your plan |
+| `jarvis find --agents N` | Same with N agents (1 to 20). `--agents 1` = one Claude, lightest on your plan. Free memory decides how many run at once (about 0.5 GB each): fewer start when memory is low, more join as it frees up |
 | `jarvis find --free` | Read and score only. No Claude, no packets, no cost |
 | `jarvis today` | One screen: news, deadlines, packets ready, reminders, tasks |
 | `jarvis ready` | Packets ready to submit, best first |

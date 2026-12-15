@@ -159,7 +159,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
 | `jarvis news` | Latest alerts and reports |
 | `jarvis practice`, then `jarvis practice answer`, then `got` or `miss` | Interview practice |
-| `jarvis find` | Find jobs with a team of 10 agents, score them, build packets for every 70+ match (uses Claude). `--agents N` changes the team size; `jarvis find --free`: read and score only, no Claude, no packets |
+| `jarvis find` | Find jobs with a team of 10 agents, score them, build packets for every 70+ match (uses Claude). `--agents N` changes the team size, and free memory decides how many run at once (about 0.5 GB each, more join as memory frees up); `jarvis find --free`: read and score only, no Claude, no packets |
 | `jarvis add-board <link>` | Test an employer's job board and add it |
 | `jarvis settings` | Your field, area and level |
 | `jarvis skills` | Find skills your work proves or you forgot, add the ones you approve |
