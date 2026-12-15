@@ -73,7 +73,7 @@ def merge(lanes, lvl=None):
     named, lanes_for = {}, defaultdict(set)
     aliases = defaultdict(Counter)
     terms = {k: Counter() for k in TERM_KEYS}
-    employers, boards, notes = {}, {}, []
+    employers, boards, notes, skills = {}, {}, [], Counter()
     for lane, d in lanes:
         for t in d.get("titles") or []:
             if not isinstance(t, dict):
@@ -102,8 +102,14 @@ def merge(lanes, lvl=None):
         for b in d.get("boards") or []:
             if isinstance(b, dict) and clean(b.get("name")) and url(b.get("url")):
                 boards.setdefault(url(b["url"]), {"name": clean(b["name"]), "why": clean(b.get("why"), 160)})
-        if clean(d.get("notes"), 400):
-            notes.append(f"{lane}: {clean(d['notes'], 400)}")
+        for s in d.get("skills") or []:  # a string, or {"skill": ..., "why": ..., "source": ...}
+            s = clean(s.get("skill") or s.get("name") if isinstance(s, dict) else s, 80)
+            if s:
+                skills[s] += 1
+        raw = d.get("notes")
+        for n in (raw if isinstance(raw, list) else [raw])[:12]:  # a string, or a list of short lines
+            if clean(n, 400):
+                notes.append(f"{lane}: {clean(n, 400)}")
 
     def pick(kind, cap):
         ok = [k for k, n in titles[kind].most_common() if n >= 2 or lanes_for[k] & TITLE_LANES]
@@ -119,6 +125,7 @@ def merge(lanes, lvl=None):
     return {"target_roles": roles, "target_jobs": jobs, "aliases": alias_map, "field": fld,
             "employers": [{"company": c, "url": u} for u, c in list(employers.items())[:CAPS["employers"]]],
             "boards": [{"url": u, **b} for u, b in boards.items()], "notes": notes,
+            "skills": [s for s, _ in skills.most_common(25)],
             "lanes": [lane for lane, _ in lanes]}
 
 
@@ -149,6 +156,8 @@ def proposal_md(p):
              "## Field settings (data/field.json)"]
     for k, v in p["field"].items():
         lines.append(f"- {k}: {', '.join(v[:12])}{' ...' if len(v) > 12 else ''}")
+    if p.get("skills"):
+        lines += ["", "## Skills employers ask for (compare with your resume)", f"- {', '.join(p['skills'])}"]
     lines += ["", f"## Employers to test: {len(p['employers'])}", f"## Job boards to look at: {len(p['boards'])}"]
     lines += [f"- {b['name']}: {b['url']}" for b in p["boards"][:15]]
     if p["notes"]:

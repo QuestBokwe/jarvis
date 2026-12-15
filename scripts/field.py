@@ -149,8 +149,8 @@ RANK = {"intern": 0, "student": 0, "entry": 1, "junior": 1, "mid": 2, "senior": 
 ABOVE = {
     "student": r"\b(senior|sr|lead|principal|staff|manager|director|architect|head|iii|iv"
                r"|vice|president|vp|avp|svp|evp|chief|ciso|supervisor)\b|\b(level|tier) (3|4|iii|iv)\b",
-    "mid": r"\b(principal|distinguished|fellow|director|head|vice|president|vp|avp|svp|evp|chief|ciso|cto|cio|cfo|ceo|coo)\b",
-    "senior": r"\b(vice|president|vp|avp|svp|evp|chief|ciso|cto|cio|cfo|ceo|coo)\b",
+    "mid": r"\b(principal|distinguished|fellow|director|head|vice|president|vp|avp|svp|evp|chief(?! of staff)|ciso|cto|cio|cfo|ceo|coo)\b",
+    "senior": r"\b(vice|president|vp|avp|svp|evp|chief(?! of staff)|ciso|cto|cio|cfo|ceo|coo)\b",  # Chief of Staff is not C-suite
     "executive": r"(?!x)x",  # nothing is above
 }
 ABOVE["entry"] = ABOVE["student"]
@@ -159,7 +159,11 @@ BELOW = {
     "student": r"(?!x)x", "entry": r"\b(intern|internship|co-?op|apprentice\w*|externship)\b",
     "mid": r"\b(intern|internship|co-?op|apprentice\w*|externship|trainee|new grad\w*|graduate program|entry[- ]level|junior|jr)\b",
 }
-BELOW["senior"] = BELOW["executive"] = BELOW["mid"]
+# Senior and up: analyst, associate, coordinator and assistant titles are too junior too, unless a senior
+# word sits right before them ("Principal Analyst", "Associate Director" and "Assistant Vice President" stay).
+BELOW["senior"] = BELOW["executive"] = (BELOW["mid"][:-3] + r"|(?<!principal )(?<!lead )(?<!staff )analyst"
+                                        r"|associate(?! (director|vice|general|partner|principal))|coordinator"
+                                        r"|assistant(?! (director|vice|general|manager))|representative|specialist)\b")
 SUFFIXES = {"student": ["entry level", "remote", "junior", "part-time"], "entry": ["entry level", "remote", "junior", "associate"],
             "mid": ["remote", "II", "experienced", "specialist"], "senior": ["senior", "lead", "remote", "principal"],
             "executive": ["director", "head of", "vice president", "remote"]}

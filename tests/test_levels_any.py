@@ -25,8 +25,8 @@ def test_default_is_the_student_rules():
 
 @pytest.mark.parametrize("title,above,below", [
     ("Senior Accountant", False, False), ("Lead Data Engineer", False, False), ("Principal Engineer", False, False),
-    ("Director of Finance", False, False), ("Chief Financial Officer", True, False), ("VP Engineering", True, False),
-    ("Accounting Intern", False, True), ("Junior Developer", False, True), ("Entry-Level Analyst", False, True)])
+    ("Director of Finance", False, False), ("Chief of Staff", False, False), ("Chief Financial Officer", True, False), ("VP Engineering", True, False),
+    ("Accounting Intern", False, True), ("Senior Analyst, Strategic Finance", False, True), ("Associate Manager, Strategy", False, True), ("Associate Director, Strategy", False, False), ("Principal Analyst", False, False), ("Junior Developer", False, True), ("Entry-Level Analyst", False, True)])
 def test_senior_user_titles(title, above, below):
     assert bool(field.above_regex(SENIOR).search(t(title))) == above
     assert bool(field.below_regex(SENIOR).search(t(title))) == below

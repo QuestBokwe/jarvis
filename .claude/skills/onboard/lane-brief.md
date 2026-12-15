@@ -23,7 +23,7 @@ You are one of 13 research agents setting up a job-search assistant for one pers
 | adjacent-titles | 8 to 12 nearby titles this resume could also land: one step up, a sideways move, consulting or contract versions (kind "job"; "intern" only for students) |
 | aliases | for the 10 most likely titles, up to 8 other names employers use for each (`aliases`) |
 | field-words | `field_terms` (20 to 30 words and phrases that mark a title as in this field), `related_terms` (nearby work), `wrong_terms` (look-alike titles from other fields that must be dropped), `track_words` (10 to 15 core words) |
-| skills | skills and tools most common in postings for these titles. In `notes`: the 5 most-requested skills that are missing from the brief |
+| skills | skills and tools most common in postings for these titles (`skills`). In `notes`: the 5 most-requested skills that are missing from the brief |
 | niche-boards | job boards and professional-association job sites for this field (`boards`) |
 | ats-greenhouse-lever | 30 or more employers that hire these titles and whose board is on job-boards.greenhouse.io, jobs.lever.co or jobs.ashbyhq.com (`employers`, with the board link) |
 | ats-workday | 30 or more employers hiring these titles on *.myworkdayjobs.com, jobs.smartrecruiters.com or apply.workable.com (`employers`) |
@@ -32,7 +32,7 @@ You are one of 13 research agents setting up a job-search assistant for one pers
 | public-sector | universities, hospitals, state and city governments and nonprofits that hire this field, with their job-board links (`employers`), plus `discovery_areas` (10 kinds of employers worth searching) |
 | search-words | `board_searches` (3 to 6 short words to type into a company job search, like "nurse" or "accounting intern") and 10 web search queries in `notes` |
 
-## Output file (JSON, UTF-8). Include only the keys your lane fills. Keep every string under 80 characters.
+## Output file (JSON, UTF-8). Include only the keys your lane fills. Keep every string under 80 characters, except `notes`: a list of up to 12 lines, each under 400.
 ```json
 {
   "lane": "job-titles",
@@ -46,8 +46,9 @@ You are one of 13 research agents setting up a job-search assistant for one pers
   "local_terms": ["austin", "round rock", "travis county"],
   "discovery_areas": ["regional CPA firms", "credit unions"],
   "employers": [{"company": "Example Co", "url": "https://job-boards.greenhouse.io/example"}],
+  "skills": [{"skill": "Excel", "why": "in 30 of 40 postings", "source": "https://..."}],
   "boards": [{"name": "Example Board", "url": "https://...", "why": "field-specific, entry level"}],
-  "notes": "one or two lines"
+  "notes": ["one line", "another line"]
 }
 ```
 In terms, `*` means any ending: `audit*` matches audit, auditor, auditing.
