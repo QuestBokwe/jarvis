@@ -12,7 +12,7 @@
   python scripts/memory.py export                     writes data/memory/MEMORY.md for the user to read
 
 kind:   fact | preference | decision | project | note
-tag:    stated   (The user said it himself)
+tag:    stated   (The user said it themselves)
         verified (checked against a source, name the source with verify)
         assumed  (a guess or something read in an email or web page)
 source: user | email | web | file | inference
@@ -124,7 +124,7 @@ def add(kind, tag, source, text):
     note = ""
     if source != "user":
         if kind in ("preference", "decision"):
-            raise Refused(f"a {kind} can only come from the user himself, not from {source}.")
+            raise Refused(f"a {kind} can only come from the user themselves, not from {source}.")
         if tag != "assumed":
             tag, note = "assumed", f" (stored as assumed: source is {source}. Use verify once checked.)"
     elif tag == "verified":

@@ -4,7 +4,7 @@
   python scripts/quick.py prepared | due | alerts
 
 Nothing here submits or sends an
-application: "Mark applied" only records what the user already did himself.
+application: "Mark applied" only records what the user already did themselves.
 """
 import hashlib
 import json

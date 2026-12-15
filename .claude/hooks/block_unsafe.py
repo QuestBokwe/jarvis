@@ -75,7 +75,7 @@ ACCOUNT = (r"\bcreate\s+(an\s+|your\s+|new\s+)*account\b", r"\bsign[\s-]*up\b", 
 CONSENT = (r"\b(i\s+)?(agree|accept|consent)\b",)
 READ_VERB = re.compile(r"^(get|list|search|read|find|fetch|query|view|check(_|$)|calculate|lookup|connection_status|status)")
 # Money, orders, ad spend, and credential tools (CJ MCP, Shopify, ads servers). Level 4 = never by the hook,
-# at any ceiling, even with JARVIS_ALLOW_SUBMIT. The user does these himself.
+# at any ceiling, even with JARVIS_ALLOW_SUBMIT. The user does these themselves.
 MONEY_NAMES = {"create_order", "add_to_cart", "merge_orders", "create_dispute", "cancel_dispute",
                "verify_credentials", "create_service_order", "resubmit_service_order", "apply_service_product",
                "update_service_product_inventory_cost", "cancel_service_order", "add_service_order_tracking_numbers"}
@@ -326,7 +326,7 @@ def main():
     if tool.startswith("browser_"):
         return browser_rules(tool, inp, optin)
     if tool in MONEY_NAMES or (MONEY_RE.search(tool) and not READ_ONLY_PREFIX.search(tool)):
-        return deny(tool, f"'{tool}' orders, pays, spends ad money, or takes a password. The user does this himself.", level=4)
+        return deny(tool, f"'{tool}' orders, pays, spends ad money, or takes a password. The user does this themselves.", level=4)
     lvl = level_of(tool)
     if tool in EMAIL_OK:
         if lvl > ceiling(optin):

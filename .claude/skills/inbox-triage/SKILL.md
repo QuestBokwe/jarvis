@@ -1,6 +1,6 @@
 ---
 name: inbox-triage
-description: Reads recent Gmail, classifies job-related emails, updates data/tracker.csv, flags suspicious recruiters, and creates reply DRAFTS only. Use when asked to check job email, triage the inbox, or update the tracker from email.
+description: Reads recent Gmail, classifies job-related emails, updates the job tracker, flags suspicious recruiters, and creates reply DRAFTS only. Use when asked to check job email, triage the inbox, or update the tracker from email.
 argument-hint: [days, default 2]
 ---
 
@@ -23,7 +23,7 @@ Window: last $ARGUMENTS days (default 2).
    - suspicious (see below)
    - noise (newsletter, job alert, unrelated)
    - unclear
-5. Update tracker.csv:
+5. Update the tracker with `python scripts/tracker.py update <id> key=value ...` (`tracker.py add '<json>'` for a new row). Never edit data/tracker.csv: it is a read-only copy.
    - confirmation: set status confirmed, last_contact
    - interview_invite: status interview, next_action and next_action_date from the email
    - assessment: status assessment, deadline in next_action_date

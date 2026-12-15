@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The user's confirmed answers to questions that keep coming back on application forms. Added 2026-12-14.
-Only answers the user gave himself go in, with the date. Nothing is guessed or copied from a posting.
+Only answers the user gave themselves go in, with the date. Nothing is guessed or copied from a posting.
 
   python scripts/answers.py open                       questions still open across the waiting packets
   python scripts/answers.py find "<form question>"     the saved answer, or "none"

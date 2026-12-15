@@ -1,6 +1,6 @@
 ---
 name: networking
-description: Finds a real person tied to a strong job (hiring manager, recruiter, team member, or an alum of the user's school at the company) from public pages, and drafts a short message for the user to send himself. Use when asked for outreach, referrals, networking, or "who should I message" about a job, or after a packet is built for a 70+ job.
+description: Finds a real person tied to a strong job (hiring manager, recruiter, team member, or an alum of the user's school at the company) from public pages, and drafts a short message for the user to send themselves. Use when asked for outreach, referrals, networking, or "who should I message" about a job, or after a packet is built for a 70+ job.
 argument-hint: [tracker id or company]
 ---
 

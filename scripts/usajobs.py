@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Federal Pathways internships from the official USAJOBS search API (added 2026-12-08).
-Read only. Needs a free API key that the user requests himself at developer.usajobs.gov; until
+Read only. Needs a free API key that the user requests themselves at developer.usajobs.gov; until
 USAJOBS_KEY and USAJOBS_EMAIL are in .env this prints how to set it up and exits 0.
 
   python scripts/usajobs.py               Pathways (student) postings from the last 7 days

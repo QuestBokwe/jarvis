@@ -4,7 +4,7 @@ Covers every internship term (summer, spring, fall, co-op, part-time, year-round
 
 Every query targets employers' own hiring sites (ATS pages), so results come with the
 employer URL, posted date, and requisition id the tracker gate needs. Nothing about
-The user leaves this machine except role titles and skill names already on his resume.
+The user leaves this machine except role titles and skill names already on their resume.
 
   python scripts/scout_queries.py [max]      print up to max queries (default 12), one per line
   python scripts/scout_queries.py --jobs [max]  print non-intern job queries built from resume skills (default 10)

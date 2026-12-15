@@ -9,7 +9,7 @@ description: Finds applications and interviews that need a nudge, marks stale on
 1. Read data/tracker.csv and data/tone.md. Today's date comes from the system.
 2. Select rows:
    - applied or confirmed, last_contact (or date_applied) 7 to 20 days ago, no reply: follow-up due
-   - same, 21 or more days: set status ghosted, no draft
+   - same, 21 or more days: `python scripts/tracker.py update <id> status=ghosted`, no draft
    - interview with last_contact 0 to 2 days ago and no thank-you drafted: thank-you due
    - next_action_date today or earlier: overdue
 3. Draft a Gmail draft (never send) only when contact_email exists:
