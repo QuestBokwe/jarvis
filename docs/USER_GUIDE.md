@@ -137,7 +137,7 @@ Also fill in `data/tone.md` (how you write emails; paste two or three of your ow
 jarvis check
 jarvis test
 ```
-`check` should show no FAIL. The tests should all pass.
+`check` should show no FAIL. The tests should all pass. `jarvis test` always tests a clean temporary copy of the code, so it never reads or changes your `data/`. (Running `pytest` directly in a set-up folder stops with a note pointing to `jarvis test`, because the tests expect the sample setup, not yours.)
 
 ## 5. Talking to Jarvis
 

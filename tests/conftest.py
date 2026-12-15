@@ -6,13 +6,37 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-# A fresh clone has no data/ folder. Seed it from examples/data; existing files are never overwritten.
 _ROOT = Path(__file__).resolve().parent.parent
-for _src in (_ROOT / "examples" / "data").rglob("*"):
-    _dst = _ROOT / "data" / _src.relative_to(_ROOT / "examples" / "data")
-    if _src.is_file() and not _dst.exists():
-        _dst.parent.mkdir(parents=True, exist_ok=True)
-        _dst.write_bytes(_src.read_bytes())
+
+
+def _own_data():
+    """True when data/ holds someone's real setup (onboarding writes field.json; the profile no longer matches the
+    sample). The tests expect the sample setup, so they would fail on it, and some write files under data/."""
+    prof, sample = _ROOT / "data" / "profile.json", _ROOT / "examples" / "data" / "profile.json"
+    if (_ROOT / "data" / "field.json").exists():
+        return True
+    try:
+        return prof.exists() and prof.read_text(encoding="utf-8") != sample.read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
+def _seed():
+    """A fresh clone has no data/ folder. Seed it from examples/data; existing files are never overwritten."""
+    for src in (_ROOT / "examples" / "data").rglob("*"):
+        dst = _ROOT / "data" / src.relative_to(_ROOT / "examples" / "data")
+        if src.is_file() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(src.read_bytes())
+
+
+def pytest_configure(config):
+    # Runs before test files are imported (some read data/ at import), and before anything is written.
+    if _own_data():
+        pytest.exit("This folder has your own Jarvis setup in data/, and these tests expect the sample setup.\n"
+                    "Run them with:  jarvis test   (it tests a clean copy of the code and never touches your data)",
+                    returncode=4)
+    _seed()
 
 
 @pytest.fixture(autouse=True)

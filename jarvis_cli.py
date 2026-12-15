@@ -340,13 +340,28 @@ def c_backup(a):
     return script("backup", "weekly") or script("tidy")
 
 
+# Never copied into the test copy: your data and anything big or private.
+TEST_SKIP = {"data", "my-resume", ".venv", "venv", ".git", "backups", "logs", "__pycache__", ".pytest_cache",
+             ".playwright-mcp", "node_modules", ".env", "build"}
+
+
 def c_test(a):
+    """Run Jarvis's tests on a clean temporary copy of the code, so they never read or change your data/."""
     try:
         import pytest  # noqa: F401
     except ImportError:
         out("pytest is not installed in this Python. Run: pip install -e .   (from the jarvis folder)")
         return 1
-    return subprocess.call([sys.executable, "-m", "pytest", "-q", *a], cwd=ROOT)
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="jarvis-test-") as tmp:
+        copy = Path(tmp) / "jarvis"
+        def skip(d, names):  # only the top-level data/ and my-resume/ are yours; examples/data is the sample
+            top = Path(d).resolve() == ROOT
+            return [n for n in names if n.endswith(".egg-info") or n in TEST_SKIP - {"data", "my-resume"}
+                    or (top and n in ("data", "my-resume"))]
+        shutil.copytree(ROOT, copy, ignore=skip)
+        out("Testing a clean copy of the code (your data/ is not used or touched)...")
+        return subprocess.call([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *a], cwd=copy)
 
 
 def c_help(a):
