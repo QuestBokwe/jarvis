@@ -117,7 +117,7 @@ class DefaultSites(unittest.TestCase):
             calls.append(kw)
             return FakeDF([ROW | {"site": kw["site_name"][0]}])
         terms = [f"t{i}" for i in range(js.LI_TERM_CAP + 3)]
-        out = js.search(terms, list(js.DEFAULT_SITES), 168, "Morgantown, WV", 5, 0, scrape=fake)
+        out = js.search(terms, list(js.DEFAULT_SITES), 168, "Dayton, OH", 5, 0, scrape=fake)
         li = [c for c in calls if c["site_name"] == ["linkedin"]]
         self.assertEqual({c["search_term"] for c in li}, set(terms[:js.LI_TERM_CAP]))  # 2 calls each (remote, local)
         self.assertEqual(len(li), 2 * js.LI_TERM_CAP)
@@ -131,7 +131,7 @@ class DefaultSites(unittest.TestCase):
         def fake(**kw):
             calls.append((tuple(kw["site_name"]), kw["search_term"]))
             return FakeDF([])
-        js.search(["a", "b"], list(js.DEFAULT_SITES), 168, "Morgantown, WV", 5, 0, scrape=fake, li_terms=["b", "z"])
+        js.search(["a", "b"], list(js.DEFAULT_SITES), 168, "Dayton, OH", 5, 0, scrape=fake, li_terms=["b", "z"])
         self.assertEqual({t for s, t in calls if s == ("linkedin",)}, {"b", "z"})
         self.assertEqual({t for s, t in calls if s == ("indeed", "glassdoor")}, {"a", "b"})  # "z" is LinkedIn only
         import titles
@@ -154,7 +154,7 @@ class DefaultSites(unittest.TestCase):
                     return FakeDF([])
                 return FakeDF([ROW])
             with mock.patch("sys.stderr"), self.assertLogs("jobspy.linkedin", "ERROR") if how == "log" else contextlib.nullcontext():
-                js.search(["a", "b"], list(js.DEFAULT_SITES), 168, "Morgantown, WV", 5, 0, scrape=fake)
+                js.search(["a", "b"], list(js.DEFAULT_SITES), 168, "Dayton, OH", 5, 0, scrape=fake)
             self.assertEqual(calls.count(["linkedin"]), 1, how)
             self.assertEqual(calls.count(["indeed", "glassdoor"]), 4, how)
 

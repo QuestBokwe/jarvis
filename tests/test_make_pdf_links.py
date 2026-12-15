@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import make_pdf  # noqa: E402
 
-CONTACT = "555-000-0000 | jane@example.com | Morgantown, WV | linkedin.com/in/jane-test | github.com/JaneTest"
+CONTACT = "555-000-0000 | jane@example.com | Dayton, OH | linkedin.com/in/jane-test | github.com/JaneTest"
 
 
 class LinkTests(unittest.TestCase):

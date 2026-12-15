@@ -143,7 +143,7 @@ class HookCase(unittest.TestCase):
 
     def test_each_input_tool_marks_page_dirty(self):
         for tool, inp in (("browser_type", {"element": "Email", "ref": "zz", "text": "a"}),
-                          ("browser_select_option", {"element": "State", "ref": "zz", "values": ["WV"]}),
+                          ("browser_select_option", {"element": "State", "ref": "zz", "values": ["OH"]}),
                           ("browser_file_upload", {"paths": [str(ROOT / "data" / "applications" / "x" / "resume.pdf")]})):
             self.nav()
             self.assertEqual(self.call(PW + tool, inp), 0, tool)

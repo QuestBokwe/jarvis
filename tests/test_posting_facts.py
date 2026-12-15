@@ -43,7 +43,7 @@ class Dealbreak(unittest.TestCase):
     def test_place(self):
         self.assertEqual(pf.place_problem({"title": "IT Intern", "location": "Omaha, NE"}), "")  # summer: anywhere in US
         self.assertTrue(pf.place_problem({"title": "IT Co-op", "location": "Omaha, NE"}))
-        self.assertEqual(pf.place_problem({"title": "IT Co-op", "location": "Pittsburgh, PA"}), "")
+        self.assertEqual(pf.place_problem({"title": "IT Co-op", "location": "Columbus, OH"}), "")
         self.assertTrue(pf.place_problem({"title": "IT Intern", "location": "Toronto, Canada"}))
         self.assertTrue(pf.place_problem({"title": "Cloud Intern", "location": "Edmonton, AB", "work_mode": "remote"}))
 
@@ -107,10 +107,10 @@ def test_remote_tied_to_another_state():
     job = {"title": "Identity Security Engineer", "work_mode": "remote"}
     for loc, text in (("Headquarters (Austin, Texas, USA); Remote (Texas, USA)", ""),   # SailPoint 2026-12-13
                       ("Remote", "Remote within Wisconsin or in-office in Madison"),
-                      ("Remote", "Candidates must reside in one of these states: AZ, CO, FL, OH."),
+                      ("Remote", "Candidates must reside in one of these states: AZ, CO, FL, NV."),
                       ("Remote - TX", "")):
         assert "remote only" in pf.place_problem(job | {"location": loc}, text), (loc, text)
-    for loc, text in (("Remote", "Remote in Maryland, Ohio, West Virginia or Virginia."), ("Remote, United States", ""),
+    for loc, text in (("Remote", "Remote in Maryland, Ohio, Pennsylvania or Virginia."), ("Remote, United States", ""),
                       ("Remote", "Remote within USA or Canada, able to work in the Pacific time zone"),
                       ("Remote", "Candidates must live in the United States."),
                       ("Remote", "Our office is in Austin, Texas. This role is remote in the US."),

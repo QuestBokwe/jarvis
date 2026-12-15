@@ -9,10 +9,10 @@ argument-hint: [max listings per source, default 15]
 ## Level and field
 The user's field, area and career level (student, entry, mid, senior, executive) live in data/field.json (`python scripts/field.py` shows them). The scripts already apply them: titles above or below the level are dropped, and postings needing more years than the level allows are rejected. Where the steps below say internship, 3+ years or classes, that is the student default. For a mid, senior or executive user, read them at that level: full-time roles, no internships, and the years limit from field.py.
 
-## Team mode (default: 10 agents)
-Unless the prompt says "solo" or "1 agent", run the search as a team. The prompt says the team size N (default 10, never more than 20). Agents work in parallel (Agent tool, subagent_type general-purpose, run_in_background true).
+## Team mode (default: 3 agents)
+Unless the prompt says "solo" or "1 agent", run the search as a team. The prompt says the team size N (default 3, never more than 20). Agents work in parallel (Agent tool, subagent_type general-purpose, run_in_background true).
 
-**Memory decides how many run at once.** The jobs below form a queue. Before every launch, run `python scripts/team.py room <N> <agents running now>` and start at most the number it prints, all in ONE message. Each time an agent finishes, run `room` again and start that many more from the queue. So when memory drops, fewer start; when it frees up, more start, up to N. Never stop a running agent to save memory: it finishes its piece. If `room` says 0 while agents run, wait for the next one to finish.
+**How many run at once.** The jobs below form a queue. If the prompt says memory auto mode is off, run up to N at once and start the next as one finishes. If it says auto mode is on: before every launch, run `python scripts/team.py room <N> <agents running now>` and start at most the number it prints, all in ONE message. Each time an agent finishes, run `room` again and start that many more from the queue. So when memory drops, fewer start; when it frees up, more start, up to N. Never stop a running agent to save memory: it finishes its piece. If `room` says 0 while agents run, wait for the next one to finish.
 1. **Scripts first, alone** (free): steps 2c to 2g. Save each script's JSON output under data/scout_runs/<today>-*.jsonl (`--json`; the prefetch may already have written them).
 2. **Plan the team.** N = agents. Searchers S = max(1, round(N * 0.4)), readers R = N - S. If the scripts found no jobs to read, all N are searchers.
 3. **Split the reading:** `python scripts/team.py split <R> <every jsonl the scripts wrote today>`. Each part file goes to one reader.

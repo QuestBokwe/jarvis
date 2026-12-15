@@ -23,7 +23,7 @@ APPS = ROOT / "data" / "applications"
 REQUIRED = ("EXPERIENCE", "EDUCATION", "SKILLS")  # no summary in the 2026-12-01 layout
 WARN_BELOW = 0.45
 # Short forms of facts that ARE in the master. Add a pair here only for a true abbreviation.
-ALIASES = {"wvu": "west virginia university", "aas": "a.a.s.", "bs": "b.s."}
+ALIASES = {"aas": "a.a.s.", "bs": "b.s."}
 # Words that may be capitalized in a resume without being a claim.
 COMMON = {"i", "a", "an", "the", "and", "or", "of", "in", "on", "for", "to", "with", "by", "at",
           "lab", "labs", "intern", "internship", "student", "seeking", "built", "planned",

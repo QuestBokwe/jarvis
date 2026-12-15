@@ -61,8 +61,9 @@ Then each day: `jarvis today`. All commands: `jarvis help`.
 | `jarvis setup [file]` | Read your resume (from `my-resume/` if no file is given) and set up `data/` |
 | `jarvis onboard` | Tune Jarvis to your resume with 13 research agents, then find forgotten skills |
 | `jarvis skills` / `jarvis skills list` | Find skills your work proves or you forgot, add the ones you approve / show them |
-| `jarvis find` | Read every job board, then a team of 10 Claude agents searches, scores, and builds packets for 70+ matches |
-| `jarvis find --agents N` | Same with N agents (1 to 20). `--agents 1` = one Claude, lightest on your plan. Free memory decides how many run at once (about 0.5 GB each): fewer start when memory is low, more join as it frees up |
+| `jarvis find` | Read every job board, then a team of Claude agents (3 unless you pick more) searches, scores, and builds packets for 70+ matches. First it shows how many agents your free memory can handle and asks how many to use |
+| `jarvis find --agents N` | Same with N agents (1 to 20), no question. `--agents 1` = one Claude, lightest on your plan |
+| `jarvis find --auto` | The team grows and shrinks with free memory during the run, instead of asking |
 | `jarvis find --free` | Read and score only. No Claude, no packets, no cost |
 | `jarvis today` | One screen: news, deadlines, packets ready, reminders, tasks |
 | `jarvis ready` | Packets ready to submit, best first |
@@ -85,7 +86,7 @@ Then each day: `jarvis today`. All commands: `jarvis help`.
 In Claude (`jarvis chat`) you can also just ask: "tailor the Acme job", "prep me for the Acme interview", "check my job email", "is this recruiter legit?", "who should I message at Acme?", "add this job board".
 
 ## How a job becomes a packet
-1. **Find.** `jarvis find` runs as a team of 10 agents (change it with `--agents N` or `"agents"` in `data/profile.json`). Free scripts read every job board first; then about 4 agents search the web (sharing one board so no search or job is done twice) while about 6 split the jobs the scripts found and read and score them. Finally the 70+ jobs get their packets built in parallel, one agent per job. Free memory decides how many agents run at once: fewer start when memory is low, more join as it frees up, so a busy computer gets a slower scan instead of a stopped one. Underneath, it reads every employer board on your watchlist, plus Indeed, Glassdoor, LinkedIn's public search and community lists. A job is kept if it is in your field (your field words, or the same kind of role as a target title under another name), at your level, in your area or remote, and fresh.
+1. **Find.** `jarvis find` runs as a team of 3 agents by default (change it with `--agents N` or `"agents"` in `data/profile.json`). Free scripts read every job board first; then some agents search the web (sharing one board so no search or job is done twice) while the rest split the jobs the scripts found and read and score them. Finally the 70+ jobs get their packets built in parallel, one agent per job. Before it starts, `jarvis find` shows how much memory is free and how many agents that can handle (about 0.5 GB each), then asks how many to use: Enter keeps your number. Scheduled runs don't ask; they use the set number. Want it automatic instead? `jarvis find --auto`, or `"auto_agents": true` in `data/profile.json`: the team then grows and shrinks with free memory during the run. Underneath, it reads every employer board on your watchlist, plus Indeed, Glassdoor, LinkedIn's public search and community lists. A job is kept if it is in your field (your field words, or the same kind of role as a target title under another name), at your level, in your area or remote, and fresh.
 2. **Check.** Dealbreakers first: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejects are remembered and never shown again.
 3. **Score.** Facts come only from the employer's own posting. The score explains each part. Towns and suburbs listed in your area (`local_terms` in `data/field.json`) count as local, not relocation. 70+ gets a packet automatically, whether the job came from a scan or you asked Jarvis to score it in chat; you never have to start the build yourself.
 4. **Build.** A one-page resume made by choosing and ordering your real experience, a short cover letter, form answers (unknowns say `OWNER TO ANSWER`), and an honest gaps list. The claim check runs before any PDF is made.
@@ -115,7 +116,7 @@ Nothing runs in the background until you schedule it. `jarvis schedule` prints r
 Your computer must be on. Don't start a manual `jarvis find` while the scheduled one runs: two scans at once double the memory use. From your phone, use Claude Code's [Remote Control](https://code.claude.com/docs/en/remote-control): `claude --remote-control "Jarvis"` in the jarvis folder.
 
 ## Claude usage
-Jarvis runs on your Claude plan. Heaviest: onboarding (13 agents, once) and `jarvis find` (10 agents by default; on a Pro plan try `jarvis find --agents 3`, or set `"agents": 3` in `data/profile.json` for scheduled runs). Medium: `jarvis brief`, building a packet, interview prep. None: every other `jarvis` command and `jarvis find --free`.
+Jarvis runs on your Claude plan. Heaviest: onboarding (13 agents, once) and `jarvis find` (3 agents by default; more agents find more and use more of your plan; set `"agents"` in `data/profile.json` for scheduled runs). Medium: `jarvis brief`, building a packet, interview prep. None: every other `jarvis` command and `jarvis find --free`.
 
 ## Safety and privacy
 - The safety hook (`.claude/hooks/block_unsafe.py`) blocks sending, submitting, account creation, accepting terms, payments, scripts inside web pages, and uploads outside your packet folders. If it crashes, it blocks everything.
@@ -147,7 +148,7 @@ data/           your setup, jobs and packets (git-ignored)
 | Saving skills or scheduled runs are blocked | Open `claude` in the jarvis folder once and accept the trust prompt |
 | Resume shows almost no text | The PDF is a scanned image: export a text PDF or .docx |
 | No jobs found | `jarvis settings` to check your field words and area, then `jarvis find --free` |
-| `jarvis find` stopped for low memory | Close browser tabs and apps you aren't using, and make sure a scheduled scan isn't running at the same time. The team shrinks to fit, but each agent still needs about 0.5 GB |
+| `jarvis find` stopped for low memory | Close browser tabs and apps you aren't using, and make sure a scheduled scan isn't running at the same time. Use fewer agents: `jarvis find` shows how many fit (about 0.5 GB each) |
 | A nearby town scores as "relocation" | Add it to `local_terms` with `jarvis settings` |
 | General check | `jarvis check` |
 

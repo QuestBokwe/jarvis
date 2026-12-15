@@ -352,7 +352,7 @@ def main(argv=None):
     if res["pass"]:
         print("\n| Company | Role | Posted | Where | Employer page | Board link |\n|---|---|---|---|---|---|")
         for c in res["pass"]:
-            # Boards mislabel remote (Agile5, 2026-12-01: Indeed said remote, employer page said Fairmont).
+            # Boards mislabel remote (2026-12-01: Indeed said remote, the employer page named an office town).
             where = "remote? (board says; verify)" if c["work_mode"] == "remote" else c["location"]
             print(f"| {c['company']} | {c['role']} | {c['posted_date'] or '?'} | {where} | "
                   f"{c['employer_url'] or 'FIND IT'} | {c['url']} |")

@@ -20,7 +20,7 @@ def store(tmp_path, monkeypatch):
 
 
 def test_reminder_survives_a_failed_send():
-    it = remind.add("2026-12-14T08:00", "call WVU")
+    it = remind.add("2026-12-14T08:00", "call the registrar")
     assert [x["id"] for x in remind.due(MON)] == [it["id"]]
     assert remind.due(MON)  # never delivered, so it is still due
     remind.delivered(it["id"], MON)

@@ -27,8 +27,10 @@ GROUPS = [
         ("chat [message]", "Open Claude in the jarvis folder, optionally with a first message"),
     ]),
     ("Find jobs", [
-        ("find [--free] [--agents N]", "Find jobs with 10 agents, score them, build packets for 70+ (uses Claude). "
-                                       "--agents N: team size (1 = one Claude). --free: score only, no Claude"),
+        ("find [--free] [--agents N] [--auto]", "Find jobs with a team of agents (3 unless you pick), score them, build "
+                                       "packets for 70+ (uses Claude). Shows how many agents your free memory can handle and "
+                                       "asks. --agents N: team size (1 = one Claude). --auto: team grows and shrinks with "
+                                       "free memory. --free: score only, no Claude"),
         ("add-board <url> [company]", "Test an employer's job board and add it if it has jobs that fit"),
     ]),
     ("Your applications", [
@@ -159,7 +161,39 @@ def c_find(a):
             out("--agents takes a number from 1 to 20. Example: jarvis find --agents 5")
             return 2
         os.environ["JARVIS_AGENTS"] = n
+    if "--auto" in a:
+        os.environ["JARVIS_AUTO_AGENTS"] = "1"
+    rt = lib("run_task")
+    if rt.auto_agents():
+        out(f"Memory auto mode: up to {rt.agents()} agents, more or fewer as free memory changes.")
+    else:
+        pick = ask_agents(rt)
+        if pick is None:
+            return 2
+        os.environ["JARVIS_AGENTS"] = str(pick)
     return script("run_task", "scout")
+
+
+def ask_agents(rt, ask=input, tty=None):
+    """Show what free memory can handle and let the user keep the team size or change it. With no one at the
+    keyboard (a scheduled run), keep the set number. -> agents to use, or None when the user cancels."""
+    n = rt.agents()
+    out(rt.memory_advice(n))
+    if not (sys.stdin.isatty() if tty is None else tty) or "JARVIS_AGENTS" in os.environ:
+        return n
+    while True:
+        try:
+            got = ask(f"How many agents? Enter keeps {n}, a number 1-20 changes it, q cancels: ").strip().lower()
+        except EOFError:
+            return n
+        if got == "":
+            return n
+        if got in ("q", "quit"):
+            out("Cancelled. Nothing ran.")
+            return None
+        if got.isdigit() and 1 <= int(got) <= 20:
+            return int(got)
+        out("Type a number from 1 to 20, press Enter, or q.")
 
 
 def c_brief(a):

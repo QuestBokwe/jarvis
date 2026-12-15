@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import pdf_text_check as pc  # noqa: E402
 
 MD = """# JANE TEST
-555-000-0000 | jane@example.com | Morgantown, WV | linkedin.com/in/jane-test | github.com/JaneTest
+555-000-0000 | jane@example.com | Dayton, OH | linkedin.com/in/jane-test | github.com/JaneTest
 
 ## EDUCATION
 ### State University | B.S. in Cybersecurity | expected May 2028
@@ -20,7 +20,7 @@ MD = """# JANE TEST
 - Did a thing.
 """
 GOOD = """JANE TEST
-555-000-0000 | jane@example.com | Morgantown, WV | linkedin.com/in/jane-test | github.com/JaneTest
+555-000-0000 | jane@example.com | Dayton, OH | linkedin.com/in/jane-test | github.com/JaneTest
 EDUCATION
 State University | B.S. in Cybersecurity
 expected May 2028

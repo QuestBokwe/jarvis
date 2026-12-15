@@ -159,7 +159,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
 | `jarvis news` | Latest alerts and reports |
 | `jarvis practice`, then `jarvis practice answer`, then `got` or `miss` | Interview practice |
-| `jarvis find` | Find jobs with a team of 10 agents, score them, build packets for every 70+ match (uses Claude). `--agents N` changes the team size, and free memory decides how many run at once (about 0.5 GB each, more join as memory frees up); `jarvis find --free`: read and score only, no Claude, no packets |
+| `jarvis find` | Find jobs with a team of agents (3 unless you pick), score them, build packets for every 70+ match (uses Claude). first it shows how many agents your free memory can handle (about 0.5 GB each) and asks how many to use; `--agents N` sets it without asking; `--auto` lets the team grow and shrink with free memory; `jarvis find --free`: read and score only, no Claude, no packets |
 | `jarvis add-board <link>` | Test an employer's job board and add it |
 | `jarvis settings` | Your field, area and level |
 | `jarvis skills` | Find skills your work proves or you forgot, add the ones you approve |
@@ -186,7 +186,7 @@ There are two ways to use Jarvis, and you can mix them.
 
 **Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
 
-One skill from the original owner is optional and can be ignored or deleted: `school-watch` (written for one university).
+`school-watch` is for students: it tracks your school's deadlines from its official site (set `school` in `data/profile.json`).
 
 ## 6. How job finding works
 
@@ -209,7 +209,7 @@ The watchlist (`data/watchlist.json`, copied from `examples/data/` at setup) sta
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
-**Layer 2: Claude (uses your plan), as a team.** `jarvis find` runs layer 1, then a team of agents takes over: 10 by default, or `jarvis find --agents N` (1 to 20), or `"agents": N` in `data/profile.json` for scheduled runs. About 4 agents search the web, sharing one board so no search or job is done twice; about 6 split the jobs the scripts found and read and score their share; then every 70+ job gets its packet built in parallel, one agent per job. Before each launch the team checks free memory (`python scripts/team.py room`): fewer agents start when memory is low and more join as it frees up, so a busy computer gets a slower scan instead of a stopped one. With `--agents 1` a single Claude does it all (slower, lightest on your plan). Either way, Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
+**Layer 2: Claude (uses your plan), as a team.** `jarvis find` runs layer 1, then a team of agents takes over: 3 by default, or `jarvis find --agents N` (1 to 20), or `"agents": N` in `data/profile.json` for scheduled runs. Some agents search the web, sharing one board so no search or job is done twice; the rest split the jobs the scripts found and read and score their share; then every 70+ job gets its packet built in parallel, one agent per job. Before it starts, `jarvis find` shows how much memory is free and how many agents that can handle (about 0.5 GB each), then asks how many to use: Enter keeps your number. Scheduled runs don't ask; they use the set number. Want it automatic instead? `jarvis find --auto`, or `"auto_agents": true` in `data/profile.json`: the team then grows and shrinks with free memory during the run. (In auto mode the team checks `python scripts/team.py room` before each launch.) With `--agents 1` a single Claude does it all (slower, lightest on your plan). Either way, Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
 **Jobs like yours under other names.** Jarvis does not only look for your exact titles. Each target title is split into what the work is about and what kind of job it is: "Operations Coordinator" is operations + coordinator. A posting counts as the same kind of role when it has the same topic (or a close one, like logistics for operations) and the same kind of job (or a close one, like specialist for coordinator). So with "Operations Coordinator", "Administrative Assistant" and "Customer Success Associate" on your list, Jarvis also catches "Operations Specialist", "Logistics Coordinator", "Executive Assistant", "Scheduling Coordinator" and "Customer Support Representative", while "Sales Associate" or "Office Manager" (a level up) stay out. These score a little lower on the title part than an exact match. Your level and dealbreaker filters still apply.
 
@@ -398,7 +398,7 @@ Jarvis runs on your Claude plan's usage limits. Rough guide, heaviest first:
 | Onboarding (13 agents) | High, once |
 | team-scan (up to 20 agents) | Very high, only when you ask |
 | board-hunt (5 agents) | High |
-| `jarvis find` (10 agents) | High. `--agents 3` is about a third; `--agents 1` is the lightest |
+| `jarvis find` (3 agents) | Medium to high. `--agents 10` is about three times as much; `--agents 1` is the lightest |
 | `brief`, tailoring one packet, interview prep | Medium |
 | Questions, reminders, tracker updates | Low |
 | All Python scanners, `daily.py`, `tracker.py`, `notify.py` | None |
@@ -430,7 +430,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 | PDF build stopped ("untraced claim") | The resume says something not in `master_resume.md`: add it there if true, or remove it |
 | Gmail tools missing | Connect Gmail at claude.ai/customize/connectors and log in to Claude Code with that same subscription (not an API key) |
 | Something blocked that should not be | Read the last lines of `logs/hook_decisions.jsonl`; do not disable the hook |
-| `jarvis find` stopped for low memory | Close browser tabs and apps you aren't using, and check that a scheduled scan isn't running at the same time (two scans double the memory use). The team shrinks to fit, but each agent still needs about 0.5 GB |
+| `jarvis find` stopped for low memory | Close browser tabs and apps you aren't using, and check that a scheduled scan isn't running at the same time (two scans double the memory use). Use fewer agents: `jarvis find` shows how many fit (about 0.5 GB each) |
 | A nearby town scores as "relocation" | Add it to `local_terms` with `jarvis settings`; listed towns count as local |
 | General check | `jarvis check` |
 

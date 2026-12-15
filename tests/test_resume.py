@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_scripts import Sandbox  # noqa: E402
 
 MASTER = """# JANE TEST
-# 555-000-0000 | jane@example.com | Morgantown, WV
+# 555-000-0000 | jane@example.com | Dayton, OH
 # SUMMARY
 # Cybersecurity student with CompTIA Security+ and lab work in identity.
 # EXPERIENCE
@@ -19,16 +19,16 @@ MASTER = """# JANE TEST
 # • Reduced API attack surface with rate limits (10 req/min) on an AWS EC2 host.
 # • Built an 11-test pytest regression suite across 3 merged PRs.
 # EDUCATION
-# West Virginia University | B.S., Cybersecurity	expected May 2028
+# State University | B.S., Cybersecurity	expected May 2028
 # SKILLS
 # Tools: Wireshark, Nessus, Linux
 """
 
 GOOD = """# JANE TEST
-555-000-0000 | jane@example.com | Morgantown, WV
+555-000-0000 | jane@example.com | Dayton, OH
 
 ## SUMMARY
-Cybersecurity student (WVU, May 2028) with CompTIA Security+, applying to Globex.
+Cybersecurity student (State University, May 2028) with CompTIA Security+, applying to Globex.
 
 ## EXPERIENCE
 ### Acme Corp | Security Intern | Jan 2026 - Apr 2026
@@ -36,7 +36,7 @@ Cybersecurity student (WVU, May 2028) with CompTIA Security+, applying to Globex
 - Reduced API attack surface with rate limits (10 req/min) on an AWS EC2 host.
 
 ## EDUCATION
-### West Virginia University | B.S., Cybersecurity | expected May 2028
+### State University | B.S., Cybersecurity | expected May 2028
 
 ## SKILLS
 - **Tools:** Wireshark, Nessus, Linux
@@ -82,7 +82,7 @@ class Resume(Sandbox):
         self.assertIn("NetLab", r.stdout)
 
     def test_new_contact_detail_fails(self):
-        self.write(GOOD.replace("Morgantown, WV", "Morgantown, WV | 304-111-2222"))
+        self.write(GOOD.replace("Dayton, OH", "Dayton, OH | 304-111-2222"))
         self.assertEqual(self.check().returncode, 1)
 
     def test_missing_section_fails(self):
@@ -132,7 +132,7 @@ class Resume(Sandbox):
         self.assertEqual(make_pdf.split_date("Data Science Intern | Example Corp | Feb 2026 - Apr 2026"),
                          ("Data Science Intern | Example Corp", "Feb 2026 - Apr 2026"))
         self.assertEqual(make_pdf.split_date("Portfolio | github.com/x/y"), ("Portfolio | github.com/x/y", ""))
-        self.assertEqual(make_pdf.split_date("WVU | B.S. in Cybersecurity | expected May 2028")[1], "expected May 2028")
+        self.assertEqual(make_pdf.split_date("State University | B.S. in Cybersecurity | expected May 2028")[1], "expected May 2028")
         self.assertEqual(make_pdf.bold_label("Tools: Python, Bash"), "**Tools:** Python, Bash")
         kinds = [k for k, _, _ in make_pdf.layout(make_pdf.blocks("# N\nc | d\n\n## SKILLS\n- A: b\n## EXPERIENCE\n- x"))]
         self.assertEqual(kinds, ["name", "contact", "section", "line", "section", "bullet"])

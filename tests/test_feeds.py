@@ -17,10 +17,10 @@ def test_feed_formats():
     j, = feeds.rss("x", AT, "at")
     assert (j["company"], j["role"], j["location"], j["posted_date"]) == ("Acme & Co", "SOC Analyst I", "Seattle, WA", "2026-12-13")
     assert j["work_mode"] == "" and feeds.rss("x", AT, "at-remote")[0]["work_mode"] == "remote"
-    col = ("<item><title>University of X: Help Desk Specialist</title><description><![CDATA[Great <b>job</b> Morgantown, West Virginia]]></description>"
+    col = ("<item><title>University of X: Help Desk Specialist</title><description><![CDATA[Great <b>job</b> Dayton, Ohio]]></description>"
            "<link>https://careers.insidehighered.com/job/1/?a=1&amp;b=2</link><pubDate>Wed, 18 Nov 2026 05:00:00 -0500</pubDate></item>")
     j, = feeds.rss("x", col, "colon")
-    assert j["role"] == "Help Desk Specialist" and j["url"].endswith("a=1&b=2") and "Morgantown" in j["location"]
+    assert j["role"] == "Help Desk Specialist" and j["url"].endswith("a=1&b=2") and "Dayton" in j["location"]
     wwr = "<item><title>Ig: Help Desk</title><region>{}</region><link>https://w/1</link><pubDate>Wed, 18 Nov 2026 05:00:00 +0000</pubDate></item>"
     assert len(feeds.rss("x", wwr.format("Anywhere in the World"), "wwr")) == 1 and feeds.rss("x", wwr.format("Europe Only"), "wwr") == []
     him = '{"jobs":[{"title":"SOC Analyst","companyName":"A","applicationLink":"https://h/1","pubDate":1797000000,"locationRestrictions":["%s"]}]}'

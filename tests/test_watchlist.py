@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import watchlist as wl  # noqa: E402
 
-EMP = {"company": "WVU Medicine", "ats": "workday", "host": "wvumedicine.wd1.myworkdayjobs.com",
-       "tenant": "wvumedicine", "site": "WVUH", "search": ["security", "help desk"]}
+EMP = {"company": "Valley Health", "ats": "workday", "host": "valleyhealth.wd1.myworkdayjobs.com",
+       "tenant": "valleyhealth", "site": "VH", "search": ["security", "help desk"]}
 PAGE = {"total": 3, "jobPostings": [
-    {"title": "Associate IT Support Tech", "externalPath": "/job/Morgantown/Associate-IT-Support-Tech_JR1",
-     "locationsText": "Morgantown, WV", "postedOn": "Posted 2 Days Ago"},
+    {"title": "Associate IT Support Tech", "externalPath": "/job/Dayton/Associate-IT-Support-Tech_JR1",
+     "locationsText": "Dayton, OH", "postedOn": "Posted 2 Days Ago"},
     {"title": "Senior Security Engineer", "externalPath": "/job/x/Senior_JR2", "locationsText": "Remote",
      "postedOn": "Posted Today"},
     {"title": "IAM Analyst I", "externalPath": "/job/x/IAM_JR3", "locationsText": "12 Locations",
@@ -49,7 +49,7 @@ class Workday(unittest.TestCase):
         self.assertEqual([c["role"] for c in out], ["Associate IT Support Tech", "IAM Analyst I"])  # deduped
         a = out[0]
         self.assertEqual(a["posted_date"], "2026-12-05")
-        self.assertEqual(a["employer_url"], "https://wvumedicine.wd1.myworkdayjobs.com/WVUH/job/Morgantown/Associate-IT-Support-Tech_JR1")
+        self.assertEqual(a["employer_url"], "https://valleyhealth.wd1.myworkdayjobs.com/VH/job/Dayton/Associate-IT-Support-Tech_JR1")
         self.assertTrue(wl.local_ok(a))
         self.assertTrue(out[1]["_multi"])  # "12 Locations": decided after the detail page
         self.assertTrue(wl.local_ok(out[1]))
@@ -57,7 +57,7 @@ class Workday(unittest.TestCase):
     def test_detail_fills_date_text_location(self):
         c = {"location": "12 Locations", "work_mode": "", "_multi": True, "url": "u", "employer_url": "u"}
         wl.wd_detail(c, {"jobDescription": "<p>Entra ID &amp; RBAC</p>", "startDate": "2026-12-03",
-                         "location": "Pittsburgh, PA", "additionalLocations": ["Remote - PA"],
+                         "location": "Columbus, OH", "additionalLocations": ["Remote - OH"],
                          "remoteType": "Remote", "externalUrl": "https://x.myworkdayjobs.com/s/job/1"})
         self.assertIn("Entra ID & RBAC", c["_text"])
         self.assertEqual(c["posted_date"], "2026-12-03")
@@ -113,7 +113,7 @@ class Workday(unittest.TestCase):
                 return wl.scan(days=7, words=[])
 
     def test_normal_run_skips_workday_and_adds_fresh_cache(self):  # 2026-12-07: Workday took 32-47 min
-        hit = {"company": "WVU Medicine", "role": "IT Analyst", "posted_date": "2026-12-06", "employer_url": "u"}
+        hit = {"company": "Valley Health", "role": "IT Analyst", "posted_date": "2026-12-06", "employer_url": "u"}
         hits, st = self._normal_run({"date": "2026-12-07", "hits": [hit]})
         self.assertEqual(hits, [hit])
         self.assertEqual((st["cached"], st["cache_date"]), (1, "2026-12-07"))

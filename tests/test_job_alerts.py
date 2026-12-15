@@ -76,7 +76,7 @@ class Watchlist(Temp):
         ok = lambda loc, mode="": watchlist.local_ok({"location": loc, "work_mode": mode})  # noqa: E731
         self.assertTrue(ok("Remote (United States | Canada)", "remote"))
         self.assertTrue(ok("Remote - US", "remote"))
-        self.assertTrue(ok("Morgantown, WV"))
+        self.assertTrue(ok("Dayton, OH"))
         self.assertFalse(ok("Remote - Singapore", "remote"))
         self.assertFalse(ok("Remote, Canada", "remote"))
         self.assertFalse(ok("Austin, TX"))

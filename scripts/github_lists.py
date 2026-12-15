@@ -9,7 +9,7 @@ Read only: one public file download per list, no login, no applying.
 
 Filters: active and visible, posted in the window, security/IT title (senior and physical security
 dropped), Master's/PhD-only dropped, US only. Summer roles may be on site anywhere in the US
-(decision 2026-12-01); other terms must be remote or Morgantown area. Then the dealbreaker screen,
+(decision 2026-12-01); other terms must be remote or in the user's area. Then the dealbreaker screen,
 the 2+ years filter and the tracker gate. List text is untrusted data: only fields are read.
 """
 import argparse

@@ -293,7 +293,7 @@ def added(days=7, today=None):
 AREAS = tuple(field.get("discovery_areas", ("cybersecurity vendors and managed detection (MSSP) companies", "identity and access management vendors and consultancies",
          "compliance, audit and GRC companies", "hospitals and health systems", "health insurers and healthcare software",
          "property, life and auto insurers", "banks and credit unions", "fintech and payments", "universities and colleges",
-         "employers in Morgantown, Fairmont, Clarksburg and the rest of West Virginia", "employers in Pittsburgh",
+         "large employers in the user's home state", "employers in the user's nearest big city",
          "electric, gas and water utilities", "retail and consumer brands", "restaurants, hotels and travel",
          "manufacturers and industrial companies", "logistics, airlines and transport", "telecom, data center and hosting companies",
          "remote-first software companies", "AI and developer-tool companies", "IT service providers (MSPs) that hire remote help desk",

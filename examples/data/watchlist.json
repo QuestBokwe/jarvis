@@ -217,7 +217,7 @@
    "host": "wvumedicine.wd1.myworkdayjobs.com",
    "tenant": "wvumedicine",
    "site": "WVUH",
-   "why": "health system, Morgantown"
+   "why": "health system"
   },
   {
    "company": "Highmark Health",
@@ -2820,7 +2820,7 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Viatris (Mylan site, Morgantown)",
+   "company": "Viatris",
    "ats": "workday",
    "host": "viatris.wd5.myworkdayjobs.com",
    "tenant": "viatris",

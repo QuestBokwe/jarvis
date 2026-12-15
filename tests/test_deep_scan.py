@@ -17,7 +17,7 @@ import watchlist as wl  # noqa: E402
     ("Software Engineer Intern", "San Francisco", "", "2026-10-08", ""),
     ("Data Analytics Intern", "Minneapolis, MN", "", "2026-12-04", ""),
     ("IT Support Specialist", "Remote", "remote", "2026-12-01", ""),
-    ("Help Desk Technician", "Morgantown, WV", "", "2026-12-01", ""),
+    ("Help Desk Technician", "Dayton, OH", "", "2026-12-01", ""),
     ("IT Support Specialist", "Boston, MA", "", "2026-12-01", "place"),
     ("IT Support Specialist", "Remote", "remote", "2026-10-01", "old"),
     ("IT Intern - Fall 2027", "Boston, MA", "", "2026-12-01", "place"),

@@ -339,7 +339,7 @@ def off_the_list(url, role):
 
 def place_problem(f, text=""):
     """Summer internships may be on site anywhere in the US (decision 2026-12-01). Fall, spring, winter,
-    co-op and year-round roles must be remote or in the Morgantown area. Abroad never works."""
+    co-op and year-round roles must be remote or in the user's area. Abroad never works."""
     loc = f.get("location", "")
     if (wl.ABROAD.search(loc) or CANADA.search(loc)) and not re.search(r"united states|\bus\b|\busa\b|americas|north america", loc, re.I):
         return f"location abroad ({loc})"

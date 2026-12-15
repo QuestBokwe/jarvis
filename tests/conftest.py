@@ -37,6 +37,12 @@ def pytest_configure(config):
                     "Run them with:  jarvis test   (it tests a clean copy of the code and never touches your data)",
                     returncode=4)
     _seed()
+    # The shipped defaults have no area (only remote passes). The tests use a sample user near Dayton, Ohio,
+    # set here before any test file imports field and builds its patterns.
+    import field
+    field.DEFAULT_LOCAL = r"dayton|columbus|\bohio\b|\boh\b"
+    field.DEFAULT_HOME = r"\bohio\b|\bOH\b"
+    field.DEFAULT_SEARCH = "Dayton, OH"
 
 
 @pytest.fixture(autouse=True)

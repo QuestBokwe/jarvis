@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """What field and what place the scanners look for. One file, data/field.json, written by the onboard skill
-from the user's resume (or by hand). With no file, the built-in defaults are the original owner's:
-security and IT, around Morgantown, WV.
+from the user's resume (or by hand). With no file, the field words fall back to a
+built-in example (security and IT, student level) and no place counts as local: only remote jobs pass the
+place check until the user's area is set. `jarvis onboard` writes the real settings.
 
   python scripts/field.py          show what the scanners use now
   python scripts/field.py check    validate data/field.json
@@ -110,7 +111,10 @@ def words(key, default, cfg=None):
 
 
 # ---- place ----
-DEFAULT_LOCAL = r"morgantown|fairmont|clarksburg|west virginia|\bwv\b|pittsburgh"
+NOWHERE = r"(?!x)x"  # matches nothing
+DEFAULT_LOCAL = NOWHERE  # no area set yet: only remote counts as near
+DEFAULT_HOME = NOWHERE
+DEFAULT_SEARCH = "United States"
 
 
 def local_pattern(cfg=None):
@@ -130,15 +134,15 @@ def home_pattern(cfg=None):
     """The home state, full name or two-letter code."""
     cfg = load() if cfg is None else cfg
     state = cfg.get("home_state")
-    return rf"{_term(state)}|\b{STATE_ABBR[state]}\b" if state in STATE_ABBR else r"west virginia|\bWV\b"
+    return rf"{_term(state)}|\b{STATE_ABBR[state]}\b" if state in STATE_ABBR else DEFAULT_HOME
 
 
 def search_location(cfg=None):
-    return get("search_location", "Morgantown, WV", cfg)
+    return get("search_location", DEFAULT_SEARCH, cfg)
 
 
 def school_note(cfg=None):
-    return get("school_note", "term overlaps WVU classes and it is on site", cfg)
+    return get("school_note", "term overlaps your classes and it is on site", cfg)
 
 
 # ---- career level ----
@@ -170,7 +174,7 @@ SUFFIXES = {"student": ["entry level", "remote", "junior", "part-time"], "entry"
 
 
 def level(cfg=None):
-    """The user's career level. Default 'student' (the original owner)."""
+    """The user's career level. Default 'student'."""
     cfg = load() if cfg is None else cfg
     lv = cfg.get("level")
     return lv if lv in LEVELS else "student"
@@ -201,14 +205,15 @@ def early_career(cfg=None):
 
 
 def query_suffixes(cfg=None):
-    return SUFFIXES[level(cfg)] + [search_location(cfg).replace(",", "")]
+    where = search_location(cfg)
+    return SUFFIXES[level(cfg)] + ([where.replace(",", "")] if where != "United States" else [])
 
 
 def main(argv):
     cfg = load()
     if argv[:1] == ["check"]:
         if not CONFIG.exists():
-            print(f"No {CONFIG.relative_to(ROOT)}: the built-in defaults (security and IT, Morgantown WV) are used.")
+            print(f"No {CONFIG.relative_to(ROOT)}: the built-in example field (security and IT) is used and no area is set. Run: jarvis onboard")
             return 0
         bad = problems(cfg) if cfg else ["not valid JSON"]
         print("\n".join(bad) if bad else "field.json is fine.")

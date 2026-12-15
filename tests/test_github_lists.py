@@ -44,7 +44,7 @@ class Lists(unittest.TestCase):
 
     def test_summer_onsite_anywhere_in_us_but_other_terms_local_only(self):
         self.assertTrue(gl.candidates([row(locations=["Omaha, NE"], terms=[])], 7, TODAY)[0])  # no terms: summer list
-        self.assertTrue(gl.candidates([row(title="IT Co-op", terms=[], locations=["Pittsburgh, PA"])], 7, TODAY)[0])
+        self.assertTrue(gl.candidates([row(title="IT Co-op", terms=[], locations=["Columbus, OH"])], 7, TODAY)[0])
         self.assertFalse(gl.candidates([row(title="IT Co-op", terms=[], locations=["Omaha, NE"])], 7, TODAY)[0])
 
     def test_other_list_formats_normalize(self):  # added 2026-12-08

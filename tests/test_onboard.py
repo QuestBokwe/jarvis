@@ -57,7 +57,8 @@ def test_field_defaults_and_overrides():
     rx = field.regex("field_terms", r"\bsoc\b", cfg=cfg)
     assert rx.search("Staff Auditor") and rx.search("Accounts  Payable Clerk") and not rx.search("SOC Analyst")
     assert re.search(field.local_pattern(cfg), "Round Rock, TX", re.I) and re.search(field.local_pattern(cfg), "Austin", re.I)
-    assert re.search(field.local_pattern({}), "Morgantown, WV", re.I)  # default unchanged
+    assert re.search(field.local_pattern({}), "Dayton, OH", re.I)  # the tests' sample area (conftest)
+    assert not re.search(field.NOWHERE, "Dayton, OH") and field.school_note({}) == "term overlaps your classes and it is on site"
     assert field.words("track_words", {"security"}, cfg={"track_words": ["tax audit"]}) == {"tax", "audit"}
     assert field.problems({"home_state": "Texass", "field_terms": [], "bogus": 1}) == [
         "home_state 'Texass' is not a US state name", "field_terms is empty: leave it out to keep the default", "unknown key bogus"]

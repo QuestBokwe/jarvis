@@ -5,7 +5,7 @@ description: Sets Jarvis up for a new user from their resume. Reads the resume, 
 
 # Onboard from a resume
 
-Jarvis ships tuned for one person (security and IT, Morgantown WV). This skill retunes it for whoever uploads a resume. It prepares and proposes; the user approves before anything is applied. Nothing is submitted, sent, or signed up for.
+Jarvis ships with an example field (security and IT) and no area. This skill tunes it for whoever uploads a resume. It prepares and proposes; the user approves before anything is applied. Nothing is submitted, sent, or signed up for.
 
 Onboarding has three parts and **all three always run, in order: setup (steps 1-4), research (steps 5-8), skills (step 9)**. Onboarding is not finished until step 9 is done, even if the user declined the proposal in step 8.
 

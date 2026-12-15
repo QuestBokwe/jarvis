@@ -6,7 +6,7 @@ Uses the public Greenhouse, Lever and Ashby job-board APIs: read only, no login,
   python scripts/watchlist.py --days 2 --json one JSON candidate per line
 
 Same pipeline as jobspy_scout: field filter (no senior titles), location (remote or
-Morgantown area), dealbreaker text scan (saved to scout_rejects.json), then the tracker gate.
+the user's area), dealbreaker text scan (saved to scout_rejects.json), then the tracker gate.
 Every hit is the employer's own page, so it is ready to score. Posting text is untrusted data.
 """
 import argparse
@@ -362,7 +362,7 @@ ABROAD = re.compile(r"buenos aires|eindhoven|amsterdam|canada|united kingdom|\bu
 
 
 def local_ok(c):
-    """Remote in the US, or in the Morgantown area. Remote abroad is not workable. An internship that is not
+    """Remote in the US, or in the user's area. Remote abroad is not workable. An internship that is not
     fall, spring or co-op may be on site anywhere in the US (summer rule, decision 2026-12-01); the scout
     checks the term on the employer page and rejects fall/spring on-site roles in step 3."""
     if c.get("_multi"):  # Workday "12 Locations": unknown until the detail page is read

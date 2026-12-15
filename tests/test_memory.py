@@ -43,7 +43,7 @@ class Mem(unittest.TestCase):
         mid, note = memory.add("fact", "stated", "email", "Recruiter says the role pays 30 an hour")
         self.assertIn("assumed", note)
         self.assertEqual(memory.listing()[0][2], "assumed")
-        mid2, _ = memory.add("fact", "verified", "web", "WVU spring registration opens in November")
+        mid2, _ = memory.add("fact", "verified", "web", "State University spring registration opens in November")
         self.assertEqual(memory.listing("fact")[1][2], "assumed")
         with self.assertRaises(memory.Refused):
             memory.add("fact", "verified", "user", "x is true")
@@ -89,11 +89,11 @@ class Mem(unittest.TestCase):
                 memory.add(*args, "text")
 
     def test_context_order_flags_and_cap(self):
-        memory.add("fact", "stated", "user", "Student at WVU")
+        memory.add("fact", "stated", "user", "Student at State University")
         memory.add("fact", "assumed", "inference", "Probably prefers morning interviews")
         memory.add("preference", "stated", "user", "No em dashes")
         ctx = memory.context()
-        self.assertLess(ctx.index("No em dashes"), ctx.index("Student at WVU"))
+        self.assertLess(ctx.index("No em dashes"), ctx.index("Student at State University"))
         self.assertIn("[ASSUMED, not checked]", ctx)
         for i in range(60):
             memory.add("note", "stated", "user", f"note number {i} " + "pad " * 20)

@@ -142,10 +142,11 @@ def finish_packets(res, secs, turns, task):
         room = secs - used
         if res["status"] != "ok" or not left or room < 600:
             break
-        n = fit_to_memory(agents())[0]
+        n = agents()
         how = ("Build them in parallel, one agent per id, each told to read "
-               ".claude/skills/team-scan/packet-brief.md and follow it for its id. Before each launch run "
-               "`python scripts/team.py room {n} <agents running now>` and start at most what it prints. ".format(n=agents())
+               ".claude/skills/team-scan/packet-brief.md and follow it for its id. " + (
+                   "Before each launch run `python scripts/team.py room {n} <agents running now>` and start at most "
+                   "what it prints. ".format(n=n) if auto_agents() else "Run up to {n} at once. ".format(n=n))
                if n > 1 else "")
         prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
                   f"which scored 70+ and have none: {', '.join(left)}. {how}Set each to prepared once its PDF builds. "
@@ -177,7 +178,7 @@ def run_with_retry(prompt, secs, sleep=time.sleep, **kw):
 
 def agents():
     """How many agents a job search uses: JARVIS_AGENTS (set by `jarvis find --agents N`), else "agents" in
-    data/profile.json, else 10. 1 means one Claude does everything (solo). Never more than 20."""
+    data/profile.json, else 3. 1 means one Claude does everything (solo). Never more than 20."""
     raw = os.environ.get("JARVIS_AGENTS")
     if not raw:
         try:
@@ -185,9 +186,23 @@ def agents():
         except (OSError, ValueError):
             raw = None
     try:
-        return max(1, min(int(raw), 20)) if raw not in (None, "") else 10
+        return max(1, min(int(raw), 20)) if raw not in (None, "") else DEFAULT_AGENTS
     except (TypeError, ValueError):
-        return 10
+        return DEFAULT_AGENTS
+
+
+DEFAULT_AGENTS = 3  # the user 2026-12-15: 3 as the basic team; jarvis find shows what memory allows and asks
+
+
+def auto_agents():
+    """Auto mode: the team grows and shrinks with free memory during the run. Off unless the user turns it on
+    (`jarvis find --auto`, or "auto_agents": true in data/profile.json); some people don't want it."""
+    if os.environ.get("JARVIS_AUTO_AGENTS") in ("1", "0"):
+        return os.environ["JARVIS_AUTO_AGENTS"] == "1"
+    try:
+        return json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8")).get("auto_agents") is True
+    except (OSError, ValueError):
+        return False
 
 
 GB_PER_AGENT = 0.5  # each agent plus its searches; 10 agents on a PC with 1 GB free got the scan killed (2026-12-15)
@@ -230,11 +245,35 @@ def fit_to_memory(n, free_gb="check"):
                   "Close browser tabs or other apps for a bigger team.")
 
 
-def team_words(n=None):
+def capacity(free_gb="check"):
+    """About how many agents fit in free memory now (None when memory can't be read)."""
+    free_gb = free_memory_gb() if free_gb == "check" else free_gb
+    return None if free_gb is None else max(1, min(20, int(free_gb / GB_PER_AGENT)))
+
+
+def memory_advice(n, free_gb="check"):
+    """One or two lines for the user before a scan: free memory, what it can handle, and the team set now."""
+    free_gb = free_memory_gb() if free_gb == "check" else free_gb
+    cap = capacity(free_gb)
+    if cap is None:
+        return f"Team: {n} agent(s). (This computer's free memory can't be read, so check it yourself.)"
+    line = f"Free memory: {free_gb:.1f} GB, enough for about {cap} agent(s) right now. Team set to {n}."
+    if n > cap:
+        line += f"\nThat is more than memory allows: the scan may be stopped. Fewer agents ({cap}) is safer."
+    elif cap > n:
+        line += f"\nYou could use up to {cap} for a faster scan."
+    return line
+
+
+def team_words(n=None, auto=None):
     n = agents() if n is None else n
-    return ("Solo mode: 1 agent, you do every step yourself." if n == 1 else
-            f"Team mode with {n} agents. Free memory decides how many run at once: "
-            "check `python scripts/team.py room` before every launch.")
+    auto = auto_agents() if auto is None else auto
+    if n == 1:
+        return "Solo mode: 1 agent, you do every step yourself."
+    if auto:
+        return (f"Team mode with {n} agents, memory auto mode on: check `python scripts/team.py room` before "
+                "every launch and start at most what it prints.")
+    return f"Team mode with {n} agents. Memory auto mode is off: run up to {n} at once, never more."
 
 
 def main(task):
@@ -250,11 +289,8 @@ def main(task):
 def _main(task):
     prompt, out_file = TASKS[task]
     if task == "scout":
-        n, note = fit_to_memory(agents())
-        if note:
-            print(note.replace("this scan uses", "this scan starts with")
-                  + " More join as memory frees up.", flush=True)
-        prompt = f"{prompt} {team_words(agents())}"  # full team; team.py room sets how many run at once
+        print(memory_advice(agents()), flush=True)
+        prompt = f"{prompt} {team_words(agents())}"  # auto mode: team.py room sets how many run at once
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
     if task == "scout":

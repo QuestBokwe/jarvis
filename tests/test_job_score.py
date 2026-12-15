@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import job_score  # noqa: E402
 from test_scripts import Sandbox  # noqa: E402
 
-PROFILE = {"target_roles": ["SOC Analyst Intern", "Cybersecurity Intern"], "locations": ["remote", "Morgantown, WV area"],
+PROFILE = {"target_roles": ["SOC Analyst Intern", "Cybersecurity Intern"], "locations": ["remote", "Dayton, OH area"],
            "employment_type": "internship",
            "scoring": {"role_match": 35, "skills_match": 30, "level_fit": 20, "location_fit": 10, "company_signals": 5}}
 RESUME = ("security+ python pytest fastapi aws ec2 microsoft entra id (azure ad) conditional access and mfa "
@@ -203,7 +203,7 @@ class Score(unittest.TestCase):
         self.assertEqual(s(title="Marketing Intern")["parts"][0][1], 0)
         self.assertEqual(s(level="", years_required=6)["parts"][2][1], 0)
         self.assertEqual(s(level="", title="Senior SOC Analyst")["parts"][2][1], 3)
-        self.assertEqual(s(work_mode="onsite", location="Morgantown, WV")["parts"][3][1], 10)
+        self.assertEqual(s(work_mode="onsite", location="Dayton, OH")["parts"][3][1], 10)
         self.assertEqual(s(work_mode="onsite", location="Austin, TX")["parts"][3][1], 3)
         self.assertEqual(s(staffing_agency=True)["parts"][4][1], 3)  # pay + contact, not direct
 
