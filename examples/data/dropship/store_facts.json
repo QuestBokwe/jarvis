@@ -1,0 +1,20 @@
+{
+  "_note": "Example store facts. Replace with your own store details.",
+  "brand": "Example Store",
+  "support_email": "TBD (set at launch)",
+  "processing_days": "1-3 business days",
+  "delivery_estimate_us": "7-15 business days after processing (ships from our partner warehouse overseas unless the product page says US warehouse)",
+  "tracking": "Tracking is emailed when the order ships. It can take 3-5 days to show movement.",
+  "returns_window_days": 30,
+  "returns_policy": "Unused items in original packaging can be returned within 30 days of delivery. Damaged or defective items are replaced or refunded; send a photo.",
+  "refund_timing": "Refunds go back to the original payment method within 5-10 business days after approval.",
+  "cancel_policy": "Orders can be cancelled before they ship. Email us with your order number.",
+  "ship_countries": [
+    "US"
+  ],
+  "products": {
+    "fountain": "Example product: a pet water fountain with a replaceable filter.",
+    "roller": "Example product: a reusable lint roller.",
+    "glove": "Example product: grooming gloves."
+  }
+}

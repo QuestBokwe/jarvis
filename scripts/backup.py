@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Dated zip backup of the whole project into backups/. Keeps the newest 10.
+
+  python scripts/backup.py [label]      make one (Windows runs `weekly` on Sundays)
+  python scripts/backup.py verify       prove the newest one works: unpack it to a temp folder and use it
+  python scripts/backup.py setup        the user runs this once, for an encrypted copy off this PC
+  python scripts/backup.py decrypt <file.zip.gpg> <output.zip>      get a copy back (asks for the passphrase)
+
+The zips hold personal data: keep the folder private. The off-PC copy is locked with AES-256 (GnuPG)
+before it leaves backups/. Without the passphrase nobody can open it, the user included, so it must also be
+written down somewhere that is not this PC.
+"""
+import getpass
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import zipfile
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEST = ROOT / "backups"
+ENV = ROOT / ".env"
+STATUS = ROOT / "logs" / "backup_status.json"
+# .browser-profile holds live website logins (cookies): never copied into a zip (2026-12-14).
+SKIP_DIRS = {"backups", "__pycache__", ".git", "node_modules", ".browser-profile", ".playwright-mcp", ".pytest_cache"}
+KEEP = 10
+KEEP_OFF = 4  # encrypted copies kept in the cloud or USB folder
+DBS = ("data/tracker.db", "data/runs.db", "data/memory/memory.db")
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def newest():
+    z = sorted(DEST.glob("jarvis-*.zip"), key=lambda f: f.stat().st_mtime)
+    return z[-1] if z else None
+
+
+def age_days():
+    """Days since the newest backup, or None when there is none."""
+    z = newest()
+    return (datetime.now() - datetime.fromtimestamp(z.stat().st_mtime)).days if z else None
+
+
+def status():
+    try:
+        return json.loads(STATUS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _note(**kw):
+    STATUS.parent.mkdir(parents=True, exist_ok=True)
+    STATUS.write_text(json.dumps(status() | kw, indent=1), encoding="utf-8")
+
+
+def _add_db(z, path, rel):
+    """A database may be in the middle of a write, so it is copied through SQLite, not as a raw file."""
+    with tempfile.TemporaryDirectory() as d:
+        copy = Path(d) / "copy.db"
+        src, dst = sqlite3.connect(path, timeout=20), sqlite3.connect(copy)
+        try:
+            src.backup(dst)
+        finally:
+            src.close()
+            dst.close()
+        z.write(copy, rel)
+
+
+def make(label=""):
+    """-> (zip path, number of files). Raises when the zip does not read back."""
+    DEST.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    out, n = DEST / f"jarvis-{stamp}{'-' + label if label else ''}.zip", 0
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(ROOT.rglob("*")):
+            rel = p.relative_to(ROOT)
+            if any(part in SKIP_DIRS for part in rel.parts) or not p.is_file():
+                continue
+            if rel.name == ".env" or rel.name.startswith("bridge.log") or rel.name.endswith((".db-wal", ".db-shm", ".lock")):
+                continue  # secrets never go into backups (bridge.log held the bot token until 2026-12-01)
+            try:
+                if p.suffix == ".db":
+                    _add_db(z, p, rel.as_posix())
+                else:
+                    z.write(p, rel.as_posix())
+            except FileNotFoundError:  # a running scan removed it meanwhile
+                continue
+            except sqlite3.DatabaseError:
+                z.write(p, rel.as_posix())  # keep the raw bytes; verify() will report it
+            n += 1
+    with zipfile.ZipFile(out) as z:
+        bad = z.testzip()
+    if bad:
+        raise RuntimeError(f"BACKUP CORRUPT at {bad}")
+    for f in sorted(DEST.glob("jarvis-*.zip"), key=lambda f: f.stat().st_mtime)[:-KEEP]:
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    return out, n
+
+
+def verify(zip_path=None):
+    """Recovery drill: unpack to a temp folder and really use it. -> (problems, sentence)."""
+    zip_path = Path(zip_path) if zip_path else newest()
+    if not zip_path:
+        return ["there is no backup to test"], ""
+    bad, counts = [], []
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        root = Path(d)
+        with zipfile.ZipFile(zip_path) as z:
+            z.extractall(root)
+        for rel in DBS:
+            f = root / rel
+            if not f.exists():
+                bad.append(f"{rel} is missing")
+                continue
+            try:
+                c = sqlite3.connect(f)
+                try:
+                    ok = c.execute("PRAGMA integrity_check").fetchone()[0]
+                    tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+                    if ok != "ok" or not tables:
+                        bad.append(f"{rel} is damaged")
+                    elif rel == DBS[0]:
+                        counts.append(f"{c.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]} jobs")
+                finally:
+                    c.close()
+            except sqlite3.DatabaseError as e:
+                bad.append(f"{rel} does not open ({e})")
+        for rel in ("data/master_resume.md", "data/profile.json", "CLAUDE.md", "scripts/tracker.py"):
+            if not (root / rel).exists():
+                bad.append(f"{rel} is missing")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("JARVIS_")}
+        for script, args in (("packet_audit.py", []), ("memory.py", ["context"])):  # the restored copy runs itself
+            if not (root / "scripts" / script).exists():
+                bad.append(f"scripts/{script} is missing")
+                continue
+            p = subprocess.run([sys.executable, str(root / "scripts" / script), *args], cwd=root, env=env,
+                               capture_output=True, timeout=120, creationflags=NO_WINDOW)
+            if p.returncode != 0:
+                last = p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:]
+                bad.append(f"{script} does not run from the copy: {' '.join(last)[:120]}")
+            elif script == "packet_audit.py":
+                counts.append(p.stdout.decode("utf-8", "replace").split(":")[0].strip())
+    _note(verified=datetime.now().isoformat(timespec="seconds"), verified_file=zip_path.name, problems=bad)
+    return bad, f"{zip_path.name} restores: {', '.join(counts)}"
+
+
+# ---------- encrypted copy off this PC ----------
+def _env():
+    out = {}
+    try:
+        for ln in ENV.read_text(encoding="utf-8").splitlines():
+            if "=" in ln and not ln.lstrip().startswith("#"):
+                k, v = ln.split("=", 1)
+                out[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return out
+
+
+def offsite():
+    """-> (folder, passphrase), or (None, '') until the user has run setup."""
+    e = _env()
+    return (Path(e["BACKUP_COPY_DIR"]), e["BACKUP_PASSPHRASE"]) if e.get("BACKUP_COPY_DIR") and e.get("BACKUP_PASSPHRASE") else (None, "")
+
+
+def _gpg():
+    for c in (r"C:\Program Files\GnuPG\bin\gpg.exe", r"C:\Program Files (x86)\GnuPG\bin\gpg.exe", shutil.which("gpg")):
+        if c and Path(c).exists():
+            return c
+    raise RuntimeError("GnuPG is not installed")
+
+
+def _run_gpg(args, passphrase, src, dst):
+    """The passphrase goes in over stdin, never on the command line where other programs could read it."""
+    gpg = _gpg()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:  # leaves the user's own keys alone
+        base = [gpg, "--homedir", home, "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0"]
+        try:
+            p = subprocess.run(base + args + ["--output", str(dst), str(src)], input=passphrase.encode("utf-8") + b"\n",
+                               capture_output=True, timeout=300, creationflags=NO_WINDOW)
+        finally:
+            conf = Path(gpg).with_name("gpgconf" + Path(gpg).suffix)
+            if conf.exists():
+                subprocess.run([str(conf), "--homedir", home, "--kill", "all"], capture_output=True, timeout=30,
+                               creationflags=NO_WINDOW)
+    if p.returncode != 0:
+        raise RuntimeError("GnuPG failed: " + p.stderr.decode("utf-8", "replace").strip()[-200:])
+
+
+def encrypt(src, dst, passphrase):
+    _run_gpg(["--symmetric", "--cipher-algo", "AES256", "--s2k-digest-algo", "SHA512", "--s2k-count", "65011712",
+              "--no-symkey-cache"], passphrase, src, dst)
+
+
+def decrypt(src, dst, passphrase):
+    _run_gpg(["--decrypt", "--no-symkey-cache"], passphrase, src, dst)
+
+
+def copy_off(zip_path, folder, passphrase):
+    """Encrypt, prove it opens again and matches byte for byte, then place it in the folder. -> the new file."""
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / (zip_path.name + ".gpg")
+    with tempfile.TemporaryDirectory() as d:
+        locked, back = Path(d) / "a.gpg", Path(d) / "a.zip"
+        encrypt(zip_path, locked, passphrase)
+        decrypt(locked, back, passphrase)
+        if back.read_bytes() != zip_path.read_bytes():
+            raise RuntimeError("the encrypted copy does not match")
+        shutil.copyfile(locked, out.with_suffix(".part"))
+        out.with_suffix(".part").replace(out)
+    for f in sorted(folder.glob("jarvis-*.zip.gpg"), key=lambda f: f.stat().st_mtime)[:-KEEP_OFF]:
+        f.unlink(missing_ok=True)
+    _note(copied=datetime.now().isoformat(timespec="seconds"), copy=str(out), copy_error="")
+    return out
+
+
+def setup():
+    if not sys.stdin or not sys.stdin.isatty():
+        sys.exit("Run this yourself in a terminal. It will not take a passphrase from a script or from Jarvis.")
+    default = Path(os.environ.get("OneDrive") or Path.home() / "OneDrive") / "Jarvis-backup"
+    folder = input(f"Folder for the encrypted copy (Enter = {default}): ").strip().strip('"') or str(default)
+    if Path(folder).resolve().is_relative_to(ROOT):
+        sys.exit("Pick a folder outside jarvis, or the copy dies with it.")
+    one = getpass.getpass("New passphrase, 12+ characters (hidden): ")
+    if len(one) < 12 or one != one.strip() or one != getpass.getpass("Again: "):
+        sys.exit("Too short, starts or ends with a space, or the two do not match. Nothing saved.")
+    keep = [ln for ln in (ENV.read_text(encoding="utf-8").splitlines() if ENV.exists() else [])
+            if not ln.startswith(("BACKUP_PASSPHRASE=", "BACKUP_COPY_DIR="))]
+    ENV.write_text("\n".join(keep + [f"BACKUP_COPY_DIR={folder}", f"BACKUP_PASSPHRASE={one}"]) + "\n", encoding="utf-8")
+    print("Saved. Now write the passphrase on paper or in your password manager. If this PC dies, "
+          "that note is the only way back in.")
+    return main("offsite")
+
+
+def main(label=""):
+    out, n = make(label)
+    print(f"{out.name}: {n} files, {out.stat().st_size // 1024} KB, verified")
+    rc = 0
+    bad, said = verify(out)
+    print("RESTORE TEST FAILED: " + "; ".join(bad) if bad else "Restore test passed. " + said)
+    rc = 1 if bad else 0
+    folder, phrase = offsite()
+    if folder:
+        try:
+            print(f"Encrypted copy: {copy_off(out, folder, phrase)}")
+        except Exception as e:
+            _note(copy_error=f"{type(e).__name__}: {e}"[:200])
+            print(f"ENCRYPTED COPY FAILED: {e}")
+            rc = 1
+    else:
+        print("No copy outside this PC yet. The user can set one up: python scripts/backup.py setup")
+    if label == "weekly":  # the Windows task: clean up right after a good backup
+        import tidy
+        print("\n".join(tidy.tidy()))
+    return rc
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["verify"]:
+        problems, text = verify(a[1] if len(a) > 1 else None)
+        print("RESTORE TEST FAILED: " + "; ".join(problems) if problems else "Restore test passed. " + text)
+        sys.exit(1 if problems else 0)
+    if a[:1] == ["setup"]:
+        sys.exit(setup())
+    if a[:1] == ["decrypt"]:
+        if len(a) != 3 or Path(a[2]).exists():
+            sys.exit("Usage: python scripts/backup.py decrypt <file.zip.gpg> <new output.zip>")
+        decrypt(Path(a[1]), Path(a[2]), getpass.getpass("Passphrase (hidden): "))
+        print(f"Unlocked to {a[2]}")
+        sys.exit(0)
+    sys.exit(main(a[0] if a else ""))

@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Scheduled task runner. Logs the run, saves the output, pushes it to Telegram.
+
+  python scripts/run_task.py brief|triage|scout|followups|digest|weekly
+"""
+import re
+import sys
+import time
+from datetime import date, datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "bridge"))
+import jarvis_run  # noqa: E402
+import notify  # noqa: E402
+import runlog  # noqa: E402
+
+TODAY = date.today().isoformat()
+# Long tasks need more room than the 60-turn / 10-minute default. Scout builds packets too (2026-12-04).
+LIMITS = {"scout": (600, 14400), "weekly": (150, 2700), "brief": (200, 3600)}  # 6600s until 2026-12-08, raised with the bigger scan
+TASKS = {
+    "triage": ("Use the inbox-triage skill with 2 days. Drafts only. Never send.", f"data/triage-{TODAY}.md"),
+    "scout": ("Use the job-scout skill with 15 listings per source.", f"data/scout-{TODAY}.md"),
+    "followups": ("Use the follow-ups skill. Drafts only. Never send.", f"data/followups-{TODAY}.md"),
+    "digest": ("Use the daily-digest skill.", "data/digest.md"),
+    "brief": ("Run in order: inbox-triage (2 days), follow-ups, then the brief skill. "
+              "Drafts only. Never send or submit anything.", "data/brief.md"),
+    "weekly": ("Use the weekly-review skill. Do not run a job scan: the daily scout already does.", "data/weekly-review.md"),
+}
+
+
+# Slow searches run before the scout starts, with no time limit on the scout's side (The user 2026-12-08:
+# "go as high as u can, time dont matter"). The scout then reads the saved results. Runs inside the
+# existing scout task, so no new Windows task is made. A failure never stops the scout.
+PREFETCH = (
+    ("workday", ["watchlist.py", "--workday", "--days", "7"], 2 * 3600),
+    ("deep", ["deep_scan.py"], 3600),  # the wide net over every other board (2026-12-14)
+    ("jobspy interns", ["jobspy_scout.py", "--hours", "168", "--term-cap", "40", "--results", "25", "--save"], 2 * 3600),
+    ("jobspy jobs", ["jobspy_scout.py", "--jobs", "--hours", "168", "--term-cap", "40", "--results", "25", "--save"], 2 * 3600),
+)
+
+
+STAGE = ROOT / "logs" / "run_stage.json"
+
+
+def stage(task, text):
+    """What a scheduled run is doing right now, for /status and the dashboard. text='' = finished."""
+    import json
+    import os
+    try:
+        if text:
+            STAGE.parent.mkdir(exist_ok=True)
+            STAGE.write_text(json.dumps({"task": task, "stage": text, "pid": os.getpid(),
+                                         "since": datetime.now().isoformat(timespec="seconds")}), encoding="utf-8")
+        elif json.loads(STAGE.read_text(encoding="utf-8")).get("pid") == os.getpid():
+            STAGE.unlink()
+    except (OSError, ValueError):
+        pass
+
+
+def running_stage():
+    """The saved stage if that run is still alive, else None."""
+    import json
+    import start_bridge
+    try:
+        s = json.loads(STAGE.read_text(encoding="utf-8"))
+        return s if start_bridge.alive(s["pid"]) else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def prefetch():
+    import subprocess
+    for n, (name, args, limit) in enumerate(PREFETCH, 1):
+        stage("scout", f"Searching, part {n} of {len(PREFETCH)}: "
+                       + ("company job boards" if name in ("workday", "deep") else f"Indeed, Glassdoor, LinkedIn ({name.split()[-1]})"))
+        try:
+            p = subprocess.run([sys.executable, str(HERE / args[0])] + args[1:],
+                               capture_output=True, text=True, timeout=limit, cwd=ROOT,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            print(f"{name} prefetch:", (p.stdout or p.stderr).strip().splitlines()[:1])
+        except Exception as e:
+            print(f"{name} prefetch failed: {type(e).__name__}")
+
+
+HUNT_DAYS = (0, 3)  # Monday and Thursday: AI agents look for employers nobody scans yet (The user 2026-12-14)
+HUNT_SECONDS = 3000
+
+
+def hunt(task):
+    """After the scan, on hunt days only, once a day. Never loses a finished scan."""
+    if date.today().weekday() not in HUNT_DAYS or list((ROOT / "data" / "scout_runs").glob(f"{TODAY}-hunt-*.txt")):
+        return
+    stage(task, "AI agents are looking for new employers")
+    res = jarvis_run.run("Use the board-hunt skill with 5 agents.", source=f"scheduled:{task}-hunt", max_turns=120, timeout=HUNT_SECONDS)
+    print(f"board hunt: {res['status']}")
+
+
+MAX_FINISH_ROUNDS = 2  # follow-up runs to finish skipped web batches, so a stuck scan cannot loop
+
+
+def _pending():
+    import json
+    import scout_queries as sq
+    profile = json.loads(sq.PROFILE.read_text(encoding="utf-8"))
+    return sq.pending(len(sq.batches(profile, sq.MASTER.read_text(encoding="utf-8"))))
+
+
+def finish_batches(res, secs, turns, task):
+    """The scan may not stop while web batches are unsearched and time remains (The user 2026-12-13:
+    it quit after 1 of 7). Sends it back with the missing batch numbers. Returns (result, still pending)."""
+    used, left = res["duration_s"], _pending()
+    for _ in range(MAX_FINISH_ROUNDS):
+        room = secs - used
+        if res["status"] != "ok" or not left or room < 600:
+            break
+        prompt = ("Use the job-scout skill to FINISH today's scan. Already done: every source except these web "
+                  f"batches: {', '.join(left)} ('jobs' means the --jobs queries). Run only those, record each with "
+                  "scout_queries.py --done, then steps 3 to 8 for the new hits. Update the existing report "
+                  f"data/scout-{TODAY}.md in place (keep its rows, one page). Having enough leads is not a reason to stop.")
+        more = jarvis_run.run(prompt, source=f"scheduled:{task}-finish", max_turns=turns, timeout=int(room))
+        used += more["duration_s"]
+        if more["status"] != "ok":
+            print(f"finish round: {more['status']}")
+            break
+        left = _pending()
+    return res | {"duration_s": used}, left
+
+
+def _unpacked():
+    import tracker
+    return [r["id"] for r in tracker.needs_packet(tracker.load())]
+
+
+def finish_packets(res, secs, turns, task):
+    """Every open 70+ job gets its packet without the user asking (2026-12-14: the scan built 1 of 4).
+    Returns (result, ids still without a packet)."""
+    used, left = res["duration_s"], _unpacked()
+    for _ in range(MAX_FINISH_ROUNDS):
+        room = secs - used
+        if res["status"] != "ok" or not left or room < 600:
+            break
+        prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
+                  f"which scored 70+ and have none: {', '.join(left)}. Set each to prepared once its PDF builds. "
+                  f"Then update data/scout-{TODAY}.md in place if it exists (one page). Never submit anything.")
+        more = jarvis_run.run(prompt, source=f"scheduled:{task}-packets", max_turns=turns, timeout=int(room))
+        used += more["duration_s"]
+        if more["status"] != "ok":
+            print(f"packet round: {more['status']}")
+            break
+        left = _unpacked()
+    return res | {"duration_s": used}, left
+
+
+NETWORK = re.compile(r"ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|can.t reach the api|connection error|"
+                     r"fetch failed|network error|socket hang up|\b(502|503|529)\b|overloaded", re.I)
+RETRY_WAIT = 300  # seconds
+
+
+def run_with_retry(prompt, secs, sleep=time.sleep, **kw):
+    """One more try, five minutes later, when the run died on the network or never started (2026-12-11:
+    one DNS blip lost the whole morning scan). A timeout or a real answer is never retried."""
+    res = jarvis_run.run(prompt, timeout=secs, **kw)
+    if res["status"] in ("error", "no_output") and NETWORK.search(res["text"][:600]):
+        print(f"network problem, one retry in {RETRY_WAIT}s")
+        sleep(RETRY_WAIT)
+        res = jarvis_run.run(prompt, timeout=secs, **kw)
+    return res
+
+
+def main(task):
+    if task not in TASKS:
+        print(__doc__)
+        return 2
+    try:
+        return _main(task)
+    finally:
+        stage(task, "")
+
+
+def _main(task):
+    prompt, out_file = TASKS[task]
+    runlog.mark_stale(f"scheduled:{task}")
+    turns, secs = LIMITS.get(task, (60, None))
+    if task == "scout":
+        prefetch()
+    stage(task, "Claude is scoring jobs and writing the report" if task == "scout" else "Claude is working on it")
+    res = run_with_retry(prompt, secs, source=f"scheduled:{task}", max_turns=turns)
+    left, bare = [], []
+    if task == "scout":
+        stage(task, "Finishing web searches")
+        try:
+            res, left = finish_batches(res, secs, turns, task)
+        except Exception as e:  # the check never loses a finished scan
+            print(f"batch check failed: {type(e).__name__}: {e}")
+        stage(task, "Building packets for 70+ jobs")
+        try:
+            res, bare = finish_packets(res, secs, turns, task)
+        except Exception as e:
+            print(f"packet check failed: {type(e).__name__}: {e}")
+    if task == "scout":  # a new employer seen in today's links joins tomorrow's scan (2026-12-14)
+        stage(task, "Adding new employers")
+        try:
+            import discover
+            print(discover.report(discover.run(list(discover.saved_links()) + list(discover.list_links()), "found by a job scan")))
+        except Exception as e:
+            print(f"new employer check failed: {type(e).__name__}: {e}")
+    if task in ("scout", "weekly"):  # freshness levels age daily even when no new packet is built
+        import applied
+        import tracker
+        for old, new in applied.relevel(tracker.load()):
+            print(f"relevel: {old.name} -> {new.name}")
+    (ROOT / "logs").mkdir(exist_ok=True)
+    log = ROOT / "logs" / f"{task}-{datetime.now():%Y-%m-%d_%H%M}.log"
+    log.write_text(f"status: {res['status']}  duration: {res['duration_s']:.0f}s\n\n{res['text']}\n",
+                   encoding="utf-8")
+    try:
+        f = ROOT / out_file
+        if res["status"] == "ok" and f.exists():
+            note = f"NOT SEARCHED: web batches {', '.join(left)}\n\n" if left else ""
+            if task == "scout":
+                import discover
+                new = [e["company"] for e in discover.added(0)]
+                note += f"New employers added: {', '.join(new[:15])}{' and more' if len(new) > 15 else ''}\n\n" if new else ""
+            note += f"NO PACKET YET (70+): {', '.join(bare)}\n\n" if bare else ""
+            notify.send(note + f.read_text(encoding="utf-8"))
+        else:
+            notify.send(f"Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
+                        f"{res['text'][:300]}")
+    except SystemExit as e:  # .env not set up yet
+        print(f"notify skipped: {e}")
+    except Exception as e:
+        print(f"notify failed: {e}")
+    if task == "scout" and res["status"] == "ok":
+        try:  # last, after the report is out: it costs the most and matters least today
+            before = {discover_key(e) for e in _employers()}
+            hunt(task)
+            new = [e["company"] for e in _employers() if discover_key(e) not in before]
+            if new:
+                notify.send(f"The agents found {len(new)} new employers. They join tomorrow's scan: {', '.join(new[:20])}")
+        except (Exception, SystemExit) as e:
+            print(f"board hunt failed: {type(e).__name__}: {e}")
+    return 0 if res["status"] == "ok" else 1
+
+
+def _employers():
+    import json
+    import watchlist
+    return json.loads(watchlist.FILE.read_text(encoding="utf-8"))["employers"]
+
+
+def discover_key(e):
+    import discover
+    return discover.key(e)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ""))

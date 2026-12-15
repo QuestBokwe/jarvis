@@ -1,0 +1,5418 @@
+{
+ "_note": "Employers checked daily through their public job-board APIs (no login, no scraping). Edit freely: ats is greenhouse, lever, ashby or workday. Greenhouse/Lever/Ashby need slug (board name); workday needs host, tenant and site from the careers URL (https://<host>/<site>/job/...). Added 2026-12-01; health employers added 2026-12-07, each board confirmed live that day.",
+ "employers": [
+  {
+   "company": "Okta",
+   "ats": "greenhouse",
+   "slug": "okta",
+   "why": "IAM"
+  },
+  {
+   "company": "Ping Identity",
+   "ats": "greenhouse",
+   "slug": "pingidentity",
+   "why": "IAM"
+  },
+  {
+   "company": "Saviynt",
+   "ats": "lever",
+   "slug": "saviynt",
+   "why": "IAM, identity governance"
+  },
+  {
+   "company": "JumpCloud",
+   "ats": "lever",
+   "slug": "jumpcloud",
+   "why": "IAM, directory"
+  },
+  {
+   "company": "BeyondTrust",
+   "ats": "greenhouse",
+   "slug": "beyondtrust",
+   "why": "PAM"
+  },
+  {
+   "company": "1Password",
+   "ats": "ashby",
+   "slug": "1password",
+   "why": "identity security, interns"
+  },
+  {
+   "company": "Bitwarden",
+   "ats": "greenhouse",
+   "slug": "bitwarden",
+   "why": "remote, identity"
+  },
+  {
+   "company": "LastPass",
+   "ats": "greenhouse",
+   "slug": "lastpass",
+   "why": "identity"
+  },
+  {
+   "company": "Descope",
+   "ats": "greenhouse",
+   "slug": "descope",
+   "why": "CIAM"
+  },
+  {
+   "company": "AuthZed",
+   "ats": "ashby",
+   "slug": "authzed",
+   "why": "authorization"
+  },
+  {
+   "company": "Socure",
+   "ats": "ashby",
+   "slug": "socure",
+   "why": "identity verification"
+  },
+  {
+   "company": "Persona",
+   "ats": "ashby",
+   "slug": "persona",
+   "why": "identity verification"
+  },
+  {
+   "company": "GuidePoint Security",
+   "ats": "greenhouse",
+   "slug": "guidepoint",
+   "why": "GPSU intern program, remote"
+  },
+  {
+   "company": "Coalfire",
+   "ats": "lever",
+   "slug": "coalfire",
+   "why": "interns, compliance"
+  },
+  {
+   "company": "Huntress",
+   "ats": "greenhouse",
+   "slug": "huntress",
+   "why": "SOC, remote"
+  },
+  {
+   "company": "Expel",
+   "ats": "greenhouse",
+   "slug": "expel",
+   "why": "SOC"
+  },
+  {
+   "company": "Blumira",
+   "ats": "greenhouse",
+   "slug": "blumira",
+   "why": "SIEM"
+  },
+  {
+   "company": "Abnormal Security",
+   "ats": "ashby",
+   "slug": "abnormal.ai",
+   "why": "email security"
+  },
+  {
+   "company": "Recorded Future",
+   "ats": "greenhouse",
+   "slug": "recordedfuture",
+   "why": "threat intel"
+  },
+  {
+   "company": "Elastic",
+   "ats": "greenhouse",
+   "slug": "elastic",
+   "why": "SIEM, remote, interns"
+  },
+  {
+   "company": "Sumo Logic",
+   "ats": "greenhouse",
+   "slug": "sumologic",
+   "why": "SIEM"
+  },
+  {
+   "company": "Cribl",
+   "ats": "ashby",
+   "slug": "cribl",
+   "why": "security data, remote"
+  },
+  {
+   "company": "Datadog",
+   "ats": "greenhouse",
+   "slug": "datadog",
+   "why": "cloud security, interns"
+  },
+  {
+   "company": "Cloudflare",
+   "ats": "greenhouse",
+   "slug": "cloudflare",
+   "why": "interns"
+  },
+  {
+   "company": "GitLab",
+   "ats": "greenhouse",
+   "slug": "gitlab",
+   "why": "all remote"
+  },
+  {
+   "company": "Zscaler",
+   "ats": "greenhouse",
+   "slug": "zscaler",
+   "why": "zero trust"
+  },
+  {
+   "company": "Netskope",
+   "ats": "greenhouse",
+   "slug": "netskope",
+   "why": "cloud security"
+  },
+  {
+   "company": "Tailscale",
+   "ats": "greenhouse",
+   "slug": "tailscale",
+   "why": "remote, zero trust"
+  },
+  {
+   "company": "Chainguard",
+   "ats": "greenhouse",
+   "slug": "chainguard",
+   "why": "remote"
+  },
+  {
+   "company": "Snyk",
+   "ats": "ashby",
+   "slug": "snyk",
+   "why": "AppSec"
+  },
+  {
+   "company": "Semgrep",
+   "ats": "ashby",
+   "slug": "semgrep",
+   "why": "AppSec"
+  },
+  {
+   "company": "Vanta",
+   "ats": "ashby",
+   "slug": "vanta",
+   "why": "GRC"
+  },
+  {
+   "company": "Drata",
+   "ats": "ashby",
+   "slug": "drata",
+   "why": "GRC, remote"
+  },
+  {
+   "company": "KnowBe4",
+   "ats": "greenhouse",
+   "slug": "knowbe4",
+   "why": "security awareness"
+  },
+  {
+   "company": "Coalition",
+   "ats": "greenhouse",
+   "slug": "coalition",
+   "why": "cyber insurance"
+  },
+  {
+   "company": "HackerOne",
+   "ats": "ashby",
+   "slug": "hackerone",
+   "why": "remote"
+  },
+  {
+   "company": "Bugcrowd",
+   "ats": "greenhouse",
+   "slug": "bugcrowd",
+   "why": "remote"
+  },
+  {
+   "company": "Bishop Fox",
+   "ats": "greenhouse",
+   "slug": "bishopfox",
+   "why": "offensive security"
+  },
+  {
+   "company": "WVU Medicine",
+   "ats": "workday",
+   "host": "wvumedicine.wd1.myworkdayjobs.com",
+   "tenant": "wvumedicine",
+   "site": "WVUH",
+   "why": "health system, Morgantown"
+  },
+  {
+   "company": "Highmark Health",
+   "ats": "workday",
+   "host": "highmarkhealth.wd1.myworkdayjobs.com",
+   "tenant": "highmarkhealth",
+   "site": "highmark",
+   "why": "health insurer and system, Pittsburgh, remote roles"
+  },
+  {
+   "company": "Vibrant Emotional Health",
+   "ats": "workday",
+   "host": "vibrant.wd5.myworkdayjobs.com",
+   "tenant": "vibrant",
+   "site": "VEH_EXTERNAL_CAREER_SITE",
+   "why": "health nonprofit, remote IAM"
+  },
+  {
+   "company": "Centene",
+   "ats": "workday",
+   "host": "centene.wd5.myworkdayjobs.com",
+   "tenant": "centene",
+   "site": "Centene_External",
+   "why": "health insurer, remote roles"
+  },
+  {
+   "company": "Cigna",
+   "ats": "workday",
+   "host": "cigna.wd5.myworkdayjobs.com",
+   "tenant": "cigna",
+   "site": "cignacareers",
+   "why": "health insurer"
+  },
+  {
+   "company": "Humana",
+   "ats": "workday",
+   "host": "humana.wd5.myworkdayjobs.com",
+   "tenant": "humana",
+   "site": "Humana_External_Career_Site",
+   "why": "health insurer, remote roles"
+  },
+  {
+   "company": "Elevance Health",
+   "ats": "workday",
+   "host": "elevancehealth.wd1.myworkdayjobs.com",
+   "tenant": "elevancehealth",
+   "site": "ANT",
+   "why": "health insurer"
+  },
+  {
+   "company": "CVS Health",
+   "ats": "workday",
+   "host": "cvshealth.wd1.myworkdayjobs.com",
+   "tenant": "cvshealth",
+   "site": "CVS_Health_Careers",
+   "why": "health care, Aetna"
+  },
+  {
+   "company": "Zocdoc",
+   "ats": "greenhouse",
+   "slug": "zocdoc",
+   "why": "health tech"
+  },
+  {
+   "company": "Oscar Health",
+   "ats": "greenhouse",
+   "slug": "oscar",
+   "why": "health tech insurer"
+  },
+  {
+   "company": "Komodo Health",
+   "ats": "greenhouse",
+   "slug": "komodohealth",
+   "why": "health data"
+  },
+  {
+   "company": "Flatiron Health",
+   "ats": "greenhouse",
+   "slug": "flatironhealth",
+   "why": "health data"
+  },
+  {
+   "company": "Omada Health",
+   "ats": "greenhouse",
+   "slug": "omadahealth",
+   "why": "digital health"
+  },
+  {
+   "company": "Abridge",
+   "ats": "ashby",
+   "slug": "abridge",
+   "why": "health AI"
+  },
+  {
+   "company": "Commure",
+   "ats": "ashby",
+   "slug": "commure",
+   "why": "health tech"
+  },
+  {
+   "company": "Headway",
+   "ats": "ashby",
+   "slug": "headway",
+   "why": "health tech"
+  },
+  {
+   "company": "Included Health",
+   "ats": "lever",
+   "slug": "includedhealth",
+   "why": "digital health"
+  },
+  {
+   "company": "Ro",
+   "ats": "lever",
+   "slug": "ro",
+   "why": "digital health"
+  },
+  {
+   "company": "Labelbox",
+   "ats": "greenhouse",
+   "slug": "labelbox",
+   "why": "cyber security intern, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "OpenZeppelin",
+   "ats": "greenhouse",
+   "slug": "openzeppelin",
+   "why": "IT and security support analyst, remote; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Luxor Technology",
+   "ats": "ashby",
+   "slug": "luxor",
+   "why": "corporate security, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Coinbase",
+   "ats": "greenhouse",
+   "slug": "coinbase",
+   "why": "security team, many interns; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Vercel",
+   "ats": "greenhouse",
+   "slug": "vercel",
+   "why": "cloud security, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Render",
+   "ats": "ashby",
+   "slug": "render",
+   "why": "platform security, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Canonical",
+   "ats": "greenhouse",
+   "slug": "canonical",
+   "why": "associate Linux support, home based; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Supabase",
+   "ats": "ashby",
+   "slug": "supabase",
+   "why": "support engineer, remote AMER; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "CircleCI",
+   "ats": "greenhouse",
+   "slug": "circleci",
+   "why": "support engineer, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "PostHog",
+   "ats": "ashby",
+   "slug": "posthog",
+   "why": "technical support, remote; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Sonatype",
+   "ats": "lever",
+   "slug": "sonatype",
+   "why": "supply-chain security, 2027 interns; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Extreme Networks",
+   "ats": "lever",
+   "slug": "extremenetworks",
+   "why": "network TAC interns; remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Raft",
+   "ats": "greenhouse",
+   "slug": "raft",
+   "why": "Summer 2027 tech interns (check clearance); remote-friendly (Remote In Tech probe 2026-12-08)"
+  },
+  {
+   "company": "Nielsen",
+   "ats": "smartrecruiters",
+   "slug": "TheNielsenCompany",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Very Good Security",
+   "ats": "lever",
+   "slug": "verygoodsecurity",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Baxter International",
+   "ats": "workday",
+   "host": "baxter.wd1.myworkdayjobs.com",
+   "tenant": "baxter",
+   "site": "baxter",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "TransUnion",
+   "ats": "workday",
+   "host": "transunion.wd5.myworkdayjobs.com",
+   "tenant": "transunion",
+   "site": "TransUnion",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Snowflake",
+   "ats": "ashby",
+   "slug": "snowflake",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "NVIDIA",
+   "ats": "workday",
+   "host": "nvidia.wd5.myworkdayjobs.com",
+   "tenant": "nvidia",
+   "site": "NVIDIAExternalCareerSite",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "SailPoint",
+   "ats": "workday",
+   "host": "sailpoint.wd1.myworkdayjobs.com",
+   "tenant": "sailpoint",
+   "site": "SailPoint",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Center for Internet Security (CIS)",
+   "ats": "workday",
+   "host": "cisecurity.wd1.myworkdayjobs.com",
+   "tenant": "cisecurity",
+   "site": "CIS_External_Career_Site",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "University System of New Hampshire",
+   "ats": "workday",
+   "host": "usnh.wd5.myworkdayjobs.com",
+   "tenant": "usnh",
+   "site": "Careers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Micron Technology",
+   "ats": "workday",
+   "host": "micron.wd1.myworkdayjobs.com",
+   "tenant": "micron",
+   "site": "External",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Procter & Gamble",
+   "ats": "workday",
+   "host": "pg.wd5.myworkdayjobs.com",
+   "tenant": "pg",
+   "site": "1000",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Bosch Home Comfort",
+   "ats": "smartrecruiters",
+   "slug": "BoschGroup",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Verkada",
+   "ats": "greenhouse",
+   "slug": "verkada",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Air Products",
+   "ats": "workday",
+   "host": "airproducts.wd5.myworkdayjobs.com",
+   "tenant": "airproducts",
+   "site": "AP0001",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Iberdrola Group",
+   "ats": "workday",
+   "host": "iberdrola.wd3.myworkdayjobs.com",
+   "tenant": "iberdrola",
+   "site": "iberdrola",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Philips",
+   "ats": "workday",
+   "host": "philips.wd3.myworkdayjobs.com",
+   "tenant": "philips",
+   "site": "jobs-and-careers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Fortune Brands",
+   "ats": "smartrecruiters",
+   "slug": "FortuneBrands",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Veeam Software",
+   "ats": "greenhouse",
+   "slug": "veeamsoftware",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Wex",
+   "ats": "workday",
+   "host": "wexinc.wd5.myworkdayjobs.com",
+   "tenant": "wexinc",
+   "site": "WEXInc",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Samsung Research America",
+   "ats": "greenhouse",
+   "slug": "samsungresearchamericainternship",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Acxiom",
+   "ats": "workday",
+   "host": "acxiomllc.wd5.myworkdayjobs.com",
+   "tenant": "acxiomllc",
+   "site": "AcxiomUSA",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Schweitzer Engineering Laboratories",
+   "ats": "workday",
+   "host": "selinc.wd1.myworkdayjobs.com",
+   "tenant": "selinc",
+   "site": "SEL",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Marvell",
+   "ats": "workday",
+   "host": "marvell.wd1.myworkdayjobs.com",
+   "tenant": "marvell",
+   "site": "MarvellCareers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Ciena",
+   "ats": "workday",
+   "host": "ciena.wd5.myworkdayjobs.com",
+   "tenant": "ciena",
+   "site": "Careers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "TruStage",
+   "ats": "workday",
+   "host": "trustage.wd1.myworkdayjobs.com",
+   "tenant": "trustage",
+   "site": "TruStage",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "HCSC",
+   "ats": "workday",
+   "host": "hcsc.wd1.myworkdayjobs.com",
+   "tenant": "hcsc",
+   "site": "HCSC_External",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Carnegie Mellon University",
+   "ats": "workday",
+   "host": "cmu.wd115.myworkdayjobs.com",
+   "tenant": "cmu",
+   "site": "SEI",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "ServiceNow",
+   "ats": "smartrecruiters",
+   "slug": "ServiceNow",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Illumio",
+   "ats": "ashby",
+   "slug": "illumio",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Proofpoint",
+   "ats": "workday",
+   "host": "proofpoint.wd5.myworkdayjobs.com",
+   "tenant": "proofpoint",
+   "site": "proofpointcareers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "OCLC",
+   "ats": "workday",
+   "host": "oclc.wd1.myworkdayjobs.com",
+   "tenant": "oclc",
+   "site": "OCLC_Careers",
+   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Enterprise Mobility",
+   "ats": "icims",
+   "host": "us-erac.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Geisinger",
+   "ats": "workday",
+   "host": "geisinger.wd5.myworkdayjobs.com",
+   "tenant": "geisinger",
+   "site": "geisingerexternal",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Tencent",
+   "ats": "workday",
+   "host": "tencent.wd1.myworkdayjobs.com",
+   "tenant": "tencent",
+   "site": "Tencent_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Canon",
+   "ats": "icims",
+   "host": "external-canoncareers.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Lennox International",
+   "ats": "icims",
+   "host": "uscareers-lennox.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Fifth Third Bank",
+   "ats": "workday",
+   "host": "fifththird.wd5.myworkdayjobs.com",
+   "tenant": "fifththird",
+   "site": "53careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Genworth Financial",
+   "ats": "workday",
+   "host": "gnw.wd1.myworkdayjobs.com",
+   "tenant": "gnw",
+   "site": "GNW",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Pennsylvania State University",
+   "ats": "workday",
+   "host": "psu.wd1.myworkdayjobs.com",
+   "tenant": "psu",
+   "site": "PSU_Staff",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Western Digital",
+   "ats": "smartrecruiters",
+   "slug": "WesternDigital",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Intel",
+   "ats": "workday",
+   "host": "intel.wd1.myworkdayjobs.com",
+   "tenant": "intel",
+   "site": "external",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Altar'd State",
+   "ats": "workday",
+   "host": "standoutforgood.wd12.myworkdayjobs.com",
+   "tenant": "standoutforgood",
+   "site": "StandOutForGood",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Ace Hardware",
+   "ats": "workday",
+   "host": "acehardware.wd1.myworkdayjobs.com",
+   "tenant": "acehardware",
+   "site": "External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Vanguard",
+   "ats": "workday",
+   "host": "vanguard.wd5.myworkdayjobs.com",
+   "tenant": "vanguard",
+   "site": "contractors_restricted",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Monolithic Power Systems",
+   "ats": "workday",
+   "host": "monolithicpower.wd12.myworkdayjobs.com",
+   "tenant": "monolithicpower",
+   "site": "MPS_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Vera Bradley",
+   "ats": "workday",
+   "host": "verabradley.wd5.myworkdayjobs.com",
+   "tenant": "verabradley",
+   "site": "vbcareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Nationwide Children's Hospital",
+   "ats": "workday",
+   "host": "nationwidechildrens.wd5.myworkdayjobs.com",
+   "tenant": "nationwidechildrens",
+   "site": "NCHCareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Cummings Electrical",
+   "ats": "icims",
+   "host": "careers-uuhc.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Liberty University",
+   "ats": "workday",
+   "host": "liberty.wd5.myworkdayjobs.com",
+   "tenant": "liberty",
+   "site": "lu_job_board_staff",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "City of Austin",
+   "ats": "workday",
+   "host": "austintexas.wd5.myworkdayjobs.com",
+   "tenant": "austintexas",
+   "site": "COA_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Banner Health",
+   "ats": "workday",
+   "host": "bannerhealth.wd108.myworkdayjobs.com",
+   "tenant": "bannerhealth",
+   "site": "Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Chevron Corporation",
+   "ats": "workday",
+   "host": "chevron.wd5.myworkdayjobs.com",
+   "tenant": "chevron",
+   "site": "University",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "UMB",
+   "ats": "workday",
+   "host": "umb.wd1.myworkdayjobs.com",
+   "tenant": "umb",
+   "site": "UMBExternal",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "CNO Financial Group ",
+   "ats": "workday",
+   "host": "cnoinc.wd5.myworkdayjobs.com",
+   "tenant": "cnoinc",
+   "site": "Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "State of Nebraska",
+   "ats": "workday",
+   "host": "son.wd108.myworkdayjobs.com",
+   "tenant": "son",
+   "site": "NebraskaStateCareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Magnera",
+   "ats": "icims",
+   "host": "careers-magnera.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Moog",
+   "ats": "workday",
+   "host": "moog.wd5.myworkdayjobs.com",
+   "tenant": "moog",
+   "site": "moog_external_career_site",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Polaris",
+   "ats": "workday",
+   "host": "polaris.wd5.myworkdayjobs.com",
+   "tenant": "polaris",
+   "site": "PolarisJobs",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "The Federal Reserve System",
+   "ats": "workday",
+   "host": "rb.wd5.myworkdayjobs.com",
+   "tenant": "rb",
+   "site": "FRS",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Commerce Bank",
+   "ats": "workday",
+   "host": "commercebank.wd1.myworkdayjobs.com",
+   "tenant": "commercebank",
+   "site": "CommerceJobs",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "United Parcel Service",
+   "ats": "workday",
+   "host": "hcmportal.wd5.myworkdayjobs.com",
+   "tenant": "hcmportal",
+   "site": "Search",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Clarios",
+   "ats": "workday",
+   "host": "clarios.wd5.myworkdayjobs.com",
+   "tenant": "clarios",
+   "site": "clarioscareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Vermeer",
+   "ats": "workday",
+   "host": "vermeer.wd5.myworkdayjobs.com",
+   "tenant": "vermeer",
+   "site": "externalcareersite",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Allied Solutions",
+   "ats": "workday",
+   "host": "alliedsolutions.wd501.myworkdayjobs.com",
+   "tenant": "alliedsolutions",
+   "site": "Allied_External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Texas A&M International University",
+   "ats": "workday",
+   "host": "tamus.wd1.myworkdayjobs.com",
+   "tenant": "tamus",
+   "site": "TAMIU_Student_Employment",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Mary Free Bed Rehabilitation Hospital",
+   "ats": "workday",
+   "host": "maryfreebed.wd12.myworkdayjobs.com",
+   "tenant": "maryfreebed",
+   "site": "mfb",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "TJX",
+   "ats": "workday",
+   "host": "tjx.wd1.myworkdayjobs.com",
+   "tenant": "tjx",
+   "site": "tjx_external",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Gilead Sciences",
+   "ats": "workday",
+   "host": "gilead.wd1.myworkdayjobs.com",
+   "tenant": "gilead",
+   "site": "gileadcareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Ercot",
+   "ats": "workday",
+   "host": "ercot.wd1.myworkdayjobs.com",
+   "tenant": "ercot",
+   "site": "ercot_careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "COUNTRY Financial",
+   "ats": "workday",
+   "host": "countryfinancial.wd5.myworkdayjobs.com",
+   "tenant": "countryfinancial",
+   "site": "COUNTRYCorporateInternships",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Auto-Owners Insurance",
+   "ats": "workday",
+   "host": "aoins.wd5.myworkdayjobs.com",
+   "tenant": "aoins",
+   "site": "AutoOwners",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Federated Insurance",
+   "ats": "icims",
+   "host": "careers-federatedinsurance.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Entegris",
+   "ats": "workday",
+   "host": "entegris.wd1.myworkdayjobs.com",
+   "tenant": "entegris",
+   "site": "entegriscareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "The Friedkin Group",
+   "ats": "icims",
+   "host": "external-careers-friedkin.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Erickson Senior Living",
+   "ats": "workday",
+   "host": "erickson.wd108.myworkdayjobs.com",
+   "tenant": "erickson",
+   "site": "External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Baird",
+   "ats": "workday",
+   "host": "baird.wd1.myworkdayjobs.com",
+   "tenant": "baird",
+   "site": "careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "National Life",
+   "ats": "greenhouse",
+   "slug": "nationallifeinsurancecompany",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "LabCorp",
+   "ats": "workday",
+   "host": "labcorp.wd1.myworkdayjobs.com",
+   "tenant": "labcorp",
+   "site": "external",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Avis Budget Group",
+   "ats": "workday",
+   "host": "avisbudget.wd1.myworkdayjobs.com",
+   "tenant": "avisbudget",
+   "site": "abg_careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Bass Pro Shops",
+   "ats": "workday",
+   "host": "basspro.wd1.myworkdayjobs.com",
+   "tenant": "basspro",
+   "site": "careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "West Bend Insurance",
+   "ats": "icims",
+   "host": "careers-thesilverlining.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Danaher",
+   "ats": "workday",
+   "host": "danaher.wd1.myworkdayjobs.com",
+   "tenant": "danaher",
+   "site": "DanaherJobs",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Cencora",
+   "ats": "workday",
+   "host": "myhrabc.wd5.myworkdayjobs.com",
+   "tenant": "myhrabc",
+   "site": "Global",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Cook Group",
+   "ats": "icims",
+   "host": "americas-cookmedical.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "NJM Insurance Group",
+   "ats": "workday",
+   "host": "njm.wd1.myworkdayjobs.com",
+   "tenant": "njm",
+   "site": "njm",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Regeneron Pharmaceuticals",
+   "ats": "workday",
+   "host": "regeneron.wd1.myworkdayjobs.com",
+   "tenant": "regeneron",
+   "site": "Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Nelnet",
+   "ats": "workday",
+   "host": "nelnet.wd1.myworkdayjobs.com",
+   "tenant": "nelnet",
+   "site": "MyNelnet",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "SpartanNash",
+   "ats": "workday",
+   "host": "spartannash.wd1.myworkdayjobs.com",
+   "tenant": "spartannash",
+   "site": "SpartanNash_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Cadence Design Systems",
+   "ats": "workday",
+   "host": "cadence.wd1.myworkdayjobs.com",
+   "tenant": "cadence",
+   "site": "University_Talent_NCG",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Gartner",
+   "ats": "workday",
+   "host": "gartner.wd5.myworkdayjobs.com",
+   "tenant": "gartner",
+   "site": "EXT",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Wawa",
+   "ats": "workday",
+   "host": "wawa.wd1.myworkdayjobs.com",
+   "tenant": "wawa",
+   "site": "careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Prologis",
+   "ats": "workday",
+   "host": "prologis.wd5.myworkdayjobs.com",
+   "tenant": "prologis",
+   "site": "Prologis_External_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Azul Systems",
+   "ats": "lever",
+   "slug": "azul",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "GAF",
+   "ats": "workday",
+   "host": "gafsgi.wd5.myworkdayjobs.com",
+   "tenant": "gafsgi",
+   "site": "GAF_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "The Toro Company",
+   "ats": "workday",
+   "host": "ttc.wd1.myworkdayjobs.com",
+   "tenant": "ttc",
+   "site": "Toro_External_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Rockwell Automation",
+   "ats": "workday",
+   "host": "rockwellautomation.wd1.myworkdayjobs.com",
+   "tenant": "rockwellautomation",
+   "site": "External_Rockwell_Automation",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Valeris",
+   "ats": "workday",
+   "host": "valeris.wd108.myworkdayjobs.com",
+   "tenant": "valeris",
+   "site": "Valeris",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Great American Insurance Company",
+   "ats": "workday",
+   "host": "gaig.wd1.myworkdayjobs.com",
+   "tenant": "gaig",
+   "site": "GAIG_External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "New York ISO",
+   "ats": "greenhouse",
+   "slug": "nyisointernships",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "AtriCure",
+   "ats": "greenhouse",
+   "slug": "co-op_intern",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Life Fitness",
+   "ats": "workday",
+   "host": "lifefitness.wd1.myworkdayjobs.com",
+   "tenant": "lifefitness",
+   "site": "searchLFN",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Marriott Vacations Worldwide",
+   "ats": "workday",
+   "host": "mymvw.wd5.myworkdayjobs.com",
+   "tenant": "mymvw",
+   "site": "mvw",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Arch Capital Group",
+   "ats": "workday",
+   "host": "archgroup.wd1.myworkdayjobs.com",
+   "tenant": "archgroup",
+   "site": "careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Little Caesars Enterprises",
+   "ats": "workday",
+   "host": "ilitch.wd5.myworkdayjobs.com",
+   "tenant": "ilitch",
+   "site": "lc",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "RR Donnelley",
+   "ats": "smartrecruiters",
+   "slug": "RRDonnelley",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Constellation Brands",
+   "ats": "workday",
+   "host": "cbrands.wd5.myworkdayjobs.com",
+   "tenant": "cbrands",
+   "site": "CBI_External_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Envoy Air",
+   "ats": "icims",
+   "host": "us-envoyair.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Jabil",
+   "ats": "workday",
+   "host": "jabil.wd5.myworkdayjobs.com",
+   "tenant": "jabil",
+   "site": "Jabil_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Daimler Truck",
+   "ats": "workday",
+   "host": "dtna.wd5.myworkdayjobs.com",
+   "tenant": "dtna",
+   "site": "dtna_affiliate",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Encore",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "AUD1001AUDV",
+   "board": "b1e2129f-5d09-48e8-b7ff-4e900458d8a9",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Mesirow",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "mes1003mfac",
+   "board": "69451223-cdce-4faf-9407-23a2cd5ac83b",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Calamos Investments",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "cal1001cala",
+   "board": "46b96419-fba6-4dd0-a5fa-715bdfcf845b",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Waters",
+   "ats": "icims",
+   "host": "uscareers-waters.icims.com",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "WEP Clinical",
+   "ats": "lever",
+   "slug": "wepclinical",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "First PREMIER Bank",
+   "ats": "workday",
+   "host": "firstpremier.wd503.myworkdayjobs.com",
+   "tenant": "firstpremier",
+   "site": "PREMIER_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Revelyst",
+   "ats": "workday",
+   "host": "revelyst.wd1.myworkdayjobs.com",
+   "tenant": "revelyst",
+   "site": "EXTERNAL_REVELYST",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Unum Group",
+   "ats": "workday",
+   "host": "unum.wd1.myworkdayjobs.com",
+   "tenant": "unum",
+   "site": "External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Colliers",
+   "ats": "workday",
+   "host": "colliers.wd3.myworkdayjobs.com",
+   "tenant": "colliers",
+   "site": "Colliers-External-Career-Site",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Tokio Marine North America Services",
+   "ats": "workday",
+   "host": "tmnas.wd5.myworkdayjobs.com",
+   "tenant": "tmnas",
+   "site": "externalcareerstmnas",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Crane Co.",
+   "ats": "workday",
+   "host": "cranecompany.wd5.myworkdayjobs.com",
+   "tenant": "cranecompany",
+   "site": "Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Obsidian Security",
+   "ats": "greenhouse",
+   "slug": "obsidiansecurity",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Appian",
+   "ats": "greenhouse",
+   "slug": "appian",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Applied Intuition",
+   "ats": "ashby",
+   "slug": "applied",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Walmart",
+   "ats": "workday",
+   "host": "walmart.wd504.myworkdayjobs.com",
+   "tenant": "walmart",
+   "site": "WalmartExternal",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Tanium",
+   "ats": "greenhouse",
+   "slug": "tanium",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Trail of Bits",
+   "ats": "workable",
+   "slug": "trailofbits",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "KeyBank",
+   "ats": "workday",
+   "host": "keybank.wd5.myworkdayjobs.com",
+   "tenant": "keybank",
+   "site": "External_Career_Site",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Sierra Nevada Corporation",
+   "ats": "workday",
+   "host": "snc.wd1.myworkdayjobs.com",
+   "tenant": "snc",
+   "site": "SNC_External_Career_Site",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Salesforce",
+   "ats": "workday",
+   "host": "salesforce.wd12.myworkdayjobs.com",
+   "tenant": "salesforce",
+   "site": "External_Career_Site",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Adobe",
+   "ats": "workday",
+   "host": "adobe.wd5.myworkdayjobs.com",
+   "tenant": "adobe",
+   "site": "external_experienced",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Citi",
+   "ats": "workday",
+   "host": "citi.wd5.myworkdayjobs.com",
+   "tenant": "citi",
+   "site": "2",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Figma",
+   "ats": "greenhouse",
+   "slug": "figma",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Two Six Technologies",
+   "ats": "greenhouse",
+   "slug": "twosixtechnologies",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "PayPal",
+   "ats": "workday",
+   "host": "paypal.wd1.myworkdayjobs.com",
+   "tenant": "paypal",
+   "site": "jobs",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Trace3",
+   "ats": "greenhouse",
+   "slug": "trace3",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "State Street",
+   "ats": "workday",
+   "host": "statestreet.wd1.myworkdayjobs.com",
+   "tenant": "statestreet",
+   "site": "Global",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Tenable",
+   "ats": "greenhouse",
+   "slug": "tenableinc",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Accenture Federal Services",
+   "ats": "greenhouse",
+   "slug": "accenturefederalservices",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "HUMAN Security",
+   "ats": "ashby",
+   "slug": "HUMAN",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Robinhood",
+   "ats": "greenhouse",
+   "slug": "robinhood",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "HeartFlow",
+   "ats": "greenhouse",
+   "slug": "heartflowinc",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "American Electric Power",
+   "ats": "workday",
+   "host": "aep.wd1.myworkdayjobs.com",
+   "tenant": "aep",
+   "site": "AEPCareerSite",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "REGENT",
+   "ats": "ashby",
+   "slug": "REGENT",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Austal USA",
+   "ats": "workday",
+   "host": "austalusa.wd1.myworkdayjobs.com",
+   "tenant": "austalusa",
+   "site": "austal",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Minitab",
+   "ats": "greenhouse",
+   "slug": "minitab",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Global Payments",
+   "ats": "workday",
+   "host": "tsys.wd1.myworkdayjobs.com",
+   "tenant": "tsys",
+   "site": "TSYS",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Sharp Electronics",
+   "ats": "greenhouse",
+   "slug": "sharpelectronics",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Hypertherm",
+   "ats": "workday",
+   "host": "hypertherm.wd503.myworkdayjobs.com",
+   "tenant": "hypertherm",
+   "site": "hypertherm-careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Saab",
+   "ats": "workday",
+   "host": "saabusa.wd1.myworkdayjobs.com",
+   "tenant": "saabusa",
+   "site": "saab_careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Tevora",
+   "ats": "lever",
+   "slug": "tevora",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "ENSCO",
+   "ats": "greenhouse",
+   "slug": "ensco",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "GCM Grosvenor",
+   "ats": "greenhouse",
+   "slug": "gcmgrosvenor",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Langan Engineering & Environmental Services",
+   "ats": "greenhouse",
+   "slug": "langanengineeringandenvironmentalservicesllc",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Nissan",
+   "ats": "workday",
+   "host": "alliance.wd3.myworkdayjobs.com",
+   "tenant": "alliance",
+   "site": "nissanjobs",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "General Matter",
+   "ats": "greenhouse",
+   "slug": "generalmatter",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Howden",
+   "ats": "workday",
+   "host": "hyperiongrp.wd3.myworkdayjobs.com",
+   "tenant": "hyperiongrp",
+   "site": "Hyperion_External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "QTS",
+   "ats": "workday",
+   "host": "qtsdatacenters.wd5.myworkdayjobs.com",
+   "tenant": "qtsdatacenters",
+   "site": "qts",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Workday",
+   "ats": "workday",
+   "host": "workday.wd5.myworkdayjobs.com",
+   "tenant": "workday",
+   "site": "Workday_Early_Career",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Apple Bank",
+   "ats": "workday",
+   "host": "applebank.wd5.myworkdayjobs.com",
+   "tenant": "applebank",
+   "site": "applebankcareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Midland States Bank",
+   "ats": "workday",
+   "host": "midlandsb.wd1.myworkdayjobs.com",
+   "tenant": "midlandsb",
+   "site": "msbcareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Varda Space",
+   "ats": "greenhouse",
+   "slug": "vardaspace",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Zurn Elkay Water Solutions",
+   "ats": "workday",
+   "host": "elkay.wd1.myworkdayjobs.com",
+   "tenant": "elkay",
+   "site": "Elkay_External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "CoStar Group",
+   "ats": "workday",
+   "host": "costar.wd1.myworkdayjobs.com",
+   "tenant": "costar",
+   "site": "Costar_Campus",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "TD Bank",
+   "ats": "workday",
+   "host": "td.wd3.myworkdayjobs.com",
+   "tenant": "td",
+   "site": "TD_Bank_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Qube Research & Technologies",
+   "ats": "greenhouse",
+   "slug": "quberesearchandtechnologies",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "U.S. Bank",
+   "ats": "workday",
+   "host": "usbank.wd1.myworkdayjobs.com",
+   "tenant": "usbank",
+   "site": "US_Bank_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Schonfeld",
+   "ats": "greenhouse",
+   "slug": "schonfeld",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Hy-Vee",
+   "ats": "workday",
+   "host": "hyvee.wd1.myworkdayjobs.com",
+   "tenant": "hyvee",
+   "site": "HyVeeCareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "McKesson",
+   "ats": "workday",
+   "host": "mckesson.wd3.myworkdayjobs.com",
+   "tenant": "mckesson",
+   "site": "External_Careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Charles River Associates (CRA)",
+   "ats": "greenhouse",
+   "slug": "charlesriverassociates",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "GlobalFoundries",
+   "ats": "workday",
+   "host": "globalfoundries.wd1.myworkdayjobs.com",
+   "tenant": "globalfoundries",
+   "site": "External",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "ING",
+   "ats": "workday",
+   "host": "ing.wd3.myworkdayjobs.com",
+   "tenant": "ing",
+   "site": "icsgblcor",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Pentair",
+   "ats": "workday",
+   "host": "pentair.wd5.myworkdayjobs.com",
+   "tenant": "pentair",
+   "site": "pentair_careers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Hewlett Packard Enterprise",
+   "ats": "workday",
+   "host": "hpe.wd5.myworkdayjobs.com",
+   "tenant": "hpe",
+   "site": "jobsathpe",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Werner Enterprises",
+   "ats": "workday",
+   "host": "werner.wd501.myworkdayjobs.com",
+   "tenant": "werner",
+   "site": "werner",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Hasbro",
+   "ats": "greenhouse",
+   "slug": "hasbro",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "TD SYNNEX",
+   "ats": "workday",
+   "host": "synnex.wd5.myworkdayjobs.com",
+   "tenant": "synnex",
+   "site": "tdsynnexcareers",
+   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
+  },
+  {
+   "company": "Ibotta",
+   "ats": "ashby",
+   "slug": "ibotta",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Western & Southern",
+   "ats": "icims",
+   "host": "careers-westernsouthern.icims.com",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Dicks Sporting Goods",
+   "ats": "workday",
+   "host": "dickssportinggoods.wd1.myworkdayjobs.com",
+   "tenant": "dickssportinggoods",
+   "site": "DSG",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Volexity",
+   "ats": "greenhouse",
+   "slug": "volexity",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "IDMWORKS",
+   "ats": "lever",
+   "slug": "idmworks",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Shure",
+   "ats": "icims",
+   "host": "careersus-shure.icims.com",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mayo Clinic",
+   "ats": "oracle",
+   "host": "fa-euwp-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "Mayo-US",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "NBCUniversal",
+   "ats": "smartrecruiters",
+   "slug": "NBCUniversal3",
+   "why": "found by a web search agent, 12 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "IAT Insurance Group",
+   "ats": "workday",
+   "host": "iatinsurancegroup.wd1.myworkdayjobs.com",
+   "tenant": "iatinsurancegroup",
+   "site": "iat",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "OpenSesame",
+   "ats": "greenhouse",
+   "slug": "opensesame",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Momentum",
+   "ats": "greenhouse",
+   "slug": "momentumcompany3",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ID.me",
+   "ats": "greenhouse",
+   "slug": "idmeuniversityrecruiting",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acronis",
+   "ats": "workday",
+   "host": "acronis.wd502.myworkdayjobs.com",
+   "tenant": "acronis",
+   "site": "acronis_careers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CrowdStrike",
+   "ats": "workday",
+   "host": "crowdstrike.wd5.myworkdayjobs.com",
+   "tenant": "crowdstrike",
+   "site": "crowdstrikecareers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Motorola Solutions",
+   "ats": "workday",
+   "host": "motorolasolutions.wd5.myworkdayjobs.com",
+   "tenant": "motorolasolutions",
+   "site": "Careers",
+   "why": "found by a web search agent, 14 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "NiSource",
+   "ats": "workday",
+   "host": "nisource.wd1.myworkdayjobs.com",
+   "tenant": "nisource",
+   "site": "NiSource",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Avnet",
+   "ats": "workday",
+   "host": "avnet.wd1.myworkdayjobs.com",
+   "tenant": "avnet",
+   "site": "External",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Analog Devices",
+   "ats": "workday",
+   "host": "analogdevices.wd1.myworkdayjobs.com",
+   "tenant": "analogdevices",
+   "site": "External",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Daikin Applied",
+   "ats": "workday",
+   "host": "daikinapplied.wd1.myworkdayjobs.com",
+   "tenant": "daikinapplied",
+   "site": "Daikin-Careers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Tines",
+   "ats": "greenhouse",
+   "slug": "tines",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Virtru",
+   "ats": "greenhouse",
+   "slug": "virtru",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "LaunchDarkly",
+   "ats": "greenhouse",
+   "slug": "launchdarkly",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CyberSheath",
+   "ats": "greenhouse",
+   "slug": "cybersheath",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hoxhunt",
+   "ats": "ashby",
+   "slug": "hoxhunt",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cylake",
+   "ats": "ashby",
+   "slug": "cylake-inc",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CertiK",
+   "ats": "lever",
+   "slug": "certik",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sim Ventures",
+   "ats": "icims",
+   "host": "careers-simventions.icims.com",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Wabtec",
+   "ats": "smartrecruiters",
+   "slug": "Wabtec",
+   "why": "found by a web search agent, 14 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Northwestern Mutual",
+   "ats": "smartrecruiters",
+   "slug": "NorthwesternMutual",
+   "why": "found by a web search agent, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Smiths Group",
+   "ats": "smartrecruiters",
+   "slug": "SmithsGroup2",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Anexinet",
+   "ats": "smartrecruiters",
+   "slug": "Anexinet1",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DYOPATH",
+   "ats": "greenhouse",
+   "slug": "dyopath",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "BCBS Mississippi",
+   "ats": "workday",
+   "host": "bcbsms.wd5.myworkdayjobs.com",
+   "tenant": "bcbsms",
+   "site": "BCBSMS",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "BCBS Wyoming",
+   "ats": "workday",
+   "host": "bcbswy.wd1.myworkdayjobs.com",
+   "tenant": "bcbswy",
+   "site": "careers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Denver Health",
+   "ats": "workday",
+   "host": "denverhealth.wd1.myworkdayjobs.com",
+   "tenant": "denverhealth",
+   "site": "DHHA-Main",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Florida Gulf Coast University",
+   "ats": "workday",
+   "host": "fgcu.wd5.myworkdayjobs.com",
+   "tenant": "fgcu",
+   "site": "eaglejobs",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nevada System of Higher Education",
+   "ats": "workday",
+   "host": "nshe.wd1.myworkdayjobs.com",
+   "tenant": "nshe",
+   "site": "unr-external",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "University of Miami",
+   "ats": "workday",
+   "host": "umiami.wd1.myworkdayjobs.com",
+   "tenant": "umiami",
+   "site": "UMCareerStaff",
+   "why": "found by a web search agent, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "University of Wisconsin-Madison",
+   "ats": "workday",
+   "host": "wisconsin.wd1.myworkdayjobs.com",
+   "tenant": "wisconsin",
+   "site": "UW_Madison",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ParetoHealth",
+   "ats": "greenhouse",
+   "slug": "paretocaptiveservicesllc",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Legend Biotech",
+   "ats": "greenhouse",
+   "slug": "legendcareers",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hims & Hers",
+   "ats": "ashby",
+   "slug": "hims-and-hers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PointClickCare",
+   "ats": "lever",
+   "slug": "pointclickcare",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cotiviti",
+   "ats": "icims",
+   "host": "careers-cotiviti.icims.com",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acadia Healthcare",
+   "ats": "icims",
+   "host": "careers-acadiahealthcare.icims.com",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AIG",
+   "ats": "workday",
+   "host": "aig.wd1.myworkdayjobs.com",
+   "tenant": "aig",
+   "site": "aig",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nationwide",
+   "ats": "workday",
+   "host": "nationwide.wd1.myworkdayjobs.com",
+   "tenant": "nationwide",
+   "site": "Nationwide_Career",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Everest Re",
+   "ats": "workday",
+   "host": "everestre.wd5.myworkdayjobs.com",
+   "tenant": "everestre",
+   "site": "careers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Voya",
+   "ats": "workday",
+   "host": "godirect.wd5.myworkdayjobs.com",
+   "tenant": "godirect",
+   "site": "voya_jobs",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Manulife",
+   "ats": "workday",
+   "host": "manulife.wd3.myworkdayjobs.com",
+   "tenant": "manulife",
+   "site": "MFCJH_Jobs",
+   "why": "found by a web search agent, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Starr Insurance",
+   "ats": "workday",
+   "host": "starrcompanies.wd1.myworkdayjobs.com",
+   "tenant": "starrcompanies",
+   "site": "careers",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Travelers",
+   "ats": "workday",
+   "host": "travelers.wd5.myworkdayjobs.com",
+   "tenant": "travelers",
+   "site": "External",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Allstate",
+   "ats": "workday",
+   "host": "allstate.wd5.myworkdayjobs.com",
+   "tenant": "allstate",
+   "site": "allstate_careers",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Assurant",
+   "ats": "workday",
+   "host": "assurant.wd1.myworkdayjobs.com",
+   "tenant": "assurant",
+   "site": "Assurant_Careers",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Merck (MSD)",
+   "ats": "workday",
+   "host": "msd.wd5.myworkdayjobs.com",
+   "tenant": "msd",
+   "site": "SearchJobs",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "UT Austin",
+   "ats": "workday",
+   "host": "utaustin.wd1.myworkdayjobs.com",
+   "tenant": "utaustin",
+   "site": "UTstaff",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "HonorHealth",
+   "ats": "workday",
+   "host": "honorhealth.wd12.myworkdayjobs.com",
+   "tenant": "honorhealth",
+   "site": "HonorHealth_careers",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ChenMed",
+   "ats": "workday",
+   "host": "chenmed.wd1.myworkdayjobs.com",
+   "tenant": "chenmed",
+   "site": "ChenMed",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mount Sinai Medical Center of Florida",
+   "ats": "workday",
+   "host": "msmc.wd12.myworkdayjobs.com",
+   "tenant": "msmc",
+   "site": "msmc_careers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bay Area Hospital",
+   "ats": "workday",
+   "host": "bayareahospital.wd1.myworkdayjobs.com",
+   "tenant": "bayareahospital",
+   "site": "Bay_Area_Hospital_External_Career_Site",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Trinity Health",
+   "ats": "workday",
+   "host": "trinityhealth.wd1.myworkdayjobs.com",
+   "tenant": "trinityhealth",
+   "site": "Jobs",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Teladoc Health",
+   "ats": "workday",
+   "host": "teladoc.wd503.myworkdayjobs.com",
+   "tenant": "teladoc",
+   "site": "teladochealth_is_hiring",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "GoHealth Urgent Care",
+   "ats": "workday",
+   "host": "gohealthuc.wd12.myworkdayjobs.com",
+   "tenant": "gohealthuc",
+   "site": "External",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Western Governors University",
+   "ats": "workday",
+   "host": "wgu.wd5.myworkdayjobs.com",
+   "tenant": "wgu",
+   "site": "External",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Owens & Minor",
+   "ats": "workday",
+   "host": "owensminor.wd1.myworkdayjobs.com",
+   "tenant": "owensminor",
+   "site": "OMCareers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Siemens Healthineers",
+   "ats": "workday",
+   "host": "onehealthineers.wd3.myworkdayjobs.com",
+   "tenant": "onehealthineers",
+   "site": "SHSJB",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sagility",
+   "ats": "workday",
+   "host": "sagility.wd1.myworkdayjobs.com",
+   "tenant": "sagility",
+   "site": "Sagility_Careers_IND",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "UMC Health System",
+   "ats": "workday",
+   "host": "umchealthsystem.wd1.myworkdayjobs.com",
+   "tenant": "umchealthsystem",
+   "site": "External",
+   "why": "found by a web search agent, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bask Health",
+   "ats": "workable",
+   "slug": "bask-health-1",
+   "why": "found by a web search agent, 19 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Blink Health",
+   "ats": "greenhouse",
+   "slug": "blinkhealth",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "VITAS Healthcare",
+   "ats": "oracle",
+   "host": "ejrz.fa.us2.oraclecloud.com",
+   "site": "CX_5001",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "University of Tennessee",
+   "ats": "oracle",
+   "host": "fa-ewlq-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Texas Woman's University",
+   "ats": "oracle",
+   "host": "ewal.fa.us8.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "University of Tulsa",
+   "ats": "oracle",
+   "host": "utulsa-ibvjjb.fa.ocs.oraclecloud.com",
+   "site": "CX_2",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ohio State University",
+   "ats": "workday",
+   "host": "osu.wd1.myworkdayjobs.com",
+   "tenant": "osu",
+   "site": "OSUCareers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hillsborough Community College",
+   "ats": "workday",
+   "host": "hcfl.wd1.myworkdayjobs.com",
+   "tenant": "hcfl",
+   "site": "hcjobs",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Grand Canyon University",
+   "ats": "workday",
+   "host": "gcu.wd1.myworkdayjobs.com",
+   "tenant": "gcu",
+   "site": "GCEC",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Barclays",
+   "ats": "workday",
+   "host": "barclays.wd3.myworkdayjobs.com",
+   "tenant": "barclays",
+   "site": "External_Career_Site_Barclays",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Capital One",
+   "ats": "workday",
+   "host": "capitalone.wd12.myworkdayjobs.com",
+   "tenant": "capitalone",
+   "site": "Capital_One",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Brown Brothers Harriman",
+   "ats": "workday",
+   "host": "bbh.wd5.myworkdayjobs.com",
+   "tenant": "bbh",
+   "site": "BBH",
+   "why": "found by a web search agent, 9 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Federal Home Loan Bank of Chicago",
+   "ats": "workday",
+   "host": "fhlbc.wd1.myworkdayjobs.com",
+   "tenant": "fhlbc",
+   "site": "Search",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "FNB Corp",
+   "ats": "workday",
+   "host": "fnbcorp.wd501.myworkdayjobs.com",
+   "tenant": "fnbcorp",
+   "site": "FNBCORP",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Chatham Financial",
+   "ats": "workday",
+   "host": "chathamfinancial.wd501.myworkdayjobs.com",
+   "tenant": "chathamfinancial",
+   "site": "ChathamFinancial",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Western Alliance Bank",
+   "ats": "workday",
+   "host": "westernalliancebank.wd5.myworkdayjobs.com",
+   "tenant": "westernalliancebank",
+   "site": "WAB",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Meijer",
+   "ats": "workday",
+   "host": "meijer.wd5.myworkdayjobs.com",
+   "tenant": "meijer",
+   "site": "Meijer",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Signet Jewelers",
+   "ats": "workday",
+   "host": "signetjewelers.wd1.myworkdayjobs.com",
+   "tenant": "signetjewelers",
+   "site": "SignetCorporateCareers",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Tapestry",
+   "ats": "workday",
+   "host": "tapestry.wd108.myworkdayjobs.com",
+   "tenant": "tapestry",
+   "site": "Tapestry_Careers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Regal Rexnord",
+   "ats": "workday",
+   "host": "regalrexnord.wd1.myworkdayjobs.com",
+   "tenant": "regalrexnord",
+   "site": "Careers",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Duke Energy",
+   "ats": "workday",
+   "host": "dukeenergy.wd1.myworkdayjobs.com",
+   "tenant": "dukeenergy",
+   "site": "nosearch",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cox Enterprises",
+   "ats": "workday",
+   "host": "cox.wd1.myworkdayjobs.com",
+   "tenant": "cox",
+   "site": "Cox_External_Career_Site_1",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Oshkosh Corporation",
+   "ats": "workday",
+   "host": "oshkoshcorporation.wd5.myworkdayjobs.com",
+   "tenant": "oshkoshcorporation",
+   "site": "Oshkosh",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Dow",
+   "ats": "workday",
+   "host": "dow.wd1.myworkdayjobs.com",
+   "tenant": "dow",
+   "site": "ExternalCareers",
+   "why": "found by a web search agent, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cleveland-Cliffs (AK Steel)",
+   "ats": "workday",
+   "host": "aksteel.wd1.myworkdayjobs.com",
+   "tenant": "aksteel",
+   "site": "careers",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "M",
+   "ats": "workday",
+   "host": "3m.wd1.myworkdayjobs.com",
+   "tenant": "3m",
+   "site": "Search",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "C.H. Robinson",
+   "ats": "workday",
+   "host": "chrobinson.wd5.myworkdayjobs.com",
+   "tenant": "chrobinson",
+   "site": "CHRobinson",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "J.B. Hunt",
+   "ats": "workday",
+   "host": "jbhunt.wd501.myworkdayjobs.com",
+   "tenant": "jbhunt",
+   "site": "careers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DuCharme McMillen and Associates",
+   "ats": "workday",
+   "host": "dmainc.wd5.myworkdayjobs.com",
+   "tenant": "dmainc",
+   "site": "dma",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "MEMX",
+   "ats": "greenhouse",
+   "slug": "memx",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Capstone Investment Advisors",
+   "ats": "greenhouse",
+   "slug": "capstoneinvestmentadvisors",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Winklevoss Capital",
+   "ats": "ashby",
+   "slug": "winklevosscapital",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Duetti",
+   "ats": "lever",
+   "slug": "duetti",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Grant Thornton",
+   "ats": "oracle",
+   "host": "ehzq.fa.us2.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Westfield Insurance",
+   "ats": "oracle",
+   "host": "fa-exdv-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "careers",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Vertiv",
+   "ats": "oracle",
+   "host": "egup.fa.us2.oraclecloud.com",
+   "site": "CX",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DTCC",
+   "ats": "oracle",
+   "host": "ebxr.fa.us2.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Blue Cross Blue Shield of Michigan",
+   "ats": "oracle",
+   "host": "ejko.fa.us2.oraclecloud.com",
+   "site": "CX_3",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PRO-spectus",
+   "ats": "greenhouse",
+   "slug": "prospectus",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "BetterHelp",
+   "ats": "greenhouse",
+   "slug": "betterhelpcom",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DoiT",
+   "ats": "greenhouse",
+   "slug": "doitintl",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Alpaca",
+   "ats": "greenhouse",
+   "slug": "alpaca",
+   "why": "found by a web search agent, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Samsara",
+   "ats": "greenhouse",
+   "slug": "samsara",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Keeper Security",
+   "ats": "greenhouse",
+   "slug": "keepersecurity",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Artemis",
+   "ats": "ashby",
+   "slug": "artemis",
+   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RunSybil",
+   "ats": "ashby",
+   "slug": "runsybil-jobs",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Valon Tech",
+   "ats": "ashby",
+   "slug": "valon",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Plaid",
+   "ats": "ashby",
+   "slug": "plaid",
+   "why": "found by a web search agent, 12 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gen Digital",
+   "ats": "ashby",
+   "slug": "gen-digital",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "XBOW",
+   "ats": "ashby",
+   "slug": "xbowcareers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "OpenAI",
+   "ats": "ashby",
+   "slug": "openai",
+   "why": "found by a web search agent, 183 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sigma Computing",
+   "ats": "greenhouse",
+   "slug": "sigmacomputing",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gallup",
+   "ats": "greenhouse",
+   "slug": "gallup",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CampusWorks",
+   "ats": "lever",
+   "slug": "campusworksinc",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Contact Government Services",
+   "ats": "lever",
+   "slug": "cgsfederal",
+   "why": "found by a web search agent, 123 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "IntraFi",
+   "ats": "lever",
+   "slug": "intrafi",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PingWind",
+   "ats": "lever",
+   "slug": "pingwind",
+   "why": "found by a web search agent, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Makpar",
+   "ats": "lever",
+   "slug": "makpar",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sierra",
+   "ats": "ashby",
+   "slug": "Sierra",
+   "why": "found by a web search agent, 36 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Iterable",
+   "ats": "ashby",
+   "slug": "iterable",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "YipitData",
+   "ats": "greenhouse",
+   "slug": "yipitdata",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ardent",
+   "ats": "greenhouse",
+   "slug": "ardentmc",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SkyePoint Decisions",
+   "ats": "greenhouse",
+   "slug": "skyepointdecisionsinc",
+   "why": "found by a web search agent, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PlayStation Global",
+   "ats": "greenhouse",
+   "slug": "sonyinteractiveentertainmentglobal",
+   "why": "found by a web search agent, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "NoGigiddy",
+   "ats": "workable",
+   "slug": "nogigiddy",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pearl Talent",
+   "ats": "workable",
+   "slug": "pearltalent",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pavago",
+   "ats": "workable",
+   "slug": "pavago",
+   "why": "found by a web search agent, 38 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Versa Networks",
+   "ats": "workable",
+   "slug": "versa-networks",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RCG",
+   "ats": "workable",
+   "slug": "rcg-inc",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sutherland",
+   "ats": "smartrecruiters",
+   "slug": "Sutherland",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Amplify",
+   "ats": "ashby",
+   "slug": "amplify",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Antares",
+   "ats": "ashby",
+   "slug": "Antares",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Kalepa",
+   "ats": "greenhouse",
+   "slug": "kalepa",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Intradiem",
+   "ats": "greenhouse",
+   "slug": "intradiem",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lithic",
+   "ats": "greenhouse",
+   "slug": "lithic",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Evio",
+   "ats": "greenhouse",
+   "slug": "evio",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Delinea",
+   "ats": "ashby",
+   "slug": "delinea",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AlphaSense",
+   "ats": "greenhouse",
+   "slug": "alphasense",
+   "why": "found by a web search agent, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Together AI",
+   "ats": "greenhouse",
+   "slug": "togetherai",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Game Plan Tech",
+   "ats": "greenhouse",
+   "slug": "gameplantech",
+   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Vultr",
+   "ats": "ashby",
+   "slug": "vultr",
+   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Viatris (Mylan site, Morgantown)",
+   "ats": "workday",
+   "host": "viatris.wd5.myworkdayjobs.com",
+   "tenant": "viatris",
+   "site": "External",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Carnegie Mellon University staff (Pittsburgh)",
+   "ats": "workday",
+   "host": "cmu.wd115.myworkdayjobs.com",
+   "tenant": "cmu",
+   "site": "CMU",
+   "why": "found by a web search agent, 9 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Alcoa",
+   "ats": "workday",
+   "host": "alcoa.wd5.myworkdayjobs.com",
+   "tenant": "alcoa",
+   "site": "careers",
+   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lawrence Livermore National Laboratory (LLNL)",
+   "ats": "smartrecruiters",
+   "slug": "LLNL",
+   "why": "found by a job scan, 24 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "T-Mobile",
+   "ats": "workday",
+   "host": "tmobile.wd1.myworkdayjobs.com",
+   "tenant": "tmobile",
+   "site": "External",
+   "why": "found by a job scan, 10 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Palantir",
+   "ats": "lever",
+   "slug": "palantir",
+   "why": "found by a job scan, 121 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "North Carolina's Electric Cooperatives",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "nce1000ncem",
+   "board": "43e4a9c7-9321-42e7-8795-035a140772d9",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Muon Space",
+   "ats": "greenhouse",
+   "slug": "muonspace",
+   "why": "found by a job scan, 10 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bandwidth",
+   "ats": "greenhouse",
+   "slug": "bandwidth",
+   "why": "found by a job scan, 9 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Navy Federal",
+   "ats": "oracle",
+   "host": "fa-etbx-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Stantec",
+   "ats": "oracle",
+   "host": "hdhl.fa.us6.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rivian and Volkswagen Group Technologies",
+   "ats": "ashby",
+   "slug": "rivianvw.tech",
+   "why": "found by a job scan, 20 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Astranis",
+   "ats": "greenhouse",
+   "slug": "astranis",
+   "why": "found by a job scan, 14 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SWIB",
+   "ats": "workday",
+   "host": "swib.wd12.myworkdayjobs.com",
+   "tenant": "swib",
+   "site": "ext",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ASML",
+   "ats": "workday",
+   "host": "asml.wd3.myworkdayjobs.com",
+   "tenant": "asml",
+   "site": "asmlext1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Zoox",
+   "ats": "lever",
+   "slug": "zoox",
+   "why": "found by a job scan, 28 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PTC",
+   "ats": "workday",
+   "host": "ptc.wd1.myworkdayjobs.com",
+   "tenant": "ptc",
+   "site": "ptc",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SWBC",
+   "ats": "workday",
+   "host": "swbc.wd1.myworkdayjobs.com",
+   "tenant": "swbc",
+   "site": "swbccareers",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Skydio",
+   "ats": "ashby",
+   "slug": "skydio",
+   "why": "found by a job scan, 25 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Affirm",
+   "ats": "greenhouse",
+   "slug": "affirm",
+   "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "LinkedIn",
+   "ats": "smartrecruiters",
+   "slug": "LinkedIn3",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AeroVironment",
+   "ats": "workday",
+   "host": "avav.wd1.myworkdayjobs.com",
+   "tenant": "avav",
+   "site": "avav",
+   "why": "found by a job scan, 14 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Smartsheet",
+   "ats": "greenhouse",
+   "slug": "smartsheetjobads",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Southwest Power Pool",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "sou1052sppi",
+   "board": "bc99b5f0-ed6b-436e-b545-2196af0704de",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AT&T",
+   "ats": "workday",
+   "host": "att.wd1.myworkdayjobs.com",
+   "tenant": "att",
+   "site": "attcollege",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Blue Cross and Blue Shield of Kansas",
+   "ats": "workday",
+   "host": "bcbsks.wd1.myworkdayjobs.com",
+   "tenant": "bcbsks",
+   "site": "External",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ATSG",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "air1013atsg",
+   "board": "19b24670-858f-4e9c-83fe-19af689cc30f",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ProArch",
+   "ats": "workable",
+   "slug": "proarch-3",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lucid Motors",
+   "ats": "greenhouse",
+   "slug": "lucidmotors",
+   "why": "found by a job scan, 10 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "The Clearing House",
+   "ats": "workday",
+   "host": "theclearinghouse.wd108.myworkdayjobs.com",
+   "tenant": "theclearinghouse",
+   "site": "theclearinghouse",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "National Laboratory of the Rockies",
+   "ats": "workday",
+   "host": "nrel.wd5.myworkdayjobs.com",
+   "tenant": "nrel",
+   "site": "NLR",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Idaho National Laboratory",
+   "ats": "oracle",
+   "host": "elhe.fa.us8.oraclecloud.com",
+   "site": "CX_1002",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Genuine Parts Company",
+   "ats": "workday",
+   "host": "genpt.wd1.myworkdayjobs.com",
+   "tenant": "genpt",
+   "site": "Careers",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sierra Space",
+   "ats": "workday",
+   "host": "sierraspace.wd1.myworkdayjobs.com",
+   "tenant": "sierraspace",
+   "site": "Sierra_Space_External_Career_Site",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Frost",
+   "ats": "workday",
+   "host": "frostbank.wd5.myworkdayjobs.com",
+   "tenant": "frostbank",
+   "site": "External",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Octaura",
+   "ats": "greenhouse",
+   "slug": "octaura",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Empire State Realty Trust",
+   "ats": "lever",
+   "slug": "esrtreit",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Meridian Partners",
+   "ats": "greenhouse",
+   "slug": "morsecorpcoop",
+   "why": "found by a job scan, 12 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "General Motors",
+   "ats": "workday",
+   "host": "generalmotors.wd5.myworkdayjobs.com",
+   "tenant": "generalmotors",
+   "site": "Careers_GM",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CCC Intelligent Solutions",
+   "ats": "workday",
+   "host": "cccis.wd1.myworkdayjobs.com",
+   "tenant": "cccis",
+   "site": "broadbean_external",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Crest Industries",
+   "ats": "lever",
+   "slug": "crestoperations",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rocket Lab",
+   "ats": "greenhouse",
+   "slug": "rocketlab",
+   "why": "found by a job scan, 32 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nightwing",
+   "ats": "workday",
+   "host": "nwis.wd12.myworkdayjobs.com",
+   "tenant": "nwis",
+   "site": "NW",
+   "why": "found by a job scan, 24 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Apex",
+   "ats": "ashby",
+   "slug": "apex-technology-inc",
+   "why": "found by a job scan, 15 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ralliant",
+   "ats": "oracle",
+   "host": "ibwujb.fa.ocs.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "HP Inc",
+   "ats": "workday",
+   "host": "hp.wd5.myworkdayjobs.com",
+   "tenant": "hp",
+   "site": "EXTEU-AC-CareerSite",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Intercontinental Exchange",
+   "ats": "icims",
+   "host": "careers-ice.icims.com",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Draper",
+   "ats": "workday",
+   "host": "draper.wd5.myworkdayjobs.com",
+   "tenant": "draper",
+   "site": "Draper_Careers",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "GM financial",
+   "ats": "oracle",
+   "host": "fa-exvu-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Roche",
+   "ats": "workday",
+   "host": "roche.wd3.myworkdayjobs.com",
+   "tenant": "roche",
+   "site": "roche-ext",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Copart",
+   "ats": "workday",
+   "host": "copart.wd12.myworkdayjobs.com",
+   "tenant": "copart",
+   "site": "copart",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Oceaneering",
+   "ats": "oracle",
+   "host": "ebfr.fa.us2.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Wellmark",
+   "ats": "smartrecruiters",
+   "slug": "WellmarkInc",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Astera Labs",
+   "ats": "greenhouse",
+   "slug": "asteraearlycareer2027",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Venerable",
+   "ats": "workday",
+   "host": "venerable.wd5.myworkdayjobs.com",
+   "tenant": "venerable",
+   "site": "venerablecareers",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "M3 Insurance Solutions",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "min1009mins",
+   "board": "988f7abe-8568-44bf-9697-2f6833fadf07",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "HP IQ",
+   "ats": "greenhouse",
+   "slug": "hpiq",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Fab2",
+   "ats": "ashby",
+   "slug": "fab2",
+   "why": "found by a job scan, 15 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Leonardo",
+   "ats": "workday",
+   "host": "leonardocompany.wd3.myworkdayjobs.com",
+   "tenant": "leonardocompany",
+   "site": "LeonardoCareerSite",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Fortinet",
+   "ats": "oracle",
+   "host": "edel.fa.us2.oraclecloud.com",
+   "site": "CX_2001",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Honeywell Aerospace",
+   "ats": "oracle",
+   "host": "icfcjb.fa.ocs.oraclecloud.com",
+   "site": "Aerospace",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "IDEMIA",
+   "ats": "icims",
+   "host": "uscareers-idemia.icims.com",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Activision Blizzard",
+   "ats": "workday",
+   "host": "xboxgaming.wd1.myworkdayjobs.com",
+   "tenant": "xboxgaming",
+   "site": "Blizzard_External_Careers",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Oracle",
+   "ats": "oracle",
+   "host": "eeho.fa.us2.oraclecloud.com",
+   "site": "CX_45001",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DV Trading",
+   "ats": "greenhouse",
+   "slug": "dvtrading",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Notion",
+   "ats": "ashby",
+   "slug": "notion",
+   "why": "found by a job scan, 21 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hermeus",
+   "ats": "lever",
+   "slug": "hermeus",
+   "why": "found by a job scan, 12 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Q2",
+   "ats": "workday",
+   "host": "q2ebanking.wd5.myworkdayjobs.com",
+   "tenant": "q2ebanking",
+   "site": "Q2",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Standard Aero",
+   "ats": "oracle",
+   "host": "cva.fa.us1.oraclecloud.com",
+   "site": "CX_3",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AutoNation",
+   "ats": "workday",
+   "host": "autonation.wd5.myworkdayjobs.com",
+   "tenant": "autonation",
+   "site": "Careers",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Galaxy",
+   "ats": "greenhouse",
+   "slug": "galaxydigitalservices",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mercury Insurance",
+   "ats": "icims",
+   "host": "careers-mercuryinsurance.icims.com",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rescale",
+   "ats": "ashby",
+   "slug": "rescale",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AutoZone",
+   "ats": "oracle",
+   "host": "egud.fa.us2.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Tenstorrent",
+   "ats": "greenhouse",
+   "slug": "tenstorrentuniversity",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Capital Blue Cross",
+   "ats": "icims",
+   "host": "careers-capbluecross.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "German American Bank",
+   "ats": "lever",
+   "slug": "germanamerican",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Towne Family of Companies",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "TOW1004",
+   "board": "34f1c2d6-3076-1bf2-bd11-f311094865bd",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bedrock Robotics",
+   "ats": "ashby",
+   "slug": "bedrock-robotics",
+   "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SingleStore",
+   "ats": "greenhouse",
+   "slug": "singlestore",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Inversion Space",
+   "ats": "greenhouse",
+   "slug": "inversionspace",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pacific Fusion",
+   "ats": "greenhouse",
+   "slug": "pacificfusion",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Avertium",
+   "ats": "lever",
+   "slug": "avertium",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Horizon3.ai",
+   "ats": "ashby",
+   "slug": "horizon3ai",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cryptic Vector",
+   "ats": "greenhouse",
+   "slug": "crypticvector",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RF-SMART",
+   "ats": "greenhouse",
+   "slug": "rfsmart",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Talos",
+   "ats": "ashby",
+   "slug": "Talos-Trading",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DoorDash",
+   "ats": "greenhouse",
+   "slug": "doordashusa",
+   "why": "found by a job scan, 31 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Texas Instruments",
+   "ats": "oracle",
+   "host": "edbz.fa.us2.oraclecloud.com",
+   "site": "CX",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Manitowoc",
+   "ats": "oracle",
+   "host": "fda.fa.us1.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "iCapital",
+   "ats": "greenhouse",
+   "slug": "icapitalnetwork",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Agile Defense",
+   "ats": "lever",
+   "slug": "agile-defense",
+   "why": "found by a job scan, 32 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "The Nuclear Company",
+   "ats": "greenhouse",
+   "slug": "thenuclearcompany",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hadrian",
+   "ats": "ashby",
+   "slug": "hadrian-automation",
+   "why": "found by a job scan, 26 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ramp",
+   "ats": "ashby",
+   "slug": "ramp",
+   "why": "found by a job scan, 26 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Intuitive Surgical",
+   "ats": "smartrecruiters",
+   "slug": "Intuitive",
+   "why": "found by a job scan, 9 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Addepar",
+   "ats": "greenhouse",
+   "slug": "addepar1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Falcomm",
+   "ats": "workable",
+   "slug": "falcomm",
+   "why": "found by a job scan, 9 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Caterpillar",
+   "ats": "workday",
+   "host": "cat.wd5.myworkdayjobs.com",
+   "tenant": "cat",
+   "site": "caterpillarcareers",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cisco",
+   "ats": "workday",
+   "host": "cisco.wd5.myworkdayjobs.com",
+   "tenant": "cisco",
+   "site": "Cisco_Careers",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Perpay",
+   "ats": "greenhouse",
+   "slug": "perpay",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lutron",
+   "ats": "icims",
+   "host": "studentopportunities-lutron.icims.com",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ICD",
+   "ats": "oracle",
+   "host": "ecnf.fa.us2.oraclecloud.com",
+   "site": "CX",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Welltower",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "wel1008wllt",
+   "board": "30969ce4-3b7e-40a6-b86c-34d3616fe0ed",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ISO New England",
+   "ats": "greenhouse",
+   "slug": "studentinternships",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "EP Wealth Advisors",
+   "ats": "lever",
+   "slug": "epwealth",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bayesian Health",
+   "ats": "ashby",
+   "slug": "bayesianhealth",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "The user Analytics",
+   "ats": "lever",
+   "slug": "questanalytics",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Base Power",
+   "ats": "ashby",
+   "slug": "base-power",
+   "why": "found by a job scan, 23 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Solidigm",
+   "ats": "smartrecruiters",
+   "slug": "Solidigm",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gecko Robotics",
+   "ats": "ashby",
+   "slug": "gecko-robotics",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Reliable Robotics",
+   "ats": "ashby",
+   "slug": "reliable-robotics",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Veeva Systems",
+   "ats": "lever",
+   "slug": "veeva",
+   "why": "found by a job scan, 20 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "TransMarket Group",
+   "ats": "greenhouse",
+   "slug": "transmarketgroup",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "UL Solutions",
+   "ats": "oracle",
+   "host": "fa-eups-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "EHC",
+   "ats": "oracle",
+   "host": "ibwsjb.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ADT",
+   "ats": "oracle",
+   "host": "fa-erqb-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Group 1 Automotive",
+   "ats": "icims",
+   "host": "careers-group1auto.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Southern Farm Bureau Life Insurance",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "sou1016sfbli",
+   "board": "adba73e4-f371-45d0-a5d2-32260abcd2f8",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "NHA",
+   "ats": "oracle",
+   "host": "fa-eotc-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Syntiant",
+   "ats": "workable",
+   "slug": "syntiant",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Precision Medicine Group",
+   "ats": "greenhouse",
+   "slug": "precisionmedicinegroup",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Arcesium",
+   "ats": "greenhouse",
+   "slug": "arcesiumllc",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ispace",
+   "ats": "lever",
+   "slug": "ispace-inc",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pendo",
+   "ats": "greenhouse",
+   "slug": "pendo",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "City of New York",
+   "ats": "smartrecruiters",
+   "slug": "CityOfNewYork",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Fenner",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "FEN1001FND",
+   "board": "db890ac6-d842-481a-ab6d-e8d468263f3d",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Vestwell",
+   "ats": "greenhouse",
+   "slug": "vestwell",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Kraft & Kennedy",
+   "ats": "workable",
+   "slug": "kraftkennedy",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ascera",
+   "ats": "workable",
+   "slug": "ascera",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Grow Financial",
+   "ats": "icims",
+   "host": "careers-growfinancial.icims.com",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lila Sciences",
+   "ats": "greenhouse",
+   "slug": "lilasciences",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Heliux",
+   "ats": "ashby",
+   "slug": "heliux",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Atoms",
+   "ats": "greenhouse",
+   "slug": "cssmerge",
+   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ENFOS",
+   "ats": "workable",
+   "slug": "enfos-inc",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Scale AI",
+   "ats": "greenhouse",
+   "slug": "scaleai",
+   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Xcimer Energy",
+   "ats": "lever",
+   "slug": "xcimer",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Workshop",
+   "ats": "greenhouse",
+   "slug": "workshop",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cowboy Space",
+   "ats": "ashby",
+   "slug": "cowboyspace",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ShopBack",
+   "ats": "lever",
+   "slug": "shopback-2",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pure Storage",
+   "ats": "greenhouse",
+   "slug": "purestorage",
+   "why": "found by a job scan, 25 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Courier Health",
+   "ats": "greenhouse",
+   "slug": "courierhealth",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Point72",
+   "ats": "greenhouse",
+   "slug": "point72",
+   "why": "found by a job scan, 23 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Twitch",
+   "ats": "greenhouse",
+   "slug": "twitch",
+   "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Simbe Robotics",
+   "ats": "lever",
+   "slug": "SimbeRobotics",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pivotal Software",
+   "ats": "lever",
+   "slug": "pivotal",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Benchling",
+   "ats": "ashby",
+   "slug": "benchling",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Analysis Group",
+   "ats": "icims",
+   "host": "datasciencecareers-analysisgroup.icims.com",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "GoFundMe",
+   "ats": "greenhouse",
+   "slug": "gofundme",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Podium Automation",
+   "ats": "ashby",
+   "slug": "podium-automation",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RAVE Aerospace",
+   "ats": "workable",
+   "slug": "raveaerospace",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Personify Health",
+   "ats": "icims",
+   "host": "careers-personifyhealth.icims.com",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CBN Secure Technologies",
+   "ats": "smartrecruiters",
+   "slug": "CanadianBankNoteCompany",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Resultant",
+   "ats": "smartrecruiters",
+   "slug": "Resultant",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Blue Sky Innovators",
+   "ats": "greenhouse",
+   "slug": "blueskyinnovators",
+   "why": "found by a job scan, 18 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Chicago Trading Company",
+   "ats": "greenhouse",
+   "slug": "ctccampusboard",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Quadrillion",
+   "ats": "ashby",
+   "slug": "quadrillion-labs",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "PDT Partners",
+   "ats": "greenhouse",
+   "slug": "pdtpartners",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Freeform",
+   "ats": "greenhouse",
+   "slug": "freeformfuturecorp",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Phoebe",
+   "ats": "ashby",
+   "slug": "phoebe-work",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "TELUS Digital",
+   "ats": "ashby",
+   "slug": "telus-digital",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Eulerity",
+   "ats": "greenhouse",
+   "slug": "eulerity",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Reflect Orbital",
+   "ats": "ashby",
+   "slug": "reflect-orbital",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rhoda ai",
+   "ats": "ashby",
+   "slug": "rhoda-ai",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "FUTO",
+   "ats": "lever",
+   "slug": "futo-org",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Integrate",
+   "ats": "ashby",
+   "slug": "integrate",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "USAFacts",
+   "ats": "greenhouse",
+   "slug": "usafacts",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Garda Capital Partners",
+   "ats": "greenhouse",
+   "slug": "gardacp",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "C3.ai",
+   "ats": "greenhouse",
+   "slug": "c3ascend",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Match Group",
+   "ats": "lever",
+   "slug": "matchgroup",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CesiumAstro",
+   "ats": "lever",
+   "slug": "CesiumAstro",
+   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SharkNinja",
+   "ats": "greenhouse",
+   "slug": "sharkninjaoperatingllc",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Atalanta",
+   "ats": "ashby",
+   "slug": "atalanta",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Vital Lyfe",
+   "ats": "ashby",
+   "slug": "vital-lyfe",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Jewelers Mutual Group",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "JEW1003JEWEL",
+   "board": "1ddbeeda-8206-7c8c-a849-dd0e865383de",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "First Resonance",
+   "ats": "ashby",
+   "slug": "first-resonance",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Contoro",
+   "ats": "ashby",
+   "slug": "contoro",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "QinetiQ",
+   "ats": "icims",
+   "host": "careers-qinetiqus.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Stand Insurance",
+   "ats": "ashby",
+   "slug": "standinsurance",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Blacksmith",
+   "ats": "ashby",
+   "slug": "Blacksmith",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Moloco",
+   "ats": "greenhouse",
+   "slug": "moloco",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Podium",
+   "ats": "greenhouse",
+   "slug": "podium81",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pacific Defense",
+   "ats": "workable",
+   "slug": "pacific-defense",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Starfish Space",
+   "ats": "ashby",
+   "slug": "starfish-space-inc",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Samsung",
+   "ats": "greenhouse",
+   "slug": "samsungsemiconductor",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mercury",
+   "ats": "greenhouse",
+   "slug": "mercury",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "HRL Laboratories",
+   "ats": "lever",
+   "slug": "dodmg",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AI Intern to the CEO",
+   "ats": "ashby",
+   "slug": "cyvl",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "1st Source",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "STS1000SCO",
+   "board": "bdcbc22d-c568-4b9f-bc84-421f9522fd47",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "MERIPLEX",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "MER1034MPCM",
+   "board": "01b8d04a-6592-470e-9a0f-c753e37f1953",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Senture",
+   "ats": "icims",
+   "host": "careerseng-senture.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ntiva",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "NTI1000NTVA",
+   "board": "d98c8254-3001-4c86-b495-aba5cf3b6868",
+   "why": "found by a job scan, 15 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "EasySoftGroup",
+   "ats": "ashby",
+   "slug": "easysoft",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acuity Inc",
+   "ats": "icims",
+   "host": "careers-myacuity.icims.com",
+   "why": "found by a job scan, 10 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SpaceX",
+   "ats": "greenhouse",
+   "slug": "spacex",
+   "why": "found by a job scan, 452 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Integra FEC",
+   "ats": "greenhouse",
+   "slug": "integrainterns",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Dynamic Catholic",
+   "ats": "lever",
+   "slug": "dynamiccatholic",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ConductorAI",
+   "ats": "ashby",
+   "slug": "conductorai",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Barnes & Thornburg",
+   "ats": "ashby",
+   "slug": "barnes",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ekimetrics",
+   "ats": "lever",
+   "slug": "ekimetrics",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rilla",
+   "ats": "ashby",
+   "slug": "rilla",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Clockwork Systems",
+   "ats": "greenhouse",
+   "slug": "clockworksystems",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mercor",
+   "ats": "ashby",
+   "slug": "mercor",
+   "why": "found by a job scan, 14 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acron Aviation",
+   "ats": "lever",
+   "slug": "acronaviation",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ZipRecruiter",
+   "ats": "greenhouse",
+   "slug": "ziprecruiter",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Range",
+   "ats": "ashby",
+   "slug": "range",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Arc",
+   "ats": "greenhouse",
+   "slug": "arcboatcompany",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Exa",
+   "ats": "ashby",
+   "slug": "exa",
+   "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SoloPulse",
+   "ats": "lever",
+   "slug": "solopulseco",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Figure",
+   "ats": "greenhouse",
+   "slug": "figureai",
+   "why": "found by a job scan, 10 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Braze",
+   "ats": "greenhouse",
+   "slug": "braze",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Humble Robotics",
+   "ats": "lever",
+   "slug": "humble-robotics",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Uber",
+   "ats": "oracle",
+   "host": "iaziqy.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Parallel Systems",
+   "ats": "greenhouse",
+   "slug": "parallel",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Subtotal",
+   "ats": "ashby",
+   "slug": "subtotal",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Castelion",
+   "ats": "greenhouse",
+   "slug": "castelioncorporation",
+   "why": "found by a job scan, 18 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Waggoner Financial",
+   "ats": "workable",
+   "slug": "waggoner-financial",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Voyager Technologies",
+   "ats": "greenhouse",
+   "slug": "voyagertechnologiesinc",
+   "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Protagonist",
+   "ats": "greenhouse",
+   "slug": "protagonist",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AiDash",
+   "ats": "greenhouse",
+   "slug": "aidashinc",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Astro Mechanica",
+   "ats": "ashby",
+   "slug": "astro-mechanica",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Engramme",
+   "ats": "ashby",
+   "slug": "engramme",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SK hynix",
+   "ats": "greenhouse",
+   "slug": "skhynixmemorysolutionsamericainc",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hearst",
+   "ats": "greenhouse",
+   "slug": "hearst",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SRI International",
+   "ats": "icims",
+   "host": "careers-sri.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Kira Learning",
+   "ats": "ashby",
+   "slug": "kira",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Truveta",
+   "ats": "greenhouse",
+   "slug": "truveta",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CAS",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "AME1095ACHM",
+   "board": "c06ddd6c-8fd2-42b0-96f5-4d70bdc7655a",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lifeway",
+   "ats": "icims",
+   "host": "hq-lifeway.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Capital Technology Group",
+   "ats": "greenhouse",
+   "slug": "capitaltg",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Esri",
+   "ats": "greenhouse",
+   "slug": "studentprogram",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "ConnectPrep",
+   "ats": "workable",
+   "slug": "connectprep",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Staples",
+   "ats": "oracle",
+   "host": "fa-exhh-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "StaplesInc",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Netic",
+   "ats": "ashby",
+   "slug": "netic",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Tactile Medical",
+   "ats": "greenhouse",
+   "slug": "tactilemedical",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CodeRabbit",
+   "ats": "ashby",
+   "slug": "coderabbit",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "The American Housing Corporation",
+   "ats": "ashby",
+   "slug": "american-housing",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Scout AI",
+   "ats": "ashby",
+   "slug": "scout-ai",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hypercubic",
+   "ats": "ashby",
+   "slug": "hypercubic",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Forward Networks",
+   "ats": "greenhouse",
+   "slug": "forwardnetworks",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Space Kinetic",
+   "ats": "greenhouse",
+   "slug": "spacekinetic",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Kognitos",
+   "ats": "ashby",
+   "slug": "Kognitos",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "JPMorgan Chase",
+   "ats": "oracle",
+   "host": "jpmc.fa.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "STR",
+   "ats": "greenhouse",
+   "slug": "systemstechnologyresearch",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Domino Data Lab",
+   "ats": "greenhouse",
+   "slug": "dominodatalab",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Stratolaunch",
+   "ats": "greenhouse",
+   "slug": "stratolaunch",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Apollo Information Systems",
+   "ats": "ashby",
+   "slug": "apollo-information-systems",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Second Front Systems",
+   "ats": "ashby",
+   "slug": "Second-Front-Systems",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CompTech Computer Technologies",
+   "ats": "greenhouse",
+   "slug": "comptechcomputertechnologies",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "12Twenty",
+   "ats": "greenhouse",
+   "slug": "12twenty",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bellese",
+   "ats": "lever",
+   "slug": "bellese",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "GTI Fabrication",
+   "ats": "lever",
+   "slug": "gtifabrication",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "All Native Group",
+   "ats": "icims",
+   "host": "careers-allnativegroup.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Steerbridge",
+   "ats": "lever",
+   "slug": "steerbridge",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Filevine",
+   "ats": "lever",
+   "slug": "filevine",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Evolve Security",
+   "ats": "workable",
+   "slug": "evolve-security",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rainmaker",
+   "ats": "lever",
+   "slug": "make-rain",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acceldata",
+   "ats": "lever",
+   "slug": "acceldata",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Instead",
+   "ats": "greenhouse",
+   "slug": "instead",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "TribalScale",
+   "ats": "greenhouse",
+   "slug": "tribalscale",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "kos.ai",
+   "ats": "ashby",
+   "slug": "kos.ai",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Espa AI",
+   "ats": "ashby",
+   "slug": "espa",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AfterQuery",
+   "ats": "ashby",
+   "slug": "AfterQuery",
+   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CTGT",
+   "ats": "ashby",
+   "slug": "ctgt",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Droyd Robotics",
+   "ats": "ashby",
+   "slug": "droyd",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Jane Street",
+   "ats": "greenhouse",
+   "slug": "janestreet",
+   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pylon",
+   "ats": "ashby",
+   "slug": "pylon-labs",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Phonely",
+   "ats": "ashby",
+   "slug": "phonely",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Spacial AI",
+   "ats": "ashby",
+   "slug": "spacial",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "InstaLILY",
+   "ats": "greenhouse",
+   "slug": "instalilyai",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Valstad",
+   "ats": "ashby",
+   "slug": "valstad",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Realm",
+   "ats": "ashby",
+   "slug": "realmalliance",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Dedalus Labs",
+   "ats": "ashby",
+   "slug": "dedalus-labs",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Flagship Pioneering",
+   "ats": "greenhouse",
+   "slug": "fspco-op012325",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "IDeaS",
+   "ats": "icims",
+   "host": "ideas-sas.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "American Enterprise Institute",
+   "ats": "icims",
+   "host": "internships-aei.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Parallel Wireless",
+   "ats": "lever",
+   "slug": "parallelwireless",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Analytic Partners",
+   "ats": "lever",
+   "slug": "analyticpartners",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Rokt",
+   "ats": "workable",
+   "slug": "rokt",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gritt",
+   "ats": "ashby",
+   "slug": "gritt",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bertelsmann",
+   "ats": "smartrecruiters",
+   "slug": "Bertelsmann-Jobs",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Pattern",
+   "ats": "lever",
+   "slug": "pattern",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hyphenate",
+   "ats": "ashby",
+   "slug": "hyphenate",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Bridge Neurotech",
+   "ats": "ashby",
+   "slug": "bridgeneurotech",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Relling",
+   "ats": "ashby",
+   "slug": "relling",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Serval",
+   "ats": "ashby",
+   "slug": "serval",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RosaicLabs",
+   "ats": "lever",
+   "slug": "rosaiclabs",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Strada Education Foundation",
+   "ats": "lever",
+   "slug": "stradaeducation",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nex",
+   "ats": "greenhouse",
+   "slug": "nex",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "DataVisor",
+   "ats": "workable",
+   "slug": "datavisor-jobs",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Deliveroo",
+   "ats": "greenhouse",
+   "slug": "deliveroo",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Park National Bank",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "par1025pnatb",
+   "board": "78198a68-8e94-4f76-b970-3a27214b2ee3",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "GTI Energy",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "GAS1003",
+   "board": "6eb19b1f-4963-9bbd-eff5-d321e7265519",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Modern Woodmen of America",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "mod1003mwa",
+   "board": "8990acfc-04f3-d65f-0565-a772e1a0157b",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Great Southern Wood Preserving",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "GRE1058GRES",
+   "board": "45bb5d77-f6b4-402a-ab83-43464bee8ea0",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "TCOM",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "TCO1001TCOM",
+   "board": "74e57e92-4355-44d7-8471-3c6eecfda9ef",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Applied Research Associates",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "APP1010ARAI",
+   "board": "07442cec-d18e-4589-ab15-8342edc29af7",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Acuity Insurance",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "her1001acfin",
+   "board": "ab33798a-3521-417b-8db8-a8e435c475fa",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sparksoft",
+   "ats": "greenhouse",
+   "slug": "sparksoftcorporation",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "MarshBerry",
+   "ats": "ukg",
+   "host": "recruiting.ultipro.com",
+   "tenant": "MAR1036MBCI",
+   "board": "0127d5ea-e4e8-48ee-a74a-cc71dcd13133",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "W.R. Berkley",
+   "ats": "icims",
+   "host": "careers-berkley.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Shamrock Foods Company",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "SHA1012SHRO",
+   "board": "bd133796-9230-4370-9ed3-1ee1ae84a55f",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Mill",
+   "ats": "greenhouse",
+   "slug": "mill",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Sunday Robotics",
+   "ats": "ashby",
+   "slug": "sunday",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Data Systems Analysts",
+   "ats": "greenhouse",
+   "slug": "dsa-coop",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Thorlabs",
+   "ats": "workable",
+   "slug": "thorlabs",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "CHAOS Industries",
+   "ats": "greenhouse",
+   "slug": "chaosindustries",
+   "why": "found by a job scan, 16 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Cerebras",
+   "ats": "ashby",
+   "slug": "cerebras",
+   "why": "found by a job scan, 19 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Stifel",
+   "ats": "icims",
+   "host": "careers-stifel.icims.com",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hologic",
+   "ats": "oracle",
+   "host": "ebwb.fa.us2.oraclecloud.com",
+   "site": "CX",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Newmark Group",
+   "ats": "oracle",
+   "host": "hdow.fa.us6.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Philadelphia Gas Works",
+   "ats": "icims",
+   "host": "careers-pgworks.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Terranova",
+   "ats": "ashby",
+   "slug": "terranova",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "HoYoverse",
+   "ats": "ashby",
+   "slug": "hoyoverse",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SAS",
+   "ats": "icims",
+   "host": "global-sas.icims.com",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "TRM Labs",
+   "ats": "ashby",
+   "slug": "trm-labs",
+   "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Anthropic",
+   "ats": "greenhouse",
+   "slug": "anthropic",
+   "why": "found by a job scan, 55 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Prophet Security",
+   "ats": "ashby",
+   "slug": "prophet-security",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gelber Group",
+   "ats": "greenhouse",
+   "slug": "gelbergroup",
+   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "AbbVie",
+   "ats": "smartrecruiters",
+   "slug": "AbbVie",
+   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Emerson Collective",
+   "ats": "lever",
+   "slug": "emersoncollective",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nokia",
+   "ats": "oracle",
+   "host": "fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "onsemi",
+   "ats": "oracle",
+   "host": "hctz.fa.us2.oraclecloud.com",
+   "site": "CX_1001",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Ellipsis Labs",
+   "ats": "ashby",
+   "slug": "ellipsislabs",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "i3 Corps",
+   "ats": "icims",
+   "host": "careers-i3-corps.icims.com",
+   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Nooks",
+   "ats": "ashby",
+   "slug": "nooks",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Vestmark",
+   "ats": "greenhouse",
+   "slug": "internrecruiting",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "N1",
+   "ats": "ashby",
+   "slug": "n1",
+   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "RFA Engineering Dubuque Office",
+   "ats": "ukg",
+   "host": "recruiting2.ultipro.com",
+   "tenant": "RFA1000RFAE",
+   "board": "c6360fd1-bd6a-45b8-984f-6d7b65050c8b",
+   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Gusto",
+   "ats": "greenhouse",
+   "slug": "gusto",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Patreon",
+   "ats": "ashby",
+   "slug": "patreon",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Virtu Financial",
+   "ats": "greenhouse",
+   "slug": "virtu",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Royal Electric Company",
+   "ats": "workable",
+   "slug": "royal-electric",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "SPLC",
+   "ats": "greenhouse",
+   "slug": "southernpovertylawcenter",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Lightmatter",
+   "ats": "greenhouse",
+   "slug": "lightmatter",
+   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Hunt Oil Company",
+   "ats": "oracle",
+   "host": "fa-eqcd-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Commonwealth Fusion Systems",
+   "ats": "lever",
+   "slug": "cfsenergy",
+   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
+   "added": "2026-12-14"
+  },
+  {
+   "company": "Kinder Morgan",
+   "ats": "icims",
+   "host": "college-kindermorgan.icims.com",
+   "why": "found by a job scan, 1 fitting job on 2026-12-14",
+   "added": "2026-12-14"
+  }
+ ]
+}

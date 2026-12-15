@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {"name": "dashboard", "runtimeExecutable": "python", "runtimeArgs": ["scripts/dashboard.py"], "port": 8766, "url": "http://127.0.0.1:8766", "env": {"JARVIS_DASHBOARD_PORT": "8766"}}
+  ]
+}

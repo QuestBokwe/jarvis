@@ -1,0 +1,26 @@
+.env
+logs/
+__pycache__/
+.claude/settings.local.json
+.playwright-mcp/
+backups/
+.browser-profile/
+.env.*
+!.env.example
+.pytest_cache/
+# Everything personal lives in data/. Only the non-personal lists are tracked.
+data/*
+!data/watchlist.json
+!data/title_aliases.json
+*.pdf
+*.docx
+bridge.log*
+*.db
+*.sqlite
+*.log
+*.zip
+*.gpg
+.venv/
+venv/
+.DS_Store
+Thumbs.db

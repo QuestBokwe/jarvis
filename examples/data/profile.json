@@ -1,0 +1,108 @@
+{
+  "_note": "Example profile. Copy examples/data to data/ and replace every value with your own. data/ is git-ignored.",
+  "name": "Jane Doe",
+  "contact": {
+    "phone": "555-000-0000",
+    "email": "jane@example.com",
+    "linkedin": "linkedin.com/in/jane-doe",
+    "github": "github.com/janedoe",
+    "resume_location": "Anytown, ST",
+    "address_line1": "",
+    "postal_code": "",
+    "county": ""
+  },
+  "target_roles": [
+    "Cybersecurity Intern",
+    "SOC Analyst Intern",
+    "Information Security Intern",
+    "Vulnerability Management Intern",
+    "Security Operations Intern",
+    "Cloud Security Intern",
+    "Application Security Intern",
+    "Cyber Defense Intern",
+    "Network Security Intern",
+    "AWS Cloud Intern",
+    "Network Engineer Intern",
+    "Infrastructure Security Intern",
+    "Technical Support Intern",
+    "Systems Security Intern",
+    "Data Analyst Intern",
+    "Data Science Intern",
+    "Software Security Intern",
+    "Software Engineer Intern",
+    "AI Security Intern",
+    "Security Analyst Intern",
+    "IAM Intern",
+    "Backend Developer Intern"
+  ],
+  "target_jobs": [
+    "SOC Analyst",
+    "Cybersecurity Analyst",
+    "Security Analyst",
+    "IAM Analyst",
+    "Help Desk Technician",
+    "IT Support Specialist",
+    "NOC Technician",
+    "Junior Cloud Engineer"
+  ],
+  "tracks": {
+    "soc": "SOC, security analyst, NOC, help desk internships",
+    "iam": "Identity and access management internships",
+    "dev": "Backend, cloud, secure engineering internships"
+  },
+  "locations": [
+    "remote",
+    "Anytown, ST area"
+  ],
+  "location_notes": "Summer internships may be on site anywhere in the US. Other terms must be remote or local.",
+  "dealbreakers": [
+    "5 or more years of experience required",
+    "Active security clearance required",
+    "Commission-only pay",
+    "Asks for fees, equipment purchases, or SSN before an offer"
+  ],
+  "knockout_answers": {
+    "_note": "Only answers you have confirmed yourself. Anything unknown stays OWNER TO ANSWER.",
+    "graduation_date": "May 2028",
+    "highest_completed_degree": "OWNER TO ANSWER",
+    "currently_enrolled": "yes",
+    "authorized_to_work_in_us": "OWNER TO ANSWER",
+    "requires_sponsorship_now_or_future": "OWNER TO ANSWER",
+    "security_clearance": "none",
+    "years_experience_security": "0",
+    "years_experience_software": "0",
+    "salary_expectation_usd": "OWNER TO ANSWER",
+    "earliest_start_date": "OWNER TO ANSWER",
+    "willing_to_relocate": "OWNER TO ANSWER",
+    "willing_to_work_onsite_in": "OWNER TO ANSWER",
+    "how_did_you_hear_default": "Company careers site",
+    "eeo_veteran_disability_gender_race": "Decline to answer",
+    "gpa": "OWNER TO ANSWER",
+    "summer_2027_availability": "OWNER TO ANSWER",
+    "us_citizen": "OWNER TO ANSWER"
+  },
+  "salary_floor_usd": null,
+  "work_authorization": "OWNER TO ANSWER",
+  "start_date": "OWNER TO ANSWER",
+  "availability_for_calls": "Weekdays 15:00-18:00",
+  "timezone": "America/New_York",
+  "credentials": [
+    "CompTIA Security+ (example)"
+  ],
+  "scoring": {
+    "role_match": 10,
+    "skills_match": 55,
+    "level_fit": 20,
+    "location_fit": 10,
+    "company_signals": 5,
+    "add_to_tracker_min": 70
+  },
+  "employment_type": "internship",
+  "employment_types": [
+    "internship",
+    "part-time",
+    "full-time"
+  ],
+  "job_notes": "Entry-level roles only.",
+  "scoring_note": "Weights are read by scripts/job_score.py."
+}
