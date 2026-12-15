@@ -116,7 +116,8 @@ def usage(cmd=None):
         for sig, short, _ in rows:
             out(f"  {sig:<22} {short}")
         out("")
-    out("More about one command:  jarvis help <command>    New here?  jarvis setup, then jarvis onboard")
+    out("More about one command:  jarvis help <command>")
+    out("New here? Put your resume in my-resume/, then run: jarvis setup, then: jarvis onboard")
     return 0
 
 
