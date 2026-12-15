@@ -10,6 +10,7 @@ It prepares, you decide. Jarvis never sends email, submits applications, pays, s
 - **Email:** sorts job email in Gmail and writes reply drafts only, never sends.
 - **Notifications:** job alerts, reminders, a daily interview question and run reports land in `data/notifications.md`, newest first. The dashboard shows them, or ask Claude "what's new?".
 - **Dashboard:** a local FastAPI page at http://127.0.0.1:8765 with a submit queue, pipeline and results.
+- **Works for any field:** upload a resume and 13 agents find the titles, field words, job boards and employers that fit it.
 - **Agents:** skills that send several Claude agents to hunt for new employer boards in parallel.
 - **Safety net:** health checks, encrypted backups with a restore test, log rotation, and 370+ tests.
 
@@ -26,13 +27,15 @@ data/          your personal data (git-ignored, created by you)
 ## Setup
 1. Install [Claude Code](https://docs.claude.com/en/docs/claude-code), run `claude` in this folder, then `/login`.
 2. `pip install -r requirements.txt`
-3. Copy the sample data and edit every value:
+3. Load your resume (PDF, Word, Markdown or text):
    ```
-   cp -r examples/data data
+   python scripts/resume_intake.py path/to/resume.pdf
    ```
-4. Optional: copy `.env.example` to `.env` for a local model or a USAJOBS key.
-5. Optional: connect Gmail and job boards under Settings, Connectors in Claude. Add Playwright with `claude mcp add playwright npx @playwright/mcp@latest`.
-6. Check the setup with `python scripts/preflight.py`, then run the tests with `python -m pytest -q`.
+   This sets up `data/` and writes `data/master_resume.md`. Check that file: every tailored resume is built only from it.
+4. In Claude, say **"onboard me"**. See [Onboarding](#onboarding) below.
+5. Optional: copy `.env.example` to `.env` for a local model or a USAJOBS key.
+6. Optional: connect Gmail and job boards under Settings, Connectors in Claude. Add Playwright with `claude mcp add playwright npx @playwright/mcp@latest`.
+7. Check the setup with `python scripts/preflight.py`, then run the tests with `python -m pytest -q`.
 
 ## Scheduled jobs
 Nothing runs in the background until you schedule it (Windows Task Scheduler, cron, or Claude Code's `/schedule`):
@@ -45,14 +48,16 @@ Nothing runs in the background until you schedule it (Windows Task Scheduler, cr
 | `python scripts/taskq.py work --all` | every 15 minutes | Background tasks queued from the dashboard (uses Claude) |
 | `python scripts/backup.py weekly` | weekly | Backup with a restore test |
 
-## Make it yours
-Some filters are tuned to the original owner's area (Morgantown, WV and Pittsburgh). Change these to your own location:
-- `LOCAL` in `scripts/watchlist.py` and `scripts/github_lists.py`
-- the location checks in `scripts/posting_facts.py`
-- `JOB_SUFFIXES` in `scripts/scout_queries.py`
-- `.claude/skills/school-watch` (written for one university)
+## Onboarding
+Jarvis isn't only for security jobs. The `onboard` skill retunes it to your resume:
+1. Claude reads your resume and asks three things: where to search, internships or jobs (remote or local), and what to avoid.
+2. **13 AI agents run in parallel**, each with one lane: entry-level titles, internship titles, nearby titles, title aliases, field words, in-demand skills, niche job boards, employers on Greenhouse, Lever and Ashby, employers on Workday, local employers, remote employers, public sector, and search words. Agents see a short brief with your field, level, skills and location, never your name or contact details.
+3. `scripts/onboard_merge.py` merges their findings. A title needs two agents behind it (or one title-lane agent), and senior titles are dropped. You get a proposal to review.
+4. When you say yes, it writes `data/profile.json` (titles), `data/title_aliases.json` and `data/field.json` (field words, search words and your area), then tests the employer links with `discover.py` and adds the ones whose job board works.
 
-`data/watchlist.json` is the employer list the scanners read. Run `python scripts/discover.py` to grow it.
+Every scanner reads `data/field.json` (see `scripts/field.py`). Without that file they fall back to the original owner's settings: security and IT jobs around Morgantown, WV. You can also edit it by hand: `python scripts/field.py` shows the current values, and `python scripts/field.py check` validates the file.
+
+`data/watchlist.json` ships with security and IT employers. After onboarding, `discover.py` adds employers from your field. The `school-watch` skill is written for one university, so edit it or ignore it.
 
 ## Safety
 - `.claude/hooks/block_unsafe.py` blocks sending, submitting, paying, account creation and uploads outside the packet folders. If the hook crashes, it blocks everything.

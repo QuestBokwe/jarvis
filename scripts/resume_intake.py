@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Step 1 of onboarding: read the user's resume and set up data/.
+
+  python scripts/resume_intake.py <resume.pdf|.docx|.md|.txt> [--force]
+
+- Copies the sample files from examples/data into data/ (never overwrites).
+- Writes the resume text to data/onboard/resume.txt for the onboard agents.
+- Writes data/master_resume.md from it, unless one exists (--force replaces it; the old one is kept as
+  master_resume.bak.md). Edit master_resume.md afterwards: every tailored resume is built only from it.
+Nothing leaves this PC.
+"""
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+ONBOARD = DATA / "onboard"
+MAX_BYTES = 5_000_000
+TYPES = (".pdf", ".docx", ".md", ".txt")
+SAMPLE_ONLY = {"master_resume.md", "profile.json"}  # written by onboarding, not copied from the samples
+
+
+def read_pdf(path):
+    from pypdf import PdfReader
+    return "\n".join((p.extract_text() or "") for p in PdfReader(str(path)).pages)
+
+
+def read_docx(path):
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    with zipfile.ZipFile(path) as z:
+        root = ElementTree.fromstring(z.read("word/document.xml"))
+    lines = []
+    for para in root.iter(ns + "p"):
+        lines.append("".join(t.text or "" for t in para.iter(ns + "t")))
+    return "\n".join(lines)
+
+
+def read_resume(path):
+    """-> plain text of the resume. Raises ValueError for a file it will not read."""
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"{path} not found")
+    if path.suffix.lower() not in TYPES:
+        raise ValueError(f"use a {', '.join(TYPES)} file")
+    if path.stat().st_size > MAX_BYTES:
+        raise ValueError("file is over 5 MB")
+    ext = path.suffix.lower()
+    text = read_pdf(path) if ext == ".pdf" else read_docx(path) if ext == ".docx" else path.read_text(encoding="utf-8", errors="replace")
+    text = re.sub(r"[ \t ]+", " ", text)
+    text = re.sub(r"\n\s*\n\s*\n+", "\n\n", text).strip()
+    if len(text) < 200:
+        raise ValueError("found almost no text. A scanned (image) PDF cannot be read: export the resume as text or Word")
+    return text
+
+
+def seed(examples=None, data=None):
+    """Copy sample files that do not exist yet. -> list of files copied."""
+    examples, data = Path(examples or ROOT / "examples" / "data"), Path(data or DATA)
+    out = []
+    for src in examples.rglob("*"):
+        rel = src.relative_to(examples)
+        dst = data / rel
+        if src.is_file() and not dst.exists() and rel.as_posix() not in SAMPLE_ONLY:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            out.append(rel.as_posix())
+    return out
+
+
+def to_markdown(text):
+    """A first master_resume.md: the resume text as is, with short all-caps lines as headings."""
+    out = []
+    for line in text.splitlines():
+        s = line.strip()
+        if s and len(s) <= 40 and s.upper() == s and re.search(r"[A-Z]{3}", s):
+            out.append(f"\n# {s}")
+        else:
+            out.append(s)
+    return "\n".join(out).strip() + "\n"
+
+
+def intake(path, force=False, data=None):
+    data = Path(data or DATA)
+    text = read_resume(path)
+    copied = seed(data=data)
+    (data / "onboard").mkdir(parents=True, exist_ok=True)
+    (data / "onboard" / "resume.txt").write_text(text, encoding="utf-8")
+    master = data / "master_resume.md"
+    wrote = False
+    if force and master.exists():
+        shutil.copy2(master, data / "master_resume.bak.md")
+    if force or not master.exists():
+        master.write_text(to_markdown(text), encoding="utf-8")
+        wrote = True
+    profile = data / "profile.json"
+    if not profile.exists():
+        shutil.copy2(ROOT / "examples" / "data" / "profile.json", profile)
+        copied.append("profile.json")
+    return {"words": len(text.split()), "copied": copied, "master_written": wrote}
+
+
+def main(argv):
+    if not argv or argv[0].startswith("-"):
+        print(__doc__)
+        return 1
+    try:
+        res = intake(argv[0], force="--force" in argv)
+    except (ValueError, zipfile.BadZipFile, KeyError) as e:
+        print(f"Could not read the resume: {e}")
+        return 2
+    print(f"Read {res['words']} words into data/onboard/resume.txt.")
+    print("Wrote data/master_resume.md: check it, every tailored resume uses only what is in it."
+          if res["master_written"] else "Kept the existing data/master_resume.md (use --force to replace it).")
+    if res["copied"]:
+        print(f"Sample files added to data/: {', '.join(res['copied'])}")
+    print("Next: in Claude, run the onboard skill (say: onboard me).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

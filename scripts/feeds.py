@@ -26,8 +26,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import jobspy_scout as js  # noqa: E402
 import tracker  # noqa: E402
 import watchlist as wl  # noqa: E402
+import field  # noqa: E402
 
-HIMALAYAS = ("security analyst", "SOC analyst", "IAM analyst", "IT support", "help desk")
+HIMALAYAS = tuple(field.get("board_searches", ("security analyst", "SOC analyst", "IAM analyst", "IT support", "help desk")))
 FEEDS = (  # (name, address, format)
     ("infosecjobs", "https://infosecjobs.io/feeds/entry-level.xml", "at"),
     ("infosecjobs", "https://infosecjobs.io/feeds/internships.xml", "at"),

@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import jobkey  # noqa: E402
 import rejects  # noqa: E402
+import field  # noqa: E402
 
 STATE = ROOT / "data" / "discover_state.json"
 MAX_TESTS = 40
@@ -39,9 +40,9 @@ NOT_A_BOARD = {"embed", "v1", "api", "jobs", "job", "search", "company", "static
 STAFFING = re.compile(r"\b(staffing|recruit(ing|ment|ers?)|talent (solutions|partners)|temp(orary)? agency|jobot|cybercoders|"
                       r"robert half|insight global|teksystems|apex systems|randstad|kforce|adecco|manpower|motion recruitment|"
                       r"collabera|revature|dice|lensa|jobgether|crossing hurdles)\b", re.I)
-WANTED = re.compile(r"\b(security|cyber\w*|soc|iam|identity|access management|grc|information technology|it|help ?desk|service desk|"
+WANTED = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|access management|grc|information technology|it|help ?desk|service desk|"
                     r"desktop|technical support|network\w*|systems? (admin\w*|analyst|engineer)|cloud|devops|site reliability|"
-                    r"infrastructure|noc|data (analyst|science)|software engineer\w*|backend)\b", re.I)
+                    r"infrastructure|noc|data (analyst|science)|software engineer\w*|backend)\b")
 
 
 # ---------- a link -> the board behind it ----------
@@ -284,7 +285,7 @@ def added(days=7, today=None):
 
 
 # ---------- search areas for the agents ----------
-AREAS = ("cybersecurity vendors and managed detection (MSSP) companies", "identity and access management vendors and consultancies",
+AREAS = tuple(field.get("discovery_areas", ("cybersecurity vendors and managed detection (MSSP) companies", "identity and access management vendors and consultancies",
          "compliance, audit and GRC companies", "hospitals and health systems", "health insurers and healthcare software",
          "property, life and auto insurers", "banks and credit unions", "fintech and payments", "universities and colleges",
          "employers in Morgantown, Fairmont, Clarksburg and the rest of West Virginia", "employers in Pittsburgh",
@@ -292,7 +293,7 @@ AREAS = ("cybersecurity vendors and managed detection (MSSP) companies", "identi
          "manufacturers and industrial companies", "logistics, airlines and transport", "telecom, data center and hosting companies",
          "remote-first software companies", "AI and developer-tool companies", "IT service providers (MSPs) that hire remote help desk",
          "media, gaming and sports companies", "real estate and construction companies", "pharma and biotech",
-         "state, county and city agencies that do not need citizenship", "nonprofits and school systems")
+         "state, county and city agencies that do not need citizenship", "nonprofits and school systems")))
 SYSTEMS = ("job-boards.greenhouse.io", "jobs.lever.co", "jobs.ashbyhq.com", "myworkdayjobs.com", "jobs.smartrecruiters.com",
            "apply.workable.com", "icims.com", "recruiting.ultipro.com", "oraclecloud.com")
 

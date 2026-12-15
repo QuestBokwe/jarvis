@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import rejects  # noqa: E402
 import tracker  # noqa: E402
+import field  # noqa: E402
 
 # Words in a profile role that say nothing about the field, so are not used to filter titles.
 GENERIC = {"intern", "analyst", "junior", "engineer", "technician", "specialist", "developer", "i", "ii"}
@@ -75,7 +76,7 @@ def on_target(title, words):
 
 
 # Field words in a title. Used only when a posting has no description text to check skills against.
-FIELD = re.compile(r"\b(security|cyber|cybersecurity|iam|identity|soc|noc|grc)\b")
+FIELD = field.regex("field_terms", r"\b(security|cyber|cybersecurity|iam|identity|soc|noc|grc)\b")
 # Too generic to count as a skill hit on their own.
 GENERIC_TERMS = {"linux", "bash", "python", "powershell", "aws", "incident response", "s3", "ec2"}
 # Too vague to match on at all (every posting says "log" or "graph").
@@ -282,7 +283,7 @@ def scan(terms=None, jobs=False, sites=DEFAULT_SITES, hours=72, results=10, paus
     profile = json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8"))
     import titles  # every name for every title (data/title_aliases.json, the user 2026-12-08)
     roles = titles.all_titles(profile, "jobs" if jobs else "interns")
-    loc = next((l for l in profile.get("locations", []) if l.lower() != "remote"), "Morgantown, WV")
+    loc = next((l for l in profile.get("locations", []) if l.lower() != "remote"), field.search_location())
     loc = re.sub(r"\s+area$", "", loc, flags=re.I)
     li_terms = None
     if not terms:  # search by resume skills too, not only titles (titles do not matter, the user 2026-12-01)

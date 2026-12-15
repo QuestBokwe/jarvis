@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import titles  # noqa: E402
+import field  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE = ROOT / "data" / "profile.json"
@@ -145,7 +146,7 @@ def pending(total, today=None):
     return [k for k in [str(i) for i in range(1, total + 1)] + ["jobs"] if k not in done]
 
 
-JOB_SUFFIXES = ["entry level", "remote", "junior", "part-time", "Morgantown WV"]
+JOB_SUFFIXES = ["entry level", "remote", "junior", "part-time", field.search_location().replace(",", "")]
 
 
 def build_jobs(profile, resume_text, max_q=10):

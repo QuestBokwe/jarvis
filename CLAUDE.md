@@ -31,6 +31,8 @@ When the user states a durable fact, preference, or decision, append ONE dated l
 
 ## Skills (use the matching one, do not improvise the procedure)
 
+* Setup: onboard (new user: resume in, 13 agents tune titles, field words and employers; run it when data/profile.json still has sample values)
+
 * Job search: inbox-triage, job-scout, tailor-application, apply-assist, batch-apply, follow-ups, interview-prep, recruiter-vetting, daily-digest, networking (outreach drafts, never sent), board-hunt (AI agents find new employers), team-scan (up to 20 agents on one job hunt, only when the user asks)
 * Daily: brief (morning), capture (tasks, notes, reminders, ideas), weekly-review
 * School: school-watch (enrollment, deadlines, advisors)
@@ -39,6 +41,8 @@ When the user states a durable fact, preference, or decision, append ONE dated l
 * Research: research (any question that needs sources, one page)
 
 ## Files
+
+* data/field.json: the field and area every scanner looks for (scripts/field.py; written by onboard). Without it the defaults are security and IT near Morgantown, WV.
 
 * data/tasks.md: open tasks, format `- \\\[ ] text (due YYYY-MM-DD)`
 * data/notes/: inbox.md for raw captures, ideas.md for ideas

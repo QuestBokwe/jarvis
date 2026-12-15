@@ -24,6 +24,7 @@ import job_score  # noqa: E402
 import jobspy_scout as js  # noqa: E402
 import rejects  # noqa: E402
 import watchlist as wl  # noqa: E402
+import field  # noqa: E402
 
 CLOSED = re.compile(r"no longer (accepting|available|open|active)|position has been filled|job (is )?not found|"
                     r"this job (has|is) (expired|closed)|posting has (closed|expired)", re.I)
@@ -64,7 +65,7 @@ TIED = re.compile(r"(?i:\bremote\s+(?:(?:only|role|position)\s+)?(?:with)?in\b|\
 # "government ID and ID-enabled services" is not Idaho.
 STATE_WORD = re.compile(rf"\b({'|'.join(STATES.values())})\b|(?:(?<=[,(/] )|(?<=[,(/])|(?<=- )|(?<=: )|(?<=in )|(?<=of )|(?<=or )|(?<=and ))"
                         rf"({'|'.join(STATES)})\b(?=\s*(?:[,;.)/]|$|or\b|and\b))")
-WHOLE_US = re.compile(r"west virginia|\bWV\b|anywhere|nationwide|united states\b(?! of\b)|\bany (u\.?s\.? )?state|\bcontinental\b|"
+WHOLE_US = re.compile(field.home_pattern() + r"|anywhere|nationwide|united states\b(?! of\b)|\bany (u\.?s\.? )?state|\bcontinental\b|"
                       r"\ball (50 )?states", re.I)
 INTERN = re.compile(r"\b(intern(ship)?s?|co-?op|summer (associate|analyst|program))\b", re.I)
 # Canadian places the shared ABROAD list misses (DotDash Meredith "Edmonton, AB", 2026-12-08).
@@ -301,7 +302,7 @@ def read(url):
 
 
 def remote_states(loc, text=""):
-    """States a remote job is limited to, when West Virginia is not one of them. [] = no limit found.
+    """States a remote job is limited to, when the home state (data/field.json) is not one of them. [] = no limit found.
     SailPoint said "Remote (Texas, USA)" and Ease-style posts say "Remote within Wisconsin" (2026-12-13)."""
     for sent in [p for p in re.split(r";", loc or "")] + re.split(r"(?<=[a-z)])[.;]\s|\n", text or ""):
         m = TIED.search(sent)
@@ -344,7 +345,7 @@ def place_problem(f, text=""):
         return f"location abroad ({loc})"
     if f.get("work_mode") == "remote":
         tied = remote_states(loc, text)
-        if not tied or re.search(r"morgantown|west virginia|\bWV\b", loc):
+        if not tied or re.search(field.local_pattern() + "|" + field.home_pattern(), loc, re.I):
             return ""
         summer = INTERN.search(f.get("title", "")) and not re.search(r"\b(fall|spring|winter|co-?op|year[- ]round)\b",
                                                                      f.get("title", ""), re.I)
@@ -352,7 +353,7 @@ def place_problem(f, text=""):
     if wl.LOCAL.search(loc):
         return ""
     if re.search(r"\b(fall|spring|winter|co-?op|year[- ]round)\b", f.get("title", ""), re.I):
-        return "term overlaps WVU classes and it is on site"
+        return field.school_note()
     return ""
 
 

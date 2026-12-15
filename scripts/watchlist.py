@@ -27,9 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import jobspy_scout as js  # noqa: E402
 import tracker  # noqa: E402
+import field  # noqa: E402
 
 FILE = ROOT / "data" / "watchlist.json"
-LOCAL = re.compile(r"\bremote\b|\banywhere\b|morgantown|fairmont|clarksburg|west virginia|\bwv\b|pittsburgh", re.I)
+LOCAL = re.compile(r"\bremote\b|\banywhere\b|" + field.local_pattern(), re.I)
 
 
 def get(url):
@@ -44,19 +45,19 @@ def get(url):
 # 1.5s gap all returned 200 (2026-12-08), so 2s; the 429 retries stay as the safety net.
 WD_GAP = 2.0
 WD_RETRY = (15, 30, 60)
-WD_SEARCH = ("security", "IT support", "information technology intern")  # Workday search is fuzzy: "security" covers cyber, infosec, IAM
+WD_SEARCH = tuple(field.get("board_searches", ("security", "IT support", "information technology intern")))  # Workday search is fuzzy: "security" covers cyber, infosec, IAM
 _wd_lock = threading.Lock()
 _wd_last = [0.0]
 WD_STATS = {"calls": 0, "429": 0, "skipped_over_cap": 0}
 # Cost guard, Workday only: health systems list thousands of clinical jobs, and every detail page
 # costs a rate-limited request (second live run: 151 requests, 99 got 429, 47 min). Only tech-sounding
 # titles get a detail fetch, and at most WD_DETAIL_MAX per run. Skills still decide fit after that.
-WD_TECH = re.compile(r"\b(security|cyber\w*|it|information|identity|access|iam|analyst|data|network\w*|systems?|"
+WD_TECH = field.regex("field_terms", r"\b(security|cyber\w*|it|information|identity|access|iam|analyst|data|network\w*|systems?|"
                      r"support|help ?desk|service desk|technolog\w*|engineer\w*|intern\w*|cloud|software|"
                      r"technician|desktop|compliance|privacy|risk|infrastructure|devops|developer|"
-                     r"applications?|informatics|epic)\b", re.I)
-WD_CLINICAL = re.compile(r"\b(pharmacy|pharmacist|nurs\w*|surgical|sterile|patient|phlebotom\w*|radiolog\w*|"
-                         r"ultrasound|mri|laboratory|lab|dental|respiratory|pathology|cardiac|imaging)\b", re.I)
+                     r"applications?|informatics|epic)\b", extra=("related_terms",))
+WD_CLINICAL = field.regex("wrong_terms", r"\b(pharmacy|pharmacist|nurs\w*|surgical|sterile|patient|phlebotom\w*|radiolog\w*|"
+                         r"ultrasound|mri|laboratory|lab|dental|respiratory|pathology|cardiac|imaging)\b")
 WD_DETAIL_MAX = 150  # raised from 40 when the watchlist grew to 132 Workday employers (2026-12-08)
 
 
@@ -281,7 +282,7 @@ def fetch(emp, words):
     return out
 
 
-ORACLE_SEARCH = ("security", "information technology intern", "IT support")
+ORACLE_SEARCH = tuple(field.get("board_searches", ("security", "information technology intern", "IT support")))
 
 
 def oracle_detail(host, site, job_id):
@@ -350,8 +351,7 @@ def wd_detail(c, info):
     return c
 
 
-US = re.compile(r"united states|\bus\b|\busa\b|\bu\.s\.|americas|north america|anywhere|\bwv\b|west virginia|"
-                r"morgantown|pittsburgh|\b[A-Z]{2}\b", re.I)
+US = re.compile(r"united states|\bus\b|\busa\b|\bu\.s\.|americas|north america|anywhere|" + field.local_pattern() + r"|\b[A-Z]{2}\b", re.I)
 ABROAD = re.compile(r"buenos aires|eindhoven|amsterdam|canada|united kingdom|\buk\b|ireland|israel|poland|singapore|\bindia\b|germany|netherlands|"
                     r"australia|japan|brazil|mexico|france|spain|portugal|emea|apac|london|toronto|dublin|berlin"
                     r"|china|\bprc\b|shanghai|beijing|shenzhen|taiwan|taipei|korea|seoul|hong kong|vietnam|philippines|"
@@ -377,8 +377,8 @@ def local_ok(c):
             and not re.search(r"\b(fall|spring|winter|co-?op)\b", role))
 
 
-ONSITE_FIELD = re.compile(r"\b(security|cyber\w*|soc|iam|identity|grc|it|information technology|help ?desk|service desk|"
-                          r"desktop|technical support|network\w*|systems? admin\w*|infrastructure|cloud)\b", re.I)
+ONSITE_FIELD = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|grc|it|information technology|help ?desk|service desk|"
+                          r"desktop|technical support|network\w*|systems? admin\w*|infrastructure|cloud)\b")
 
 
 CACHE = ROOT / "data" / "workday_hits.json"
@@ -489,7 +489,7 @@ def main(argv=None):
             print(json.dumps(c))
         return 0
     print(f"Watchlist: {st['employers']} employers, {st['all']} non-senior jobs, {st['fresh']} posted in "
-          f"{a.days} days, {st['near']} remote US or near Morgantown, {st['fit']} fit your skills, {len(hits)} new. "
+          f"{a.days} days, {st['near']} remote US or nearby, {st['fit']} fit your skills, {len(hits)} new. "
           f"{st['dup']} already tracked, {st['known_reject'] + len(st['new_reject'])} dealbreakers, "
           f"{st['over_level']} over level (2+ years).")
     for c in st["new_reject"]:

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import jobspy_scout as js  # noqa: E402
 import tracker  # noqa: E402
+import field  # noqa: E402
 
 RAW = "https://raw.githubusercontent.com/"
 LISTS = (  # (label, raw file URL, format). All pushed to on 2026-12-08. Formats are normalized to Simplify's rows.
@@ -41,14 +42,14 @@ LISTS = (  # (label, raw file URL, format). All pushed to on 2026-12-08. Formats
 CYBER_ONLY = {"cyber", "openjoblists"}  # the title filter is skipped for a list that is already all security roles
 # Simplify has no security category; security and IT roles sit under Software, Hardware and others.
 # Plain "risk", "compliance" and "infrastructure" pulled in finance and ML roles (live run 2026-12-08).
-TITLE = re.compile(r"\b(security|cyber\w*|soc|iam|identity|access management|grc|it (risk|compliance|infrastructure)|"
+TITLE = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|access management|grc|it (risk|compliance|infrastructure)|"
                    r"information technology|it|help ?desk|service desk|desktop|technical support|it support|"
-                   r"network\w*|systems? admin\w*|cloud|devops|site reliability)\b", re.I)
+                   r"network\w*|systems? admin\w*|cloud|devops|site reliability)\b")
 US_STATE = re.compile(r",\s*(A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|"
                       r"S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b")
 ABROAD = re.compile(r"canada|\buk\b|united kingdom|germany|france|\bindia\b|netherlands|ireland|israel|singapore|"
                     r"china|japan|poland|mexico|brazil|australia|spain|austria|switzerland|\bqc\b|\bon\b,", re.I)
-LOCAL = re.compile(r"morgantown|fairmont|clarksburg|west virginia|,\s*wv\b|pittsburgh", re.I)
+LOCAL = re.compile(field.local_pattern(), re.I)
 
 
 STATES = re.compile(r"\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|"

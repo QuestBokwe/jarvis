@@ -26,16 +26,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jobkey  # noqa: E402
 import titles  # noqa: E402
+import field  # noqa: E402
 
 PROFILE = ROOT / "data" / "profile.json"
 MASTER = ROOT / "data" / "master_resume.md"
 SCORES = ROOT / "data" / "scores"
 BANDS = ((80, "strong"), (70, "potential"), (55, "stretch"), (0, "poor"))
 
-TRACK_WORDS = {"security", "cybersecurity", "cyber", "soc", "iam", "identity", "access", "noc",
-               "infosec", "grc", "cloud", "backend", "devsecops", "appsec", "vulnerability", "threat"}
-ADJACENT_WORDS = {"it", "technology", "help", "desk", "support", "network", "systems", "infrastructure",
-                  "data", "center", "technician", "software", "developer", "engineering", "automation"}
+TRACK_WORDS = field.words("track_words", {"security", "cybersecurity", "cyber", "soc", "iam", "identity", "access", "noc",
+               "infosec", "grc", "cloud", "backend", "devsecops", "appsec", "vulnerability", "threat"})
+ADJACENT_WORDS = field.words("related_terms", {"it", "technology", "help", "desk", "support", "network", "systems", "infrastructure",
+                  "data", "center", "technician", "software", "developer", "engineering", "automation"})
 FILLER = {"experience", "knowledge", "of", "with", "in", "and", "or", "the", "a", "an", "familiarity",
           "understanding", "strong", "skills", "skill", "basic", "working", "ability", "to", "using",
           "tools", "tool", "concepts", "fundamentals", "exposure", "proficiency", "proficient", "plus",

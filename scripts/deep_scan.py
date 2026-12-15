@@ -9,7 +9,7 @@ filter kept 50 of 26,007 jobs and quietly dropped on-site software and data inte
 The daily scan guesses from the title and text whether a job fits. This one only drops what can never work (senior,
 abroad, wrong place, too old, defense) and lets posting_facts.py decide from the employer's page:
   internships  in a target field, up to 90 days old, anywhere in the US (fall, spring and co-op: remote or local only)
-  other jobs   in a target field, up to 45 days old, remote or near Morgantown or Pittsburgh
+  other jobs   in a target field, up to 45 days old, remote or near home (data/field.json)
 Output: data/scout_runs/<date>-deep[-workday].jsonl and .scored.jsonl. No Claude, no applying.
 """
 import json
@@ -26,19 +26,22 @@ import posting_facts as pf  # noqa: E402
 import rejects  # noqa: E402
 import tracker  # noqa: E402
 import watchlist as wl  # noqa: E402
+import field  # noqa: E402
 
 INTERN = re.compile(r"\b(intern|interns|internship|co-?op|summer (analyst|associate)|apprentice)\b", re.I)
 OTHER_TERM = re.compile(r"\b(fall|spring|winter|co-?op|year[- ]round|part[- ]time)\b", re.I)
 # Fields on the user's target list (profile.json), wider than discover.WANTED for internships.
-FIELD = re.compile(discover.WANTED.pattern + r"|\b(software|developer|programmer|data (analy\w+|engineer\w*|scien\w+)|analytics|automation|"
-                   r"ai|machine learning|technology|tech|digital|computer|technical|systems?|risk|compliance|audit|privacy|fraud|trust (and|&) safety)\b", re.I)
-JOB_FIELD = re.compile(r"\b(security|cyber\w*|soc|iam|identity|access (management|analyst|administrator)|grc|noc|help ?desk|service desk|desktop support|"
+FIELD = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|access management|grc|information technology|it|help ?desk|service desk|"
+                    r"desktop|technical support|network\w*|systems? (admin\w*|analyst|engineer)|cloud|devops|site reliability|"
+                    r"infrastructure|noc|data (analyst|science)|software engineer\w*|backend)\b" + r"|\b(software|developer|programmer|data (analy\w+|engineer\w*|scien\w+)|analytics|automation|"
+                   r"ai|machine learning|technology|tech|digital|computer|technical|systems?|risk|compliance|audit|privacy|fraud|trust (and|&) safety)\b", extra=("related_terms",))
+JOB_FIELD = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|access (management|analyst|administrator)|grc|noc|help ?desk|service desk|desktop support|"
                        r"it (support|technician|specialist|analyst|administrator|operations)|information technology|technical support|support (specialist|engineer|technician|analyst)|"
                        r"network (technician|administrator|analyst|engineer)|systems? administrator|cloud (support|engineer|analyst|administrator)|"
-                       r"data center technician|trust (and|&) safety|fraud analyst)\b", re.I)
-WRONG = re.compile(r"\b(mechanical|electrical|civil|chemical|manufacturing|process|industrial|structural|hardware|rf|asic|fpga|silicon|optical|"
+                       r"data center technician|trust (and|&) safety|fraud analyst)\b")
+WRONG = field.regex("wrong_terms", r"\b(mechanical|electrical|civil|chemical|manufacturing|process|industrial|structural|hardware|rf|asic|fpga|silicon|optical|"
                    r"marketing|sales|account (executive|manager)|finance|accounting|legal|counsel|nurs\w+|clinical|pharma\w*|supply chain|"
-                   r"human resources|recruit\w*|design(er)?|product manag\w+|phd|ph\.d|mba|master'?s)\b", re.I)
+                   r"human resources|recruit\w*|design(er)?|product manag\w+|phd|ph\.d|mba|master'?s)\b")
 
 
 def why_not(c, today_age=None):
