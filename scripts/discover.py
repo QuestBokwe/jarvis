@@ -168,6 +168,11 @@ def _write(path, obj):
     tmp.replace(path)
 
 
+def titles_similar(role):
+    import titles
+    return titles.similar(role)
+
+
 def test_board(e, fetch=None):
     """Read the employer's own feed once. -> (verdict, number of fitting US jobs, example title)."""
     import jobspy_scout as js
@@ -179,7 +184,7 @@ def test_board(e, fetch=None):
         return "error", 0, source_health.why(ex)
     if not jobs:
         return "empty", 0, ""
-    fit = [j for j in jobs if WANTED.search(j["role"]) and not js.wrong_level_or_field(" " + j["role"].lower() + " ")
+    fit = [j for j in jobs if (WANTED.search(j["role"]) or titles_similar(j["role"])) and not js.wrong_level_or_field(" " + j["role"].lower() + " ")
            and not (wl.ABROAD.search(j.get("location", "")) and not re.search(r"united states|\bus\b|\busa\b", j["location"], re.I))]
     return ("ok", len(fit), fit[0]["role"]) if fit else ("no match", 0, "")
 

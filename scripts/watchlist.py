@@ -63,7 +63,9 @@ WD_DETAIL_MAX = 150  # raised from 40 when the watchlist grew to 132 Workday emp
 
 def wd_title_ok(title):
     """Workday cost guard: a tech-sounding title that is not clinical, physical security or senior."""
-    return bool(WD_TECH.search(title)) and not WD_CLINICAL.search(title) and not js.wrong_level_or_field(title.lower())
+    import titles
+    return (bool(WD_TECH.search(title)) or bool(titles.similar(title))) and not WD_CLINICAL.search(title) \
+        and not js.wrong_level_or_field(title.lower())
 
 
 def http(url, body=None):

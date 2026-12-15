@@ -52,6 +52,11 @@ ABROAD = re.compile(r"canada|\buk\b|united kingdom|germany|france|\bindia\b|neth
 LOCAL = re.compile(field.local_pattern(), re.I)
 
 
+def _similar(title):
+    import titles
+    return titles.similar(title)
+
+
 STATES = re.compile(r"\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|"
                     r"hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|"
                     r"michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|"
@@ -212,7 +217,7 @@ def candidates(rows, days, today, label="list"):
         stats["fresh"] += 1
         title = r.get("title", "")
         t = " " + re.sub(r"[^a-z0-9+]+", " ", title.lower()) + " "
-        if (label not in CYBER_ONLY and not TITLE.search(title)) or js.wrong_level_or_field(t):
+        if (label not in CYBER_ONLY and not TITLE.search(title) and not _similar(title)) or js.wrong_level_or_field(t):
             continue
         stats["title"] += 1
         degs = {str(d).lower() for d in r.get("degrees") or []}

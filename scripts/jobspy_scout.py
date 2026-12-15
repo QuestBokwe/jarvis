@@ -73,7 +73,8 @@ def on_target(title, words):
     t = " " + re.sub(r"[^a-z0-9+]+", " ", title.lower()) + " "
     if wrong_level_or_field(t):  # 1+ years is already the gap; senior titles never pass the scorer
         return False
-    return any(f" {w} " in t for w in words) or bool(FIELD.search(t))
+    import titles
+    return any(f" {w} " in t for w in words) or bool(FIELD.search(t)) or bool(titles.similar(t))
 
 
 # Field words in a title. Used only when a posting has no description text to check skills against.

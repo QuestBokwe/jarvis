@@ -247,6 +247,9 @@ def score(facts, profile=None, text=None):
         parts.append(("role_match", W["role_match"], f"title matches target role '{exact[0]}'"))
     elif tw & TRACK_WORDS:  # titles do not matter, only the field (The user, 2026-11-29)
         parts.append(("role_match", W["role_match"], f"security-track title ({', '.join(sorted(tw & TRACK_WORDS))})"))
+    elif titles.similar(rt, titles.base_titles(profile)):  # same kind of role under another name (2026-12-15)
+        parts.append(("role_match", round(W["role_match"] * 0.85),
+                      f"same kind of role as target '{titles.similar(rt, titles.base_titles(profile))}'"))
     elif tw & ADJACENT_WORDS:
         pts = round(W["role_match"] * 0.6)
         parts.append(("role_match", pts, f"adjacent IT title ({', '.join(sorted(tw & ADJACENT_WORDS))})"))

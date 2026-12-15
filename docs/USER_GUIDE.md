@@ -211,6 +211,8 @@ The watchlist (`data/watchlist.json`, copied from `examples/data/` at setup) sta
 
 **Layer 2: Claude (uses your plan).** `jarvis find` runs layer 1, then Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
+**Jobs like yours under other names.** Jarvis does not only look for your exact titles. Each target title is split into what the work is about and what kind of job it is: "Operations Coordinator" is operations + coordinator. A posting counts as the same kind of role when it has the same topic (or a close one, like logistics for operations) and the same kind of job (or a close one, like specialist for coordinator). So with "Operations Coordinator", "Administrative Assistant" and "Customer Success Associate" on your list, Jarvis also catches "Operations Specialist", "Logistics Coordinator", "Executive Assistant", "Scheduling Coordinator" and "Customer Support Representative", while "Sales Associate" or "Office Manager" (a level up) stay out. These score a little lower on the title part than an exact match. Your level and dealbreaker filters still apply.
+
 **Every job goes through the same checks**, in this order:
 1. Dealbreakers: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejected jobs are saved in `data/scout_rejects.json` and never shown again (`python scripts/rejects.py restore <link>` undoes a wrong reject).
 2. Duplicate and freshness check against the tracker (jobs over 45 days old, or 90 for summer internships, are stale).

@@ -52,7 +52,8 @@ def why_not(c, today_age=None):
         return "senior"
     if rejects.defense_employer(c.get("company", "")):
         return "defense"
-    if not (FIELD if intern else JOB_FIELD).search(role) or WRONG.search(role):
+    import titles  # same kind of role as a target title under another name ("Operations Specialist")
+    if (not (FIELD if intern else JOB_FIELD).search(role) and not titles.similar(role)) or WRONG.search(role):
         return "field"
     age = tracker._age(c.get("posted_date"))
     if age is None or age > (90 if intern and not OTHER_TERM.search(role) else 45):
