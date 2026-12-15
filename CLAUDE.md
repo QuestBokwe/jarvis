@@ -42,7 +42,7 @@ When the user states a durable fact, preference, or decision, append ONE dated l
 
 ## Files
 
-* data/field.json: the field and area every scanner looks for (scripts/field.py; written by onboard). Without it the defaults are security and IT near Morgantown, WV.
+* data/field.json: the field, area and career level (student, entry, mid, senior, executive) every scanner uses (scripts/field.py; written by onboard). Without it the defaults are a student in security and IT near Morgantown, WV. Judge fit at the user's level: never push a senior user toward internships, or a student toward senior roles.
 
 * data/tasks.md: open tasks, format `- \\\[ ] text (due YYYY-MM-DD)`
 * data/notes/: inbox.md for raw captures, ideas.md for ideas

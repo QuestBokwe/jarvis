@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import field  # noqa: E402
 import jobkey  # noqa: E402
 
 FILE = ROOT / "data" / "scout_rejects.json"
@@ -65,7 +66,7 @@ def defense_employer(company):
 NEGATED = re.compile(r"\bno (security )?clearance (is )?(required|needed)\b|\bclearance (is )?not required\b"
                      r"|\bnone required\b|\bcitizenship (is )?not required\b")
 # Words may be split by a comma or hyphen: "4+ years of dedicated, hands-on engineering experience" (SailPoint).
-YEARS = re.compile(r"(?<![-–\d])(?<!to )\b([3-9]|1\d)(\s*[-–]\s*\d+)?\+?\s*(or more\s+)?years?\s+(of\s+)?([\w-]+,?\s+){0,4}?"
+YEARS = re.compile(r"(?<![-–\d])(?<!to )\b([1-5]\d|[1-9])(\s*[-–]\s*\d+)?\+?\s*(or more\s+)?years?\s+(of\s+)?([\w-]+,?\s+){0,4}?"
                    r"(professional\s+|relevant\s+|related\s+|hands-on\s+|industry\s+)?experience")
 
 
@@ -96,9 +97,11 @@ def evidence(text):
             continue  # "18 years of age and have experience", "4 years of college or equivalent experience"
         if "in lieu of" in t[max(0, m.start() - 40):m.start()]:
             continue  # "in lieu of a degree, 3+ years ...": another way in, not a requirement
+        if int(m.group(1)) < field.max_years():
+            continue  # within reach for the user's level (data/field.json)
         sentence = t[m.start():m.end() + 120].split(".")[0]
         if not re.search(r"preferred|nice to have|a plus|bonus|ideally", sentence):
-            return "3+ years required", _quote(t, m)
+            return f"{field.max_years()}+ years required", _quote(t, m)
     return "", ""
 
 

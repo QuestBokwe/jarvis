@@ -10,7 +10,7 @@ It prepares, you decide. Jarvis never sends email, submits applications, pays, s
 - **Email:** sorts job email in Gmail and writes reply drafts only, never sends.
 - **Notifications:** job alerts, reminders, a daily interview question and run reports land in `data/notifications.md`, newest first. The dashboard shows them, or ask Claude "what's new?".
 - **Dashboard:** a local FastAPI page at http://127.0.0.1:8765 with a submit queue, pipeline and results.
-- **Works for any field:** upload a resume and 13 agents find the titles, field words, job boards and employers that fit it.
+- **Works for any field and any level:** student, entry, mid, senior or executive. Upload a resume and 13 agents find the titles, field words, job boards and employers that fit it.
 - **Agents:** skills that send several Claude agents to hunt for new employer boards in parallel.
 - **Safety net:** health checks, encrypted backups with a restore test, log rotation, and 370+ tests.
 
@@ -49,13 +49,24 @@ Nothing runs in the background until you schedule it (Windows Task Scheduler, cr
 | `python scripts/backup.py weekly` | weekly | Backup with a restore test |
 
 ## Onboarding
-Jarvis isn't only for security jobs. The `onboard` skill retunes it to your resume:
-1. Claude reads your resume and asks three things: where to search, internships or jobs (remote or local), and what to avoid.
+Jarvis isn't only for security students. The `onboard` skill retunes it to your resume, whatever your field and career level:
+1. Claude reads your resume, works out your level and years from your titles and dates, and asks you to confirm. It also asks what level you want next, where to search, what kind of work you want (remote or local) and what to avoid.
 2. **13 AI agents run in parallel**, each with one lane: entry-level titles, internship titles, nearby titles, title aliases, field words, in-demand skills, niche job boards, employers on Greenhouse, Lever and Ashby, employers on Workday, local employers, remote employers, public sector, and search words. Agents see a short brief with your field, level, skills and location, never your name or contact details.
 3. `scripts/onboard_merge.py` merges their findings. A title needs two agents behind it (or one title-lane agent), and senior titles are dropped. You get a proposal to review.
-4. When you say yes, it writes `data/profile.json` (titles), `data/title_aliases.json` and `data/field.json` (field words, search words and your area), then tests the employer links with `discover.py` and adds the ones whose job board works.
+4. When you say yes, it writes `data/profile.json` (titles), `data/title_aliases.json` and `data/field.json` (field words, search words and your area), and your level, then tests the employer links with `discover.py` and adds the ones whose job board works.
 
-Every scanner reads `data/field.json` (see `scripts/field.py`). Without that file they fall back to the original owner's settings: security and IT jobs around Morgantown, WV. You can also edit it by hand: `python scripts/field.py` shows the current values, and `python scripts/field.py check` validates the file.
+Every scanner reads `data/field.json` (see `scripts/field.py`). Without that file they fall back to the original owner's settings: a student looking for security and IT jobs around Morgantown, WV.
+
+**Career level** (`level` in `data/field.json`) controls four things:
+| Level | Titles kept | Titles dropped | Postings rejected when they require |
+|---|---|---|---|
+| student (default) | intern, entry, junior | senior, lead, manager and up | 3+ years |
+| entry | entry, junior, associate | senior, lead, manager and up; internships | your years + 3 |
+| mid | plain, II and III, senior | principal, director, VP, chief; internships and junior | your years + 3 |
+| senior | senior, lead, principal, staff, manager, director | VP and chief; internships, junior and entry | your years + 3 |
+| executive | everything up to chief | internships, junior and entry | your years + 3 |
+
+The scorer gives full level points for a job at your level and fewer points the further a job is above or below it. Search words follow the level too, for example "entry level" for students and "senior" or "lead" for seniors. You can also edit it by hand: `python scripts/field.py` shows the current values, and `python scripts/field.py check` validates the file.
 
 `data/watchlist.json` ships with security and IT employers. After onboarding, `discover.py` adds employers from your field. The `school-watch` skill is written for one university, so edit it or ignore it.
 

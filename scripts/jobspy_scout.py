@@ -55,24 +55,25 @@ def field_words(roles):
     return out
 
 
-SENIOR = re.compile(r"\b(senior|sr|lead|principal|staff|manager|director|architect|head|iii|iv"
-                    r"|vice|president|vp|avp|svp|evp|chief|ciso|supervisor)\b"  # VP, chief, supervisor added 2026-12-05
-                    r"|\b(level|tier) (3|4|iii|iv)\b")  # "Level 3 IT Support Technician" passed 2026-12-08
+# Titles above the user's level (data/field.json "level"; student default: senior, lead, manager, VP, chief,
+# supervisor, "Level 3" ...) and below it (a senior person does not want internships).
+SENIOR = field.above_regex()
+JUNIOR = field.below_regex()
 # Physical security jobs (guards, patrol) are not the user's field (2026-12-05: armed patrol passed).
 PHYSICAL = re.compile(r"\b(guard|patrol|armed|unarmed|loss prevention|bodyguard|custody)\b"
                       r"|(?<!information )(?<!cyber )(?<!it )\bsecurity officer\b")
 
 
 def wrong_level_or_field(t):
-    """t: normalized title. Senior titles and physical security jobs never pass."""
-    return bool(SENIOR.search(t) or PHYSICAL.search(t))
+    """t: normalized title. Titles above or below the user's level and physical security jobs never pass."""
+    return bool(SENIOR.search(t) or JUNIOR.search(t) or PHYSICAL.search(t))
 
 
 def on_target(title, words):
     t = " " + re.sub(r"[^a-z0-9+]+", " ", title.lower()) + " "
     if wrong_level_or_field(t):  # 1+ years is already the gap; senior titles never pass the scorer
         return False
-    return any(f" {w} " in t for w in words) or bool(re.search(r"\b(security|cyber|iam|identity)\b", t))
+    return any(f" {w} " in t for w in words) or bool(FIELD.search(t))
 
 
 # Field words in a title. Used only when a posting has no description text to check skills against.
@@ -148,7 +149,10 @@ SOFT = re.compile(r"preferred|nice to have|a plus|bonus|ideally|or equivalent|or
 
 
 def over_level(text):
-    """'2+ years of experience' required -> '2+ years required', else ''. Preferred wording does not count."""
+    """'2+ years of experience' required -> '2+ years required', else ''. Preferred wording does not count.
+    Only for students and entry level: for anyone further along, rejects.py's years limit does the job."""
+    if not field.early_career():
+        return ""
     t = re.sub(r"\s+", " ", (text or "").lower())
     for m in OVER_LEVEL.finditer(t):
         if not SOFT.search(t[m.start():m.end() + 120].split(".")[0]):

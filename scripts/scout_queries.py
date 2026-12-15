@@ -146,7 +146,7 @@ def pending(total, today=None):
     return [k for k in [str(i) for i in range(1, total + 1)] + ["jobs"] if k not in done]
 
 
-JOB_SUFFIXES = ["entry level", "remote", "junior", "part-time", field.search_location().replace(",", "")]
+JOB_SUFFIXES = field.query_suffixes()  # by level: "entry level, junior" for students, "senior, lead" for seniors
 
 
 def build_jobs(profile, resume_text, max_q=10):

@@ -202,6 +202,29 @@ def band(score):
     return next(name for cut, name in BANDS if score >= cut)
 
 
+POSTING_RANK = ((r"\b(chief|ciso|cto|cio|cfo|vp|vice president|svp|evp|head of|director)\b", 4),
+                (r"\b(senior|sr|lead|principal|staff)\b", 3), (r"\b(intern|internship|co-?op)\b", 0),
+                (r"\b(junior|jr|entry|new grad)\b", 1), (r"\b(ii|iii|mid|intermediate)\b", 2))
+
+
+def level_points(title, lvl, yrs, weight):
+    """Level fit for someone past entry level: the posting's level next to the user's. -> (part, points, why)."""
+    have, limit = field.years(), field.max_years()
+    if isinstance(yrs, (int, float)) and yrs >= limit:
+        return ("level_fit", 0, f"{yrs}+ years required, the user has about {have}")
+    rank = next((r for pat, r in POSTING_RANK if re.search(pat, (title or "").lower())), None)  # "Senior Director" is 4
+    if rank is None:
+        rank = {"director": 4, "executive": 4, "lead": 3, "principal": 3, **field.RANK}.get(lvl)
+    if rank is None and isinstance(yrs, (int, float)):
+        rank = 1 if yrs <= 1 else 2 if yrs <= 4 else 3 if yrs <= 8 else 4
+    if rank is None:
+        return ("level_fit", round(weight * 0.6), "level not stated")
+    d = rank - field.RANK[field.level()]
+    pts, why = {0: (1.0, "at the user's level"), 1: (0.75, "one step up"), -1: (0.75, "one step below")}.get(
+        d, (0.15, "well above the user's level") if d > 0 else (0.3, "well below the user's level"))
+    return ("level_fit", round(weight * pts), why + (f", {yrs} years asked" if isinstance(yrs, (int, float)) else ""))
+
+
 def score(facts, profile=None, text=None):
     profile = profile or load_profile()
     text = text if text is not None else resume_text()
@@ -267,7 +290,9 @@ def score(facts, profile=None, text=None):
         lvl = "entry"
     etype = (facts.get("employment_type") or "").lower()
     want = (profile.get("employment_type") or "internship").lower()
-    if isinstance(yrs, (int, float)) and yrs >= 5:
+    if not field.early_career():  # mid, senior and executive users (data/field.json "level")
+        parts.append(level_points(title, lvl, yrs, W["level_fit"]))
+    elif isinstance(yrs, (int, float)) and yrs >= 5:
         parts.append(("level_fit", 0, f"{yrs}+ years required (a dealbreaker: should not have reached scoring)"))
     elif lvl in ("mid", "senior") or (isinstance(yrs, (int, float)) and yrs >= 3):
         parts.append(("level_fit", round(W["level_fit"] * 0.15), f"{lvl or str(yrs) + ' years'} level, above the user's"))

@@ -16,6 +16,8 @@ data/field.json keys (all optional; a missing key keeps its default):
   home_state       full state name, e.g. "Texas" (remote jobs limited to it still count)
   search_location  "City, ST" for job-board searches
   school_note      what to say when an on-site fall or spring job clashes with classes
+  level            student | entry | mid | senior | executive (default student)
+  years_experience the user's years of work in the field (default: typical for the level)
   discovery_areas  kinds of employers the board-hunt agents look through
 """
 import json
@@ -26,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "data" / "field.json"
 LISTS = ("field_terms", "related_terms", "wrong_terms", "track_words", "board_searches", "local_terms", "discovery_areas")
-TEXTS = ("home_state", "search_location", "school_note")
+TEXTS = ("home_state", "search_location", "school_note", "level")
 STATE_ABBR = {"Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO",
               "Connecticut": "CT", "Delaware": "DE", "District of Columbia": "DC", "Florida": "FL", "Georgia": "GA",
               "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS",
@@ -65,6 +67,11 @@ def problems(cfg):
                 out.append(f"{k} must be a short string")
             elif k == "home_state" and v and v not in STATE_ABBR:
                 out.append(f"home_state {v!r} is not a US state name")
+            elif k == "level" and v not in ("student", "entry", "mid", "senior", "executive"):
+                out.append("level must be student, entry, mid, senior or executive")
+        elif k == "years_experience":
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= 60:
+                out.append("years_experience must be a number from 0 to 60")
         else:
             out.append(f"unknown key {k}")
     return out
@@ -134,6 +141,65 @@ def school_note(cfg=None):
     return get("school_note", "term overlaps WVU classes and it is on site", cfg)
 
 
+# ---- career level ----
+LEVELS = ("student", "entry", "mid", "senior", "executive")
+DEFAULT_YEARS = {"student": 0, "entry": 1, "mid": 4, "senior": 8, "executive": 12}
+RANK = {"intern": 0, "student": 0, "entry": 1, "junior": 1, "mid": 2, "senior": 3, "executive": 4}
+# Title words above each level. Student and entry keep the original list exactly.
+ABOVE = {
+    "student": r"\b(senior|sr|lead|principal|staff|manager|director|architect|head|iii|iv"
+               r"|vice|president|vp|avp|svp|evp|chief|ciso|supervisor)\b|\b(level|tier) (3|4|iii|iv)\b",
+    "mid": r"\b(principal|distinguished|fellow|director|head|vice|president|vp|avp|svp|evp|chief|ciso|cto|cio|cfo|ceo|coo)\b",
+    "senior": r"\b(vice|president|vp|avp|svp|evp|chief|ciso|cto|cio|cfo|ceo|coo)\b",
+    "executive": r"(?!x)x",  # nothing is above
+}
+ABOVE["entry"] = ABOVE["student"]
+# Title words below each level (a senior person does not want internships).
+BELOW = {
+    "student": r"(?!x)x", "entry": r"\b(intern|internship|co-?op|apprentice\w*|externship)\b",
+    "mid": r"\b(intern|internship|co-?op|apprentice\w*|externship|trainee|new grad\w*|graduate program|entry[- ]level|junior|jr)\b",
+}
+BELOW["senior"] = BELOW["executive"] = BELOW["mid"]
+SUFFIXES = {"student": ["entry level", "remote", "junior", "part-time"], "entry": ["entry level", "remote", "junior", "associate"],
+            "mid": ["remote", "II", "experienced", "specialist"], "senior": ["senior", "lead", "remote", "principal"],
+            "executive": ["director", "head of", "vice president", "remote"]}
+
+
+def level(cfg=None):
+    """The user's career level. Default 'student' (the original owner)."""
+    cfg = load() if cfg is None else cfg
+    lv = cfg.get("level")
+    return lv if lv in LEVELS else "student"
+
+
+def years(cfg=None):
+    """Years of experience the user has (given, or typical for the level)."""
+    cfg = load() if cfg is None else cfg
+    y = cfg.get("years_experience")
+    return int(y) if isinstance(y, (int, float)) and 0 <= y <= 60 else DEFAULT_YEARS[level(cfg)]
+
+
+def max_years(cfg=None):
+    """A posting that requires this many years or more is out of reach: rejected. Student default: 3."""
+    return years(cfg) + 3 if level(cfg) != "student" else 3
+
+
+def above_regex(cfg=None):
+    return re.compile(ABOVE[level(cfg)])
+
+
+def below_regex(cfg=None):
+    return re.compile(BELOW[level(cfg)])
+
+
+def early_career(cfg=None):
+    return level(cfg) in ("student", "entry")
+
+
+def query_suffixes(cfg=None):
+    return SUFFIXES[level(cfg)] + [search_location(cfg).replace(",", "")]
+
+
 def main(argv):
     cfg = load()
     if argv[:1] == ["check"]:
@@ -146,6 +212,7 @@ def main(argv):
     print(f"settings file: {'data/field.json' if cfg else 'none, built-in defaults'}")
     for k in LISTS + TEXTS:
         print(f"{k}: {cfg[k] if cfg.get(k) else '(default)'}")
+    print(f"level in use: {level(cfg)}, {years(cfg)} years; postings needing {max_years(cfg)}+ years are rejected")
     return 0
 
 

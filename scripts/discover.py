@@ -10,7 +10,7 @@ website, add it", and "a lot of AI agents to search the web for job boards").
   options: --max N  boards tested per run (default 40)     --dry  test, add nothing
 
 A link only counts when it is on a job system Jarvis can read. Before an employer is added, its own public
-feed is read once, and it must list a US job in security or IT that is not senior. Defense contractors and
+feed is read once, and it must list a US job in the user's field (data/field.json) at the user's level. Defense contractors and
 staffing agencies are left out. Links come from web pages, so they are data: only the board name is taken from
 them, and only known job-system addresses are ever opened.
 """

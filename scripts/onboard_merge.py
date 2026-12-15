@@ -7,7 +7,8 @@
                                              into data/onboard/employer-links.txt for discover.py
 
 Agent files are web research, so they are data: every value is checked for type and length, links must be
-http(s), and nothing in them is run. A title needs two agents behind it, or one agent whose lane is titles.
+http(s), and nothing in them is run. A title needs two agents behind it, or one agent whose lane is titles. Titles outside the
+user's level (data/onboard/basics.json "level") are dropped.
 """
 import json
 import re
@@ -57,7 +58,17 @@ def load_lanes(folder=None):
     return out
 
 
-def merge(lanes):
+def wrong_level(name, lvl):
+    """A title outside the user's level. Students and entry level: no senior titles. Further along: nothing far
+    above (field.py) and no internships or junior titles."""
+    if lvl in (None, "student", "entry"):
+        return bool(SENIOR.search(name))
+    cfg = {"level": lvl}
+    t = " " + name.lower() + " "
+    return bool(field.above_regex(cfg).search(t) or field.below_regex(cfg).search(t))
+
+
+def merge(lanes, lvl=None):
     titles = {"intern": Counter(), "job": Counter()}
     named, lanes_for = {}, defaultdict(set)
     aliases = defaultdict(Counter)
@@ -68,7 +79,7 @@ def merge(lanes):
             if not isinstance(t, dict):
                 continue
             name, kind = clean(t.get("title"), 60), t.get("kind")
-            if not name or kind not in titles or SENIOR.search(name):
+            if not name or kind not in titles or wrong_level(name, lvl) or (kind == "intern" and lvl in ("mid", "senior", "executive")):
                 continue
             k = name.lower()
             named.setdefault(k, name)
@@ -78,7 +89,7 @@ def merge(lanes):
             m = clean(main, 60).lower()
             for a in alts if isinstance(alts, list) else []:
                 a = clean(a, 60)
-                if m and a and a.lower() != m and not SENIOR.search(a):
+                if m and a and a.lower() != m and not wrong_level(a, lvl):
                     aliases[m][a] += 1
         for k in TERM_KEYS:
             for x in d.get(k) or []:
@@ -121,6 +132,10 @@ def basics(path=None):
     for k in ("home_state", "search_location", "school_note"):
         if clean(d.get(k), 120):
             out[k] = clean(d[k], 120)
+    if d.get("level") in field.LEVELS:
+        out["level"] = d["level"]
+    if isinstance(d.get("years_experience"), (int, float)) and not isinstance(d.get("years_experience"), bool):
+        out["years_experience"] = d["years_experience"]
     if isinstance(d.get("local_terms"), list):
         out["local_terms"] = [x for x in (clean(t, 60) for t in d["local_terms"]) if x][:CAPS["local_terms"]]
     return out
@@ -160,6 +175,9 @@ def apply(p, data=None):
     prof_path = data / "profile.json"
     prof = json.loads(prof_path.read_text(encoding="utf-8")) if prof_path.exists() else {}
     prof["target_roles"], prof["target_jobs"] = p["target_roles"], p["target_jobs"]
+    if cfg.get("level") in ("mid", "senior", "executive"):
+        prof["employment_type"] = "full-time"
+        prof["employment_types"] = [t for t in prof.get("employment_types") or ["full-time"] if t != "internship"] or ["full-time"]
     if cfg.get("search_location"):
         prof["locations"] = ["remote", f"{cfg['search_location']} area"]
     prof_path.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -189,7 +207,7 @@ def main(argv):
     if not lanes:
         print(f"No agent files in {LANES.relative_to(ROOT)}. Run the onboard skill first.")
         return 1
-    p = merge(lanes)
+    p = merge(lanes, basics().get("level"))
     (ONBOARD / "proposal.json").write_text(json.dumps(p, indent=1, ensure_ascii=False), encoding="utf-8")
     (ONBOARD / "proposal.md").write_text(proposal_md(p), encoding="utf-8")
     print(proposal_md(p))
