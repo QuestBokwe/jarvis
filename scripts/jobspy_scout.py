@@ -86,30 +86,10 @@ VAGUE_TERMS = {"log", "graph", "auth code"}
 
 
 def resume_terms(resume_text):
-    """Every skill on the resume's SKILLS lines, plus the short names in parentheses:
-    'Microsoft Entra ID (Azure AD)' -> 'microsoft entra id', 'entra id', 'azure ad'."""
-    m = re.search(r"SKILLS(.*?)(\n#\s*[A-Z ]{4,}\n|\Z)", resume_text, re.S)
-    terms = set()
-    for line in (m.group(1) if m else "").splitlines():
-        line = re.sub(r"^[#\s]*", "", line)
-        if ":" not in line:
-            continue
-        for item in re.split(r",(?![^(]*\))", line.split(":", 1)[1]):
-            item = item.strip().lower()
-            inner = re.findall(r"\(([^)]*)\)", item)
-            base = re.sub(r"\s*\([^)]*\)", "", item).strip()
-            parts = [base] + [x.strip() for i in inner for x in re.split(r",|\+", i)]
-            if " and " in base:  # 'conditional access and mfa' -> 'conditional access', 'mfa'
-                parts += [x.strip() for x in base.split(" and ")]
-            if base.startswith("microsoft "):
-                parts.append(base[len("microsoft "):])
-            for t in parts:
-                t = re.sub(r"\s+(labs|lifecycle)$", "", t)
-                if len(t) >= 2 and t not in VAGUE_TERMS:
-                    terms.add(t)
-    if re.search(r"security\+", resume_text, re.I):
-        terms.add("security+")
-    return sorted(terms)
+    """Every skill on the resume, whatever its layout (scripts/resume_skills.py): labeled lines, plain lists,
+    one-per-line ADDITIONAL SKILLS. 'Microsoft Entra ID (Azure AD)' -> 'microsoft entra id', 'entra id', 'azure ad'."""
+    import resume_skills
+    return [t for t in resume_skills.terms(resume_text) if t not in VAGUE_TERMS]
 
 
 def skill_hits(text, terms):

@@ -58,20 +58,21 @@ def terms(today=None):
 
 
 def resume_skills(text, limit=6):
-    """First item of each SKILLS category line, plus Security+ if the resume has it."""
-    m = re.search(r"SKILLS(.*)", text, re.S)
-    out = []
-    for line in (m.group(1) if m else "").splitlines():
-        line = re.sub(r"^[#\s]+", "", line)
-        if ":" not in line:
-            continue
-        first = line.split(":", 1)[1].split(",")[0]
-        first = re.sub(r"\(.*?\)", "", first).strip()
-        if first and len(first) <= 30:
-            out.append(first)
-    if re.search(r"security\+", text, re.I):
-        out.insert(0, "Security+")
-    return out[:limit]
+    """A few resume skills worth searching on, whatever the resume's layout (scripts/resume_skills.py)."""
+    import resume_skills as rs
+    return rs.top(text, limit)
+
+
+def field_word():
+    """The word that keeps a skill search inside the user's field: their first track word or field word
+    (data/field.json), "security" for the default setup. 'Excel' alone finds every job on earth."""
+    cfg = field.load()
+    for key in ("track_words", "field_terms"):
+        for w in cfg.get(key) or []:
+            w = w.replace("*", "").strip()
+            if w:
+                return w
+    return "security"
 
 
 def build(profile, resume_text, max_q=12, today=None):
@@ -84,7 +85,7 @@ def build(profile, resume_text, max_q=12, today=None):
     # rotate terms across roles so any cap still covers several terms
     role_q = [f'"{r} intern" {tl[i % len(tl)]}'.strip() for i, r in enumerate(roles)]
     role_q += [f'"{roles[0]} intern" {t}'.strip() for t in tl if roles and f'"{roles[0]} intern" {t}'.strip() not in role_q]
-    skill_q = [f'intern "{skill}" security' for skill in resume_skills(resume_text)]
+    skill_q = [f'intern "{skill}" {field_word()}' for skill in resume_skills(resume_text)]
     q = [x for pair in zip(role_q, skill_q) for x in pair]  # alternate so a small max gets both kinds
     q += role_q[len(skill_q):] + skill_q[len(role_q):]
     seen, out = set(), []
@@ -105,13 +106,21 @@ def _quoted(title):
 
 
 def batches(profile, resume_text, size=6, today=None):
-    """One query per title (terms rotate across titles), in chunks of size, then resume-skill chunks."""
+    """One query per title (terms rotate across titles), in chunks of size, then resume-skill chunks.
+    Students search internship titles; everyone else searches their job titles with level words."""
+    if not field.early_career() or not profile.get("target_roles"):
+        roles = titles.rotate(titles.all_titles(profile, "jobs"), ROLE_CAP, today)
+        sfx = field.query_suffixes()
+        role_q = list(dict.fromkeys(f'"{r}" {sfx[i % len(sfx)]}'.strip() for i, r in enumerate(roles)))
+        skill_q = [f'"{skill}" {field_word()} {sfx[i % len(sfx)]}' for i, skill in enumerate(resume_skills(resume_text))]
+        chunk = lambda xs: [xs[i:i + size] for i in range(0, len(xs), size)]  # noqa: E731
+        return chunk(role_q) + chunk(skill_q)
     tl = terms(today)
     # Every name for every intern title (data/title_aliases.json, the user 2026-12-08), a daily slice of
     # ROLE_CAP so a run fits its time limit; the slice moves each day so all names get searched.
     roles = titles.rotate(titles.all_titles(profile, "interns"), ROLE_CAP, today)
     role_q = list(dict.fromkeys(f'{_quoted(r)} {tl[i % len(tl)]}'.strip() for i, r in enumerate(roles)))
-    skill_q = [f'intern "{skill}" security' for skill in resume_skills(resume_text)]
+    skill_q = [f'intern "{skill}" {field_word()}' for skill in resume_skills(resume_text)]
     chunk = lambda xs: [xs[i:i + size] for i in range(0, len(xs), size)]  # noqa: E731
     return chunk(role_q) + chunk(skill_q)
 
@@ -152,7 +161,7 @@ JOB_SUFFIXES = field.query_suffixes()  # by level: "entry level, junior" for stu
 def build_jobs(profile, resume_text, max_q=10):
     """Non-intern jobs found by resume skills, not titles (The user: titles do not matter, 2026-11-29)."""
     skills = resume_skills(resume_text, limit=8)
-    q = [f'"{sk}" security {JOB_SUFFIXES[i % len(JOB_SUFFIXES)]}' for i, sk in enumerate(skills)]
+    q = [f'"{sk}" {field_word()} {JOB_SUFFIXES[i % len(JOB_SUFFIXES)]}' for i, sk in enumerate(skills)]
     q += [f'"{skills[0]}" {t}' for t in JOB_SUFFIXES if skills]
     return list(dict.fromkeys(q))[:max_q]
 
