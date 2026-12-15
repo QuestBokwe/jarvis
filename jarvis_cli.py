@@ -27,7 +27,8 @@ GROUPS = [
         ("chat [message]", "Open Claude in the jarvis folder, optionally with a first message"),
     ]),
     ("Find jobs", [
-        ("find [--free]", "Find jobs, score them, build packets for 70+ (uses Claude). --free: score only, no Claude"),
+        ("find [--free] [--agents N]", "Find jobs with 10 agents, score them, build packets for 70+ (uses Claude). "
+                                       "--agents N: team size (1 = one Claude). --free: score only, no Claude"),
         ("add-board <url> [company]", "Test an employer's job board and add it if it has jobs that fit"),
     ]),
     ("Your applications", [
@@ -151,6 +152,13 @@ def c_find(a):
         return script("deep_scan", *[x for x in a if x == "--workday"])
     if "--workday" in a:
         out("--workday only applies with --free. The full run already reads the Workday boards.")
+    if "--agents" in a:
+        i = a.index("--agents")
+        n = a[i + 1] if i + 1 < len(a) else ""
+        if not n.isdigit() or not 1 <= int(n) <= 20:
+            out("--agents takes a number from 1 to 20. Example: jarvis find --agents 5")
+            return 2
+        os.environ["JARVIS_AGENTS"] = n
     return script("run_task", "scout")
 
 

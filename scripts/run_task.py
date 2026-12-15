@@ -3,6 +3,8 @@
 
   python scripts/run_task.py brief|triage|scout|followups|digest|weekly
 """
+import json
+import os
 import re
 import sys
 import time
@@ -21,7 +23,7 @@ TODAY = date.today().isoformat()
 LIMITS = {"scout": (600, 14400), "weekly": (150, 2700), "brief": (200, 3600)}  # 6600s until 2026-12-08, raised with the bigger scan
 TASKS = {
     "triage": ("Use the inbox-triage skill with 2 days. Drafts only. Never send.", f"data/triage-{TODAY}.md"),
-    "scout": ("Use the job-scout skill with 15 listings per source.", f"data/scout-{TODAY}.md"),
+    "scout": ("Use the job-scout skill with 15 listings per source.", f"data/scout-{TODAY}.md"),  # + team size, see agents()
     "followups": ("Use the follow-ups skill. Drafts only. Never send.", f"data/followups-{TODAY}.md"),
     "digest": ("Use the daily-digest skill.", "data/digest.md"),
     "brief": ("Run in order: inbox-triage (2 days), follow-ups, then the brief skill. "
@@ -140,8 +142,11 @@ def finish_packets(res, secs, turns, task):
         room = secs - used
         if res["status"] != "ok" or not left or room < 600:
             break
+        n = agents()
+        how = ("Build them in parallel: up to {n} agents at a time, one id each, each told to read "
+               ".claude/skills/team-scan/packet-brief.md and follow it for its id. ".format(n=n) if n > 1 else "")
         prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
-                  f"which scored 70+ and have none: {', '.join(left)}. Set each to prepared once its PDF builds. "
+                  f"which scored 70+ and have none: {', '.join(left)}. {how}Set each to prepared once its PDF builds. "
                   f"Then update data/scout-{TODAY}.md in place if it exists (one page). Never submit anything.")
         more = jarvis_run.run(prompt, source=f"scheduled:{task}-packets", max_turns=turns, timeout=int(room))
         used += more["duration_s"]
@@ -168,6 +173,26 @@ def run_with_retry(prompt, secs, sleep=time.sleep, **kw):
     return res
 
 
+def agents():
+    """How many agents a job search uses: JARVIS_AGENTS (set by `jarvis find --agents N`), else "agents" in
+    data/profile.json, else 10. 1 means one Claude does everything (solo). Never more than 20."""
+    raw = os.environ.get("JARVIS_AGENTS")
+    if not raw:
+        try:
+            raw = json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8")).get("agents")
+        except (OSError, ValueError):
+            raw = None
+    try:
+        return max(1, min(int(raw), 20)) if raw not in (None, "") else 10
+    except (TypeError, ValueError):
+        return 10
+
+
+def team_words(n=None):
+    n = agents() if n is None else n
+    return "Solo mode: 1 agent, you do every step yourself." if n == 1 else f"Team mode with {n} agents."
+
+
 def main(task):
     if task not in TASKS:
         print(__doc__)
@@ -180,6 +205,8 @@ def main(task):
 
 def _main(task):
     prompt, out_file = TASKS[task]
+    if task == "scout":
+        prompt = f"{prompt} {team_words()}"
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
     if task == "scout":

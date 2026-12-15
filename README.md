@@ -11,7 +11,7 @@ Works for any field (accounting, nursing, marketing, operations, software...) an
 ## What it does
 - **Sets itself up from your resume.** 13 AI agents research the job titles, field words, skills, job boards and employers that fit you. You approve the result before anything changes.
 - **Finds skills you forgot.** Reads your resume line by line, shows skills your work already proves ("balanced the register" proves *cash handling*) and asks about tools you probably used. Only what you approve is added, with the proof saved.
-- **Finds jobs everywhere it can read.** 663 employer job boards to start (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, iCIMS, UKG, Oracle), plus Indeed, Glassdoor, LinkedIn's public search and community lists. New boards get added as they are found.
+- **Finds jobs everywhere it can read, as a team.** 10 AI agents search and score in parallel (your choice, 1 to 20). 663 employer job boards to start (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, iCIMS, UKG, Oracle), plus Indeed, Glassdoor, LinkedIn's public search and community lists. New boards get added as they are found.
 - **Catches jobs like yours under other names.** With "Operations Coordinator" on your list it also finds "Operations Specialist" and "Logistics Coordinator", and skips "Sales Associate".
 - **Fits your level.** Students never see senior roles; seniors never see internships. Years-of-experience limits follow your level.
 - **Scores with a fixed formula** (skills, level, title, location, signals) and explains every score.
@@ -61,7 +61,8 @@ Then each day: `jarvis today`. All commands: `jarvis help`.
 | `jarvis setup [file]` | Read your resume (from `my-resume/` if no file is given) and set up `data/` |
 | `jarvis onboard` | Tune Jarvis to your resume with 13 research agents, then find forgotten skills |
 | `jarvis skills` / `jarvis skills list` | Find skills your work proves or you forgot, add the ones you approve / show them |
-| `jarvis find` | Read every job board, then Claude scores jobs and builds packets for 70+ matches |
+| `jarvis find` | Read every job board, then a team of 10 Claude agents searches, scores, and builds packets for 70+ matches |
+| `jarvis find --agents N` | Same with N agents (1 to 20). `--agents 1` = one Claude, lightest on your plan |
 | `jarvis find --free` | Read and score only. No Claude, no packets, no cost |
 | `jarvis today` | One screen: news, deadlines, packets ready, reminders, tasks |
 | `jarvis ready` | Packets ready to submit, best first |
@@ -84,7 +85,7 @@ Then each day: `jarvis today`. All commands: `jarvis help`.
 In Claude (`jarvis chat`) you can also just ask: "tailor the Acme job", "prep me for the Acme interview", "check my job email", "is this recruiter legit?", "who should I message at Acme?", "add this job board".
 
 ## How a job becomes a packet
-1. **Find.** `jarvis find` reads every employer board on your watchlist, plus Indeed, Glassdoor, LinkedIn's public search and community lists. A job is kept if it is in your field (your field words, or the same kind of role as a target title under another name), at your level, in your area or remote, and fresh.
+1. **Find.** `jarvis find` runs as a team of 10 agents (change it with `--agents N` or `"agents"` in `data/profile.json`). Free scripts read every job board first; then about 4 agents search the web (sharing one board so no search or job is done twice) while about 6 split the jobs the scripts found and read and score them. Finally the 70+ jobs get their packets built in parallel, one agent per job. Underneath, it reads every employer board on your watchlist, plus Indeed, Glassdoor, LinkedIn's public search and community lists. A job is kept if it is in your field (your field words, or the same kind of role as a target title under another name), at your level, in your area or remote, and fresh.
 2. **Check.** Dealbreakers first: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejects are remembered and never shown again.
 3. **Score.** Facts come only from the employer's own posting. The score explains each part. 70+ gets a packet.
 4. **Build.** A one-page resume made by choosing and ordering your real experience, a short cover letter, form answers (unknowns say `OWNER TO ANSWER`), and an honest gaps list. The claim check runs before any PDF is made.
@@ -114,7 +115,7 @@ Nothing runs in the background until you schedule it. `jarvis schedule` prints r
 Your computer must be on. From your phone, use Claude Code's [Remote Control](https://code.claude.com/docs/en/remote-control): `claude --remote-control "Jarvis"` in the jarvis folder.
 
 ## Claude usage
-Jarvis runs on your Claude plan. Heaviest: onboarding (13 agents, once) and `jarvis find`. Medium: `jarvis brief`, building a packet, interview prep. None: every other `jarvis` command and `jarvis find --free`.
+Jarvis runs on your Claude plan. Heaviest: onboarding (13 agents, once) and `jarvis find` (10 agents by default; on a Pro plan try `jarvis find --agents 3`, or set `"agents": 3` in `data/profile.json` for scheduled runs). Medium: `jarvis brief`, building a packet, interview prep. None: every other `jarvis` command and `jarvis find --free`.
 
 ## Safety and privacy
 - The safety hook (`.claude/hooks/block_unsafe.py`) blocks sending, submitting, account creation, accepting terms, payments, scripts inside web pages, and uploads outside your packet folders. If it crashes, it blocks everything.

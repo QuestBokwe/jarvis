@@ -89,6 +89,8 @@
   "credentials": [
     "CompTIA Security+ (example)"
   ],
+  "_agents_note": "How many AI agents `jarvis find` uses in parallel (1 to 20). More finds more and uses more of your Claude plan; 1 = one Claude does everything.",
+  "agents": 10,
   "scoring": {
     "role_match": 10,
     "skills_match": 55,

@@ -8,9 +8,9 @@ Read data/onboard/brief.md (field, level, skills, area; no personal details) and
 * Everything else: US-remote or in the user's local area only, at the user's level (no titles far above or below it, no jobs needing more years than field.py allows).
 
 ## Do not post
-Closed jobs. US citizens only, security clearance, "U.S. Person", ITAR. Defense contractors. Senior, lead, manager. Master's or PhD students only. Graduation required before 2028. Remote only for another state. Staffing agencies, training programs that charge money. Posted more than 45 days ago (90 for summer internships).
+Closed jobs. US citizens only, security clearance, "U.S. Person", ITAR. Defense contractors. Titles above or below the user's level (`python scripts/field.py`). A degree or graduation date the user does not have. Remote only for another state. Staffing agencies, training programs that charge money. Posted more than 45 days ago (90 for summer internships).
 
-## How the team works (run these from <repo folder>)
+## How the team works (run these from the jarvis folder)
 1. First: `python scripts/team.py board`. Read the tips and the companies already found.
 2. Before every search: `python scripts/team.py claim <your name> "<search words>"`. On "taken", change the words.
 3. After a good search: post each fitting job at once: `python scripts/team.py post <your name> "Company | Exact job title | URL"`. It tells you if a teammate or Jarvis already has it.

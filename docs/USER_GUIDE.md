@@ -159,7 +159,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
 | `jarvis news` | Latest alerts and reports |
 | `jarvis practice`, then `jarvis practice answer`, then `got` or `miss` | Interview practice |
-| `jarvis find` | Find jobs, score them, build packets for every 70+ match (uses Claude). `jarvis find --free`: read and score only, no Claude, no packets |
+| `jarvis find` | Find jobs with a team of 10 agents, score them, build packets for every 70+ match (uses Claude). `--agents N` changes the team size; `jarvis find --free`: read and score only, no Claude, no packets |
 | `jarvis add-board <link>` | Test an employer's job board and add it |
 | `jarvis settings` | Your field, area and level |
 | `jarvis skills` | Find skills your work proves or you forgot, add the ones you approve |
@@ -209,7 +209,7 @@ The watchlist (`data/watchlist.json`, copied from `examples/data/` at setup) sta
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
-**Layer 2: Claude (uses your plan).** `jarvis find` runs layer 1, then Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
+**Layer 2: Claude (uses your plan), as a team.** `jarvis find` runs layer 1, then a team of agents takes over: 10 by default, or `jarvis find --agents N` (1 to 20), or `"agents": N` in `data/profile.json` for scheduled runs. About 4 agents search the web, sharing one board so no search or job is done twice; about 6 split the jobs the scripts found and read and score their share; then every 70+ job gets its packet built in parallel, one agent per job. With `--agents 1` a single Claude does it all (slower, lightest on your plan). Either way, Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
 **Jobs like yours under other names.** Jarvis does not only look for your exact titles. Each target title is split into what the work is about and what kind of job it is: "Operations Coordinator" is operations + coordinator. A posting counts as the same kind of role when it has the same topic (or a close one, like logistics for operations) and the same kind of job (or a close one, like specialist for coordinator). So with "Operations Coordinator", "Administrative Assistant" and "Customer Success Associate" on your list, Jarvis also catches "Operations Specialist", "Logistics Coordinator", "Executive Assistant", "Scheduling Coordinator" and "Customer Support Representative", while "Sales Associate" or "Office Manager" (a level up) stay out. These score a little lower on the title part than an exact match. Your level and dealbreaker filters still apply.
 
@@ -398,7 +398,7 @@ Jarvis runs on your Claude plan's usage limits. Rough guide, heaviest first:
 | Onboarding (13 agents) | High, once |
 | team-scan (up to 20 agents) | Very high, only when you ask |
 | board-hunt (5 agents) | High |
-| Daily `scout` run | Medium to high |
+| `jarvis find` (10 agents) | High. `--agents 3` is about a third; `--agents 1` is the lightest |
 | `brief`, tailoring one packet, interview prep | Medium |
 | Questions, reminders, tracker updates | Low |
 | All Python scanners, `daily.py`, `tracker.py`, `notify.py` | None |

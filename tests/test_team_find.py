@@ -1,0 +1,51 @@
+"""jarvis find runs as a team (default 10 agents, 2026-12-15): team size, the reading split, the --agents option."""
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
+import jarvis_cli as cli  # noqa: E402
+import run_task  # noqa: E402
+import team  # noqa: E402
+
+
+def test_team_size(monkeypatch, tmp_path):
+    monkeypatch.delenv("JARVIS_AGENTS", raising=False)
+    monkeypatch.setattr(run_task, "ROOT", tmp_path)
+    assert run_task.agents() == 10  # no profile: default
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "profile.json").write_text(json.dumps({"agents": 4}), encoding="utf-8")
+    assert run_task.agents() == 4
+    for raw, want in (("1", 1), ("15", 15), ("50", 20), ("0", 1), ("lots", 10)):
+        monkeypatch.setenv("JARVIS_AGENTS", raw)
+        assert run_task.agents() == want, raw
+    assert "Solo mode" in run_task.team_words(1) and "Team mode with 10 agents" in run_task.team_words(10)
+
+
+def test_split_shares_jobs_without_duplicates(tmp_path):
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    jobs = [{"company": f"Co{i}", "role": "Operations Coordinator", "url": f"https://x/{i}"} for i in range(7)]
+    a.write_text("\n".join(json.dumps(j) for j in jobs) + "\nnot json\n", encoding="utf-8")
+    dup = {"company": "Co1", "role": "Operations Coordinator", "url": "https://other/1"}  # same company + title
+    b.write_text(json.dumps(jobs[0]) + "\n" + json.dumps(dup) + "\n" + json.dumps({"company": "", "role": "x"}), encoding="utf-8")
+    out = team.split(3, [a, b, tmp_path / "missing.jsonl"], out_dir=tmp_path / "parts", today=date(2026, 12, 15))
+    assert [n for _, n in out] == [3, 2, 2] and out[0][0].name == "2026-12-15-part-1.jsonl"
+    seen = [json.loads(ln)["company"] for p, _ in out for ln in p.read_text(encoding="utf-8").splitlines()]
+    assert sorted(seen) == sorted(f"Co{i}" for i in range(7))
+
+
+def test_find_agents_option(monkeypatch, tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "profile.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.delenv("JARVIS_AGENTS", raising=False)
+    calls = []
+    monkeypatch.setattr(cli, "script", lambda name, *a: calls.append((name, a)) or 0)
+    assert cli.main(["find", "--agents", "5"]) == 0 and calls == [("run_task", ("scout",))]
+    import os
+    assert os.environ["JARVIS_AGENTS"] == "5"
+    for bad in (["find", "--agents"], ["find", "--agents", "0"], ["find", "--agents", "25"], ["find", "--agents", "x"]):
+        assert cli.main(bad) == 2, bad
