@@ -1,0 +1,4 @@
+# Store text files with LF in the repo; Windows checkouts get CRLF. Stops line-ending noise in git status.
+* text=auto
+*.pdf binary
+*.docx binary

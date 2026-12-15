@@ -129,8 +129,8 @@ class Resume(Sandbox):
     def test_layout_helpers(self):
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
         import make_pdf
-        self.assertEqual(make_pdf.split_date("Data Science Intern | TechX | Feb 2026 - Apr 2026"),
-                         ("Data Science Intern | TechX", "Feb 2026 - Apr 2026"))
+        self.assertEqual(make_pdf.split_date("Data Science Intern | Example Corp | Feb 2026 - Apr 2026"),
+                         ("Data Science Intern | Example Corp", "Feb 2026 - Apr 2026"))
         self.assertEqual(make_pdf.split_date("Portfolio | github.com/x/y"), ("Portfolio | github.com/x/y", ""))
         self.assertEqual(make_pdf.split_date("WVU | B.S. in Cybersecurity | expected May 2028")[1], "expected May 2028")
         self.assertEqual(make_pdf.bold_label("Tools: Python, Bash"), "**Tools:** Python, Bash")
