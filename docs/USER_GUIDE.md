@@ -171,6 +171,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `find jobs` | Runs the job-scout skill: scans, scores, builds packets for strong matches |
 | `what's new?` | Reads your notifications (alerts, reminders, scan reports) |
 | `brief` | Morning one-pager: tasks, deadlines, job pipeline |
+| `/jarvis <command>` | Any `jarvis` command from inside Claude, e.g. `/jarvis find` (asks how many agents first) or `/jarvis today` |
 | `tailor the Acme job` / `/tailor-application <id>` | Builds a resume, cover letter and answers for one job |
 | `prep me for the Acme interview` | One-page interview prep sheet |
 | `check my job email` | Sorts recent job email, updates the tracker, writes reply drafts |

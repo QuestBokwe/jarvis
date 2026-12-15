@@ -27,10 +27,10 @@ GROUPS = [
         ("chat [message]", "Open Claude in the jarvis folder, optionally with a first message"),
     ]),
     ("Find jobs", [
-        ("find [--free] [--agents N] [--auto]", "Find jobs with a team of agents (3 unless you pick), score them, build "
+        ("find [--free] [--agents N] [--auto] [--check]", "Find jobs with a team of agents (3 unless you pick), score them, build "
                                        "packets for 70+ (uses Claude). Shows how many agents your free memory can handle and "
                                        "asks. --agents N: team size (1 = one Claude). --auto: team grows and shrinks with "
-                                       "free memory. --free: score only, no Claude"),
+                                       "free memory. --check: only show what memory can handle. --free: score only, no Claude"),
         ("add-board <url> [company]", "Test an employer's job board and add it if it has jobs that fit"),
     ]),
     ("Your applications", [
@@ -164,6 +164,9 @@ def c_find(a):
     if "--auto" in a:
         os.environ["JARVIS_AUTO_AGENTS"] = "1"
     rt = lib("run_task")
+    if "--check" in a:  # what memory can handle, nothing runs (used by /jarvis find inside Claude)
+        out(rt.memory_advice(rt.agents()))
+        return 0
     if rt.auto_agents():
         out(f"Memory auto mode: up to {rt.agents()} agents, more or fewer as free memory changes.")
     else:

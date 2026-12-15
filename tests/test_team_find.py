@@ -108,3 +108,17 @@ def test_find_agents_option(monkeypatch, tmp_path):
     assert cli.main(["find", "--auto"]) == 0 and os.environ["JARVIS_AUTO_AGENTS"] == "1"
     os.environ.pop("JARVIS_AUTO_AGENTS", None)
     os.environ.pop("JARVIS_AGENTS", None)
+
+
+def test_find_check_only_shows_memory(monkeypatch, tmp_path, capsys):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "profile.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.delenv("JARVIS_AUTO_AGENTS", raising=False)
+    monkeypatch.setattr(run_task, "memory_advice", lambda n: "MEMORY LINE")
+    calls = []
+    monkeypatch.setattr(cli, "script", lambda name, *a: calls.append(name) or 0)
+    assert cli.main(["find", "--check"]) == 0 and calls == []  # nothing runs
+    assert "MEMORY LINE" in capsys.readouterr().out
+    skill = (ROOT / ".claude" / "skills" / "jarvis" / "SKILL.md").read_text(encoding="utf-8")
+    assert "name: jarvis" in skill and "find --check" in skill

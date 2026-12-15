@@ -6,6 +6,8 @@
       "Edit(data/**)",
       "Bash(python scripts/*)",
       "Bash(python3 scripts/*)",
+      "Bash(python jarvis_cli.py *)",
+      "Bash(python3 jarvis_cli.py *)",
       "mcp__claude_ai_Gmail__search_threads",
       "mcp__claude_ai_Gmail__get_thread",
       "mcp__claude_ai_Gmail__get_message",
