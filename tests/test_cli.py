@@ -28,7 +28,7 @@ def test_unknown_command(capsys):
 
 def test_needs_setup_first(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "ROOT", tmp_path)
-    for cmd in ("today", "scan", "find", "ready", "jobs", "due", "onboard"):
+    for cmd in ("today", "find", "ready", "jobs", "due", "onboard"):
         assert cli.main([cmd]) == 1, cmd
     assert "jarvis setup" in capsys.readouterr().out
 
@@ -53,3 +53,14 @@ def test_schedule_prints_runnable_commands(capsys):
 def test_claude_missing(monkeypatch, capsys):
     monkeypatch.setattr(cli.shutil, "which", lambda name: None)
     assert cli.main(["chat"]) == 1 and "code.claude.com" in capsys.readouterr().out
+
+
+def test_find_free_runs_only_the_board_scan(monkeypatch, tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "profile.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    calls = []
+    monkeypatch.setattr(cli, "script", lambda name, *a: calls.append((name, a)) or 0)
+    cli.main(["find", "--free", "--workday"])
+    cli.main(["find"])
+    assert calls == [("deep_scan", ("--workday",)), ("run_task", ("scout",))]

@@ -7,7 +7,7 @@ description: Sends several AI search agents across the web to find employers who
 
 ## Steps
 1. Run `python scripts/discover.py slices 5`. It prints 5 search areas with job systems and titles. They change every day.
-2. Launch 5 agents at the same time (Agent tool, subagent_type general-purpose, model sonnet), one per area. If the user asked for another number, use that, 8 at most: each agent uses a lot of his plan. Give each one this brief, filled in:
+2. Launch 5 agents at the same time (Agent tool, subagent_type general-purpose, model sonnet), one per area. If the user asked for another number, use that, 8 at most: each agent uses a lot of the user's plan. Give each one this brief, filled in:
    - Find US employers in <area> that hire for <titles> at the user's level, in roles that are US-remote or near the user's area. Run `python scripts/field.py` first: it shows the level, `search_location` and `local_terms`. Students may also take summer internships anywhere in the US.
    - Deliver links to the employer's own jobs on these systems only: greenhouse.io, lever.co, ashbyhq.com, myworkdayjobs.com, smartrecruiters.com, workable.com, icims.com, ultipro.com, oraclecloud.com.
    - At most 12 WebSearch calls, starting with allowed_domains set to <systems>. If that finds little, WebFetch employers' careers pages and copy their job links.

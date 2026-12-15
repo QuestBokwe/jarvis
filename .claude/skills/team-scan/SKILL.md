@@ -1,6 +1,6 @@
 ---
 name: team-scan
-description: A big job hunt with up to 20 AI agents that share one board, plus scripts that read every employer on the watchlist. Use when the user asks for "20 agents", "team scan", "send the team", or a deep job search. Uses a lot of his Claude limit, so never on a schedule.
+description: A big job hunt with up to 20 AI agents that share one board, plus scripts that read every employer on the watchlist. Use when the user asks for "20 agents", "team scan", "send the team", or a deep job search. Uses a lot of their Claude limit, so never on a schedule.
 ---
 
 # Team scan

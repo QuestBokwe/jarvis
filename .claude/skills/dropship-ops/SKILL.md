@@ -6,9 +6,9 @@ description: Checks on the store, the user's Shopify store: status, orders alrea
 # Dropship ops (the store)
 
 ## Before anything goes live
-Two things stay open until the user says they are done. Say so in one line whenever he asks to launch, sell or register:
+Two things stay open until the user says they are done. Say so in one line whenever they ask to launch, sell or register:
 1. Any legal or tax question about running the store. A lawyer or accountant answers that, not Jarvis.
-2. The steps only he can do, in data/dropship/PENDING_ACTIONS.md.
+2. The steps only they can do, in data/dropship/PENDING_ACTIONS.md.
 
 ## Steps
 1. Read data/dropship/BUSINESS_STATUS.md and PENDING_ACTIONS.md.

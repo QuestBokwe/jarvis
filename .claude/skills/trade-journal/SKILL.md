@@ -1,6 +1,6 @@
 ---
 name: trade-journal
-description: Logs trades to data/trading/journal.csv, computes stats, and checks each trade against the user's own rules in data/trading/rules.md. Use when the user reports a trade, asks for trading stats, or asks how his trading is going. Never gives signals or trade ideas.
+description: Logs trades to data/trading/journal.csv, computes stats, and checks each trade against the user's own rules in data/trading/rules.md. Use when the user reports a trade, asks for trading stats, or asks how their trading is going. Never gives signals or trade ideas.
 ---
 
 # Trade journal

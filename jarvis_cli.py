@@ -26,8 +26,7 @@ GROUPS = [
         ("chat [message]", "Open Claude in the jarvis folder, optionally with a first message"),
     ]),
     ("Find jobs", [
-        ("scan [--workday]", "Read every employer job board and score what fits (no Claude, free)"),
-        ("find", "Full job search with Claude: scan, score, build packets for 70+ jobs"),
+        ("find [--free]", "Find jobs, score them, build packets for 70+ (uses Claude). --free: score only, no Claude"),
         ("add-board <url> [company]", "Test an employer's job board and add it if it has jobs that fit"),
     ]),
     ("Your applications", [
@@ -137,12 +136,15 @@ def c_chat(a):
     return claude(" ".join(a) or None)
 
 
-def c_scan(a):
-    return script("deep_scan", *[x for x in a if x == "--workday"]) if need_data() else 1
-
-
 def c_find(a):
-    return script("run_task", "scout") if need_data() else 1
+    """One command for finding jobs. The full run (run_task.py scout) already starts with the free board scan."""
+    if not need_data():
+        return 1
+    if "--free" in a:
+        return script("deep_scan", *[x for x in a if x == "--workday"])
+    if "--workday" in a:
+        out("--workday only applies with --free. The full run already reads the Workday boards.")
+    return script("run_task", "scout")
 
 
 def c_brief(a):

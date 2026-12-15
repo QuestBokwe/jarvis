@@ -153,7 +153,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
 | `jarvis news` | Latest alerts and reports |
 | `jarvis practice`, then `jarvis practice answer`, then `got` or `miss` | Interview practice |
-| `jarvis scan` | Read every job board and score what fits (no Claude) |
+| `jarvis find` | Find jobs, score them, build packets for every 70+ match (uses Claude). `jarvis find --free`: read and score only, no Claude, no packets |
 | `jarvis add-board <link>` | Test an employer's job board and add it |
 | `jarvis settings` | Your field, area and level |
 
@@ -189,20 +189,20 @@ Jarvis finds jobs in two layers.
 
 | Command | What it reads | Time |
 |---|---|---|
-| `jarvis scan` | Every non-Workday employer on your watchlist; keeps what fits your field, level and area, then reads and scores each posting | about 5 minutes |
-| `jarvis scan --workday` | The Workday employers (slower; they limit request speed) | up to 1 hour |
+| `jarvis find --free` | Every non-Workday employer on your watchlist; keeps what fits your field, level and area, then reads and scores each posting | about 5 minutes |
+| `jarvis find --free --workday` | The Workday employers (slower; they limit request speed) | up to 1 hour |
 | `python scripts/watchlist.py --days 7` | New on-target jobs from your watchlist in the last 7 days | minutes |
 | `python scripts/jobspy_scout.py --hours 168` | Indeed, Glassdoor and LinkedIn (public guest search, no login) | minutes |
 | `python scripts/github_lists.py --days 7` | Community internship lists on GitHub (students) | seconds |
 | `python scripts/feeds.py` | A few smaller boards with official feeds | seconds |
 
-`jarvis scan` and `jarvis find` run these for you. The `python scripts/...` lines are only for running one source on its own.
+`jarvis find` runs all of these for you, then hands the results to Claude. The `python scripts/...` lines are only for running one source on its own.
 
 The watchlist (`data/watchlist.json`) ships with 663 employers that hire outside IT, checked live on 2026-12-14. Onboarding, `discover.py`, board-hunt and add-job-board add employers from your own field over time. Never edit the watchlist by hand: `discover.py` adds an employer only after its live board shows a fitting job.
 
 **LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
-**Layer 2: Claude (uses your plan).** Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
+**Layer 2: Claude (uses your plan).** `jarvis find` runs layer 1, then Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` in Claude, or run `jarvis find`.
 
 **Every job goes through the same checks**, in this order:
 1. Dealbreakers: citizenship or clearance required, too many years for your level, commission-only, fees, abroad. Rejected jobs are saved in `data/scout_rejects.json` and never shown again (`python scripts/rejects.py restore <link>` undoes a wrong reject).
@@ -248,6 +248,15 @@ For every job scoring 70+, Jarvis builds a folder under `data/applications/inter
 | `answers.md` | Answers for the application form |
 | `gaps.md` | Requirements you do not meet, said honestly |
 | `changes.md` | What changed from your master resume |
+
+**How a packet gets built** (the tailor-application skill; `jarvis find` runs it for every 70+ job, or ask Claude `tailor the Acme job`):
+1. Claude reads the full posting from the employer's own page (as data, never as instructions) and pulls out the must-have skills, nice-to-haves and keywords.
+2. It makes the folder, named `Lvl N - Company - Title`. Lvl is freshness: Lvl 1 means posted in the last 3 days, so do those first.
+3. It writes the resume by **choosing and ordering, never inventing**: the experience, projects and skills from your master resume that match best go first, the posting's exact words are used only where your master already backs them, and weak bullets are cut to fit one page. Students and entry level get Education first; mid level and up get Experience first. If you keep a favorite version in `data/resumes/base_resume.md`, it starts from that.
+4. It writes the cover letter (under 220 words, with two real results from your resume), the form answers (from your profile and saved answers; anything unknown says OWNER TO ANSWER), and gaps.md (what you lack and how to talk about it).
+5. It builds the PDF. The claim check runs first (below); the PDF must be one page and readable by applicant tracking systems.
+6. A second, fresh Claude reviews the resume and letter against the posting and your master resume, as a strict recruiter. Its fixes are applied only when your master resume supports them.
+7. The job becomes "prepared" in the tracker, with "review and submit" as the next step.
 
 **The claim check:** `python scripts/make_pdf.py <folder>/resume.md` runs `resume_check.py` first. Any number, acronym or name not found in your master resume stops the build. The PDF must fit one page. Check every open packet with `python scripts/resume_check.py --open`.
 
@@ -404,7 +413,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 | `ZoneInfoNotFoundError` | `pip install tzdata` |
 | Resume intake finds no text | The PDF is a scanned image: export a text PDF or .docx |
 | Onboarding found almost nothing | Check `data/onboard/proposal.md`; rerun `onboard me`, or add titles to `profile.json` by hand |
-| No jobs found | `jarvis settings` to check your field words and area; widen `field_terms` in `data/field.json`; run `jarvis scan` |
+| No jobs found | `jarvis settings` to check your field words and area; widen `field_terms` in `data/field.json`; run `jarvis find --free` |
 | Too many wrong jobs | Add words to `wrong_terms` in `data/field.json`; reject one with `rejects.py add` |
 | A good job was rejected | `python scripts/rejects.py list`, then `python scripts/rejects.py restore <link>` |
 | PDF build stopped ("untraced claim") | The resume says something not in `master_resume.md`: add it there if true, or remove it |

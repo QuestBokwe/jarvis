@@ -48,7 +48,7 @@ Nothing runs in the background until you schedule it. `jarvis schedule` prints t
 
 | Command | Suggested time | What it does |
 |---|---|---|
-| `jarvis find` | daily, early morning | Job search and packets for strong matches (uses Claude) |
+| `jarvis find` | daily, early morning | Reads every job board, then Claude scores and builds packets for 70+ matches (uses Claude) |
 | `jarvis brief` | daily, 08:00 | Job email, follow-up drafts, morning brief (uses Claude) |
 | `jarvis run-due` | every 15 minutes | Reminders, job alerts, interview question, deadline check (no Claude) |
 | `jarvis backup` | weekly | Backup with a restore test, then cleanup |
