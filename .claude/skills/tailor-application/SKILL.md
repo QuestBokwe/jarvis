@@ -19,6 +19,7 @@ disable-model-invocation: true
      - Mirror the posting's exact keywords ONLY where the master resume already supports them.
      - You may open a bullet with a short bold label naming the posting's skill it proves (for example `**Month-End Close:**` or `**Patient Education:**`), and bold the ONE key result in a bullet (a number or outcome). Never a skill the master lacks, never more than one bold phrase per bullet.
      - Keep the master's wording for facts: titles, employers, dates, numbers, certifications.
+     - The master's `## ADDITIONAL SKILLS` section holds skills the user approved (proof in data/skills_evidence.md). Use them in SKILLS like any other skill. A "(coursework)" skill stays marked as coursework.
      Layout (make_pdf.py draws it): `# FULL NAME` (from profile.json), a contact line, then sections. EXPERIENCE, EDUCATION and SKILLS are required (the build checks for them). Order by the user's level (`python scripts/field.py`): students and entry level put `## EDUCATION` first; mid, senior and executive put `## EXPERIENCE` first. Formats:
      `## EXPERIENCE` (`### Role | Company | Mon YYYY - Mon YYYY`, dates right-aligned, then bullets),
      `## EDUCATION` (`### School | Degree | Date`, then optional `**Certifications:** ...`),

@@ -19,6 +19,7 @@ GROUPS = [
     ("Get started", [
         ("setup [resume file] [--force]", "Read your resume (from my-resume/ if no file is given) and set up data/"),
         ("onboard", "Open Claude and tune Jarvis to your resume with 13 research agents"),
+        ("skills [list]", "Find skills your work proves (or you forgot) and add the ones you approve"),
         ("check", "Check the setup and Jarvis's health"),
         ("settings [check]", "Show (or validate) your field, area and career level"),
     ]),
@@ -120,6 +121,12 @@ def c_onboard(a):
     if not need_data():
         return 1
     return claude("onboard me")
+
+
+def c_skills(a):
+    if a[:1] == ["list"]:
+        return script("master_skills", "list")
+    return claude("Use the skill-finder skill on my resume.") if need_data() else 1
 
 
 def c_check(a):

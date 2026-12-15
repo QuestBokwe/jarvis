@@ -117,6 +117,12 @@ What happens:
 4. Claude merges their findings and shows a proposal: your titles, field words, skills employers ask for, and how many employers and boards were found. A title needs two agents behind it, and titles outside your level are dropped.
 5. Say yes and it saves your settings, tests every employer it found against their live job board, adds the ones with real jobs in your field, and writes interview practice questions for your field.
 
+**Skills you forgot.** At the end of onboarding (or any time with `jarvis skills`), Claude reads your resume line by line and shows two lists:
+- **Shown by your work:** skills a line already proves but your skills section never says, each with the words that prove it. Example: "Balance register transactions and follow cash-handling procedures" proves *cash handling*.
+- **Did you use these?** Up to 12 yes-or-no questions about tools your work probably involved, or that employers in your field ask for (a point-of-sale system, Outlook, pivot tables, Power BI...).
+
+You pick what to add, for example `A all, B 1 yes (Square), 3 no`. Only what you approve goes into your master resume, under ADDITIONAL SKILLS, with the proof logged in `data/skills_evidence.md`. Only say yes to things you could talk about in an interview for a minute. `jarvis skills list` shows what was added; `python scripts/master_skills.py remove "<skill>"` takes one out.
+
 **Step 4: fill in the rest of `data/profile.json`.** Onboarding sets your titles and area. Open `data/profile.json` and check:
 - `name` and `contact` (used on resumes)
 - `knockout_answers`: answers to common application questions (work authorization, sponsorship, start date, salary, relocation). Anything you leave as `OWNER TO ANSWER` makes Claude ask you instead of guessing.
@@ -156,6 +162,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis find` | Find jobs, score them, build packets for every 70+ match (uses Claude). `jarvis find --free`: read and score only, no Claude, no packets |
 | `jarvis add-board <link>` | Test an employer's job board and add it |
 | `jarvis settings` | Your field, area and level |
+| `jarvis skills` | Find skills your work proves or you forgot, add the ones you approve |
 
 **Claude** for anything that needs judgment. Run `jarvis chat` (or `claude` in the jarvis folder) and type in plain English. Claude picks the right skill. Examples:
 

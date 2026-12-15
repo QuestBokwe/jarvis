@@ -8,6 +8,7 @@ It prepares, you decide. Jarvis never sends email, submits applications, pays, s
 
 ## Features
 - **Job search:** scans employer boards (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable and more), JobSpy (Indeed, Glassdoor), RSS feeds and GitHub internship lists. Filters dealbreakers, scores fit with a fixed formula, and dedupes against a SQLite tracker.
+- **Finds skills you forgot:** reads your resume line by line, shows skills your work already proves and asks about tools you probably used. Only what you approve is added.
 - **Application packets:** a tailored resume and cover letter for each strong match. Every claim must trace back to your master resume, and a checker blocks anything that doesn't.
 - **Email:** sorts job email in Gmail and writes reply drafts only, never sends.
 - **Notifications:** job alerts, reminders, a daily interview question and run reports land in `data/notifications.md`, newest first. Read them with `jarvis news` or `jarvis today`, or ask Claude "what's new?".
