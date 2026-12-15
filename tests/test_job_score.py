@@ -232,6 +232,7 @@ class Save(Sandbox):
                                                          "status": "found"}))
         r = self.run_script("job_score.py", json.dumps(BASE), "--save", "a-1")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("NEXT: build the packet for a-1 now", r.stdout)  # 70+ packets build without asking
         show = self.run_script("tracker.py", "show", "a-1").stdout
         self.assertIn("score_band: strong", show)
         self.assertIn("missing preferred", (self.root / "data" / "scores" / "a-1.md").read_text(encoding="utf-8"))

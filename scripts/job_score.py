@@ -316,9 +316,12 @@ def score(facts, profile=None, text=None):
     mode = (facts.get("work_mode") or "").lower()
     loc = (facts.get("location") or "").lower()
     home = [l.lower().split(",")[0].replace(" area", "") for l in profile.get("locations", []) if l.lower() != "remote"]
+    # Suburbs and metro names in data/field.json local_terms count as home too, as whole words
+    # (2026-12-15: Downers Grove and Romeoville scored as relocation for a Chicago user).
+    near = field.load().get("local_terms") or []
     if mode == "remote":
         parts.append(("location_fit", W["location_fit"], "fully remote"))
-    elif any(h and h in loc for h in home):
+    elif any(h and h in loc for h in home) or (near and re.search(field.terms_pattern(near), loc)):
         parts.append(("location_fit", W["location_fit"], f"{mode or 'on site'} in a profile location"))
     elif loc or mode:
         parts.append(("location_fit", round(W["location_fit"] * 0.3),
@@ -384,6 +387,9 @@ def main(argv):
             print(f"not saved: {e}")
             return 1
         print(f"saved: tracker {tid} fit_score={res['score']} score_band={res['band']}, data/scores/{tid}.md")
+        if res["score"] >= 70:  # the user wants every 70+ packet built without asking (2026-12-15)
+            print(f"NEXT: build the packet for {tid} now: read .claude/skills/tailor-application/SKILL.md "
+                  "and follow it for this id. Do not ask the user to start it.")
     return 0
 
 

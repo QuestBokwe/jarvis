@@ -31,6 +31,8 @@ When the user states a durable fact, preference, or decision, append ONE dated l
 
 ## Skills (use the matching one, do not improvise the procedure)
 
+Packets build themselves: any job that scores 70 or more and lands in the tracker (in a scan, in chat, from "score this") gets its packet right away, without asking. Read .claude/skills/tailor-application/SKILL.md and follow it for that id. Never tell the user to start it.
+
 * Setup: onboard (new user: resume in, 13 agents tune titles, field words and employers; run it when data/profile.json still has sample values)
 
 * Job search: inbox-triage, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, daily-digest, networking (outreach drafts, never sent), board-hunt (AI agents find new employers), skill-finder (skills the resume proves or the user forgot; adds only what they approve), add-job-board (any job board or careers link you come across: test it and add it, or save it to data/job-boards.md), team-scan (up to 20 agents on one job hunt, only when the user asks)

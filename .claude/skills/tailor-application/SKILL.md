@@ -1,8 +1,7 @@
 ---
 name: tailor-application
-description: Builds a tailored one-page resume, cover letter, and application answers for one tracker row using only facts from data/master_resume.md. Use when asked to prepare or tailor an application for a job id or URL.
+description: Builds a tailored one-page resume, cover letter, and application answers for one tracker row using only facts from data/master_resume.md. Use when asked to prepare or tailor an application for a job id or URL, and on your own, without asking, for every tracker row that scores 70 or more and has no packet yet.
 argument-hint: [tracker id]
-disable-model-invocation: true
 ---
 
 # Tailor application for $0
