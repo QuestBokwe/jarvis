@@ -1,5 +1,5 @@
 {
- "_note": "Employers checked daily through their public job-board APIs (no login, no scraping). Edit freely: ats is greenhouse, lever, ashby or workday. Greenhouse/Lever/Ashby need slug (board name); workday needs host, tenant and site from the careers URL (https://<host>/<site>/job/...). Added 2026-12-01; health employers added 2026-12-07, each board confirmed live that day.",
+ "_note": "Employers whose own job boards Jarvis scans. Shipped list: employers that post jobs outside IT too (finance, marketing, sales, operations, HR, health care...), checked against their live boards on 2026-12-14; employers that only hire IT or engineering were removed. Onboarding and discover.py add employers from your own field. Never edit by hand.",
  "employers": [
   {
    "company": "Okta",
@@ -56,12 +56,6 @@
    "why": "CIAM"
   },
   {
-   "company": "AuthZed",
-   "ats": "ashby",
-   "slug": "authzed",
-   "why": "authorization"
-  },
-  {
    "company": "Socure",
    "ats": "ashby",
    "slug": "socure",
@@ -96,12 +90,6 @@
    "ats": "greenhouse",
    "slug": "expel",
    "why": "SOC"
-  },
-  {
-   "company": "Blumira",
-   "ats": "greenhouse",
-   "slug": "blumira",
-   "why": "SIEM"
   },
   {
    "company": "Abnormal Security",
@@ -215,12 +203,6 @@
    "company": "HackerOne",
    "ats": "ashby",
    "slug": "hackerone",
-   "why": "remote"
-  },
-  {
-   "company": "Bugcrowd",
-   "ats": "greenhouse",
-   "slug": "bugcrowd",
    "why": "remote"
   },
   {
@@ -360,12 +342,6 @@
    "why": "cyber security intern, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
   },
   {
-   "company": "OpenZeppelin",
-   "ats": "greenhouse",
-   "slug": "openzeppelin",
-   "why": "IT and security support analyst, remote; remote-friendly (Remote In Tech probe 2026-12-08)"
-  },
-  {
    "company": "Luxor Technology",
    "ats": "ashby",
    "slug": "luxor",
@@ -382,12 +358,6 @@
    "ats": "greenhouse",
    "slug": "vercel",
    "why": "cloud security, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
-  },
-  {
-   "company": "Render",
-   "ats": "ashby",
-   "slug": "render",
-   "why": "platform security, remote US; remote-friendly (Remote In Tech probe 2026-12-08)"
   },
   {
    "company": "Canonical",
@@ -426,21 +396,9 @@
    "why": "network TAC interns; remote-friendly (Remote In Tech probe 2026-12-08)"
   },
   {
-   "company": "Raft",
-   "ats": "greenhouse",
-   "slug": "raft",
-   "why": "Summer 2027 tech interns (check clearance); remote-friendly (Remote In Tech probe 2026-12-08)"
-  },
-  {
    "company": "Nielsen",
    "ats": "smartrecruiters",
    "slug": "TheNielsenCompany",
-   "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
-  },
-  {
-   "company": "Very Good Security",
-   "ats": "lever",
-   "slug": "verygoodsecurity",
    "why": "posted security/IT internships in the Summer 2027 GitHub lists (2026-12-08)"
   },
   {
@@ -1460,12 +1418,6 @@
    "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
   },
   {
-   "company": "HUMAN Security",
-   "ats": "ashby",
-   "slug": "HUMAN",
-   "why": "security/IT postings in the 2027 GitHub lists (2026-12-08)"
-  },
-  {
    "company": "Robinhood",
    "ats": "greenhouse",
    "slug": "robinhood",
@@ -1763,13 +1715,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Volexity",
-   "ats": "greenhouse",
-   "slug": "volexity",
-   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "IDMWORKS",
    "ats": "lever",
    "slug": "idmworks",
@@ -1924,13 +1869,6 @@
    "ats": "ashby",
    "slug": "hoxhunt",
    "why": "found by a web search agent, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Cylake",
-   "ats": "ashby",
-   "slug": "cylake-inc",
-   "why": "found by a web search agent, 6 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -2548,13 +2486,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "MEMX",
-   "ats": "greenhouse",
-   "slug": "memx",
-   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Capstone Investment Advisors",
    "ats": "greenhouse",
    "slug": "capstoneinvestmentadvisors",
@@ -2658,20 +2589,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Artemis",
-   "ats": "ashby",
-   "slug": "artemis",
-   "why": "found by a web search agent, 4 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "RunSybil",
-   "ats": "ashby",
-   "slug": "runsybil-jobs",
-   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Valon Tech",
    "ats": "ashby",
    "slug": "valon",
@@ -2690,13 +2607,6 @@
    "ats": "ashby",
    "slug": "gen-digital",
    "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "XBOW",
-   "ats": "ashby",
-   "slug": "xbowcareers",
-   "why": "found by a web search agent, 1 fitting job on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -2903,13 +2813,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Game Plan Tech",
-   "ats": "greenhouse",
-   "slug": "gameplantech",
-   "why": "found by a web search agent, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Vultr",
    "ats": "ashby",
    "slug": "vultr",
@@ -3003,13 +2906,6 @@
    "host": "hdhl.fa.us6.oraclecloud.com",
    "site": "CX_1",
    "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Rivian and Volkswagen Group Technologies",
-   "ats": "ashby",
-   "slug": "rivianvw.tech",
-   "why": "found by a job scan, 20 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -3136,13 +3032,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "ProArch",
-   "ats": "workable",
-   "slug": "proarch-3",
-   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Lucid Motors",
    "ats": "greenhouse",
    "slug": "lucidmotors",
@@ -3217,13 +3106,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Meridian Partners",
-   "ats": "greenhouse",
-   "slug": "morsecorpcoop",
-   "why": "found by a job scan, 12 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "General Motors",
    "ats": "workday",
    "host": "generalmotors.wd5.myworkdayjobs.com",
@@ -3253,15 +3135,6 @@
    "ats": "greenhouse",
    "slug": "rocketlab",
    "why": "found by a job scan, 32 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Nightwing",
-   "ats": "workday",
-   "host": "nwis.wd12.myworkdayjobs.com",
-   "tenant": "nwis",
-   "site": "NW",
-   "why": "found by a job scan, 24 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -3368,20 +3241,6 @@
    "tenant": "min1009mins",
    "board": "988f7abe-8568-44bf-9697-2f6833fadf07",
    "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "HP IQ",
-   "ats": "greenhouse",
-   "slug": "hpiq",
-   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Fab2",
-   "ats": "ashby",
-   "slug": "fab2",
-   "why": "found by a job scan, 15 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -3510,13 +3369,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Tenstorrent",
-   "ats": "greenhouse",
-   "slug": "tenstorrentuniversity",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Capital Blue Cross",
    "ats": "icims",
    "host": "careers-capbluecross.icims.com",
@@ -3554,13 +3406,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Inversion Space",
-   "ats": "greenhouse",
-   "slug": "inversionspace",
-   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Pacific Fusion",
    "ats": "greenhouse",
    "slug": "pacificfusion",
@@ -3568,24 +3413,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Avertium",
-   "ats": "lever",
-   "slug": "avertium",
-   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Horizon3.ai",
    "ats": "ashby",
    "slug": "horizon3ai",
    "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Cryptic Vector",
-   "ats": "greenhouse",
-   "slug": "crypticvector",
-   "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -3675,13 +3506,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Falcomm",
-   "ats": "workable",
-   "slug": "falcomm",
-   "why": "found by a job scan, 9 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Caterpillar",
    "ats": "workday",
    "host": "cat.wd5.myworkdayjobs.com",
@@ -3742,20 +3566,6 @@
    "ats": "lever",
    "slug": "epwealth",
    "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Bayesian Health",
-   "ats": "ashby",
-   "slug": "bayesianhealth",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "The user Analytics",
-   "ats": "lever",
-   "slug": "questanalytics",
-   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -3849,13 +3659,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Syntiant",
-   "ats": "workable",
-   "slug": "syntiant",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Precision Medicine Group",
    "ats": "greenhouse",
    "slug": "precisionmedicinegroup",
@@ -3935,24 +3738,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Heliux",
-   "ats": "ashby",
-   "slug": "heliux",
-   "why": "found by a job scan, 8 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Atoms",
    "ats": "greenhouse",
    "slug": "cssmerge",
    "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "ENFOS",
-   "ats": "workable",
-   "slug": "enfos-inc",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4016,13 +3805,6 @@
    "ats": "greenhouse",
    "slug": "twitch",
    "why": "found by a job scan, 13 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Simbe Robotics",
-   "ats": "lever",
-   "slug": "SimbeRobotics",
-   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4103,13 +3885,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Quadrillion",
-   "ats": "ashby",
-   "slug": "quadrillion-labs",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "PDT Partners",
    "ats": "greenhouse",
    "slug": "pdtpartners",
@@ -4145,24 +3920,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Reflect Orbital",
-   "ats": "ashby",
-   "slug": "reflect-orbital",
-   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Rhoda ai",
    "ats": "ashby",
    "slug": "rhoda-ai",
    "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "FUTO",
-   "ats": "lever",
-   "slug": "futo-org",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4215,13 +3976,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Atalanta",
-   "ats": "ashby",
-   "slug": "atalanta",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Vital Lyfe",
    "ats": "ashby",
    "slug": "vital-lyfe",
@@ -4242,13 +3996,6 @@
    "ats": "ashby",
    "slug": "first-resonance",
    "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Contoro",
-   "ats": "ashby",
-   "slug": "contoro",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4315,13 +4062,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "HRL Laboratories",
-   "ats": "lever",
-   "slug": "dodmg",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "AI Intern to the CEO",
    "ats": "ashby",
    "slug": "cyvl",
@@ -4335,15 +4075,6 @@
    "tenant": "STS1000SCO",
    "board": "bdcbc22d-c568-4b9f-bc84-421f9522fd47",
    "why": "found by a job scan, 6 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "MERIPLEX",
-   "ats": "ukg",
-   "host": "recruiting2.ultipro.com",
-   "tenant": "MER1034MPCM",
-   "board": "01b8d04a-6592-470e-9a0f-c753e37f1953",
-   "why": "found by a job scan, 11 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4384,13 +4115,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Integra FEC",
-   "ats": "greenhouse",
-   "slug": "integrainterns",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Dynamic Catholic",
    "ats": "lever",
    "slug": "dynamiccatholic",
@@ -4426,24 +4150,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Clockwork Systems",
-   "ats": "greenhouse",
-   "slug": "clockworksystems",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Mercor",
    "ats": "ashby",
    "slug": "mercor",
    "why": "found by a job scan, 14 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Acron Aviation",
-   "ats": "lever",
-   "slug": "acronaviation",
-   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4496,32 +4206,11 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Humble Robotics",
-   "ats": "lever",
-   "slug": "humble-robotics",
-   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Uber",
    "ats": "oracle",
    "host": "iaziqy.fa.ocs.oraclecloud.com",
    "site": "CX_1",
    "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Parallel Systems",
-   "ats": "greenhouse",
-   "slug": "parallel",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Subtotal",
-   "ats": "ashby",
-   "slug": "subtotal",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4592,13 +4281,6 @@
    "ats": "icims",
    "host": "careers-sri.icims.com",
    "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Kira Learning",
-   "ats": "ashby",
-   "slug": "kira",
-   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4710,13 +4392,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Kognitos",
-   "ats": "ashby",
-   "slug": "Kognitos",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "JPMorgan Chase",
    "ats": "oracle",
    "host": "jpmc.fa.oraclecloud.com",
@@ -4732,24 +4407,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Domino Data Lab",
-   "ats": "greenhouse",
-   "slug": "dominodatalab",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Stratolaunch",
    "ats": "greenhouse",
    "slug": "stratolaunch",
    "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Apollo Information Systems",
-   "ats": "ashby",
-   "slug": "apollo-information-systems",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4770,13 +4431,6 @@
    "company": "12Twenty",
    "ats": "greenhouse",
    "slug": "12twenty",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Bellese",
-   "ats": "lever",
-   "slug": "bellese",
    "why": "found by a job scan, 1 fitting job on 2026-12-14",
    "added": "2026-12-14"
   },
@@ -4809,13 +4463,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Evolve Security",
-   "ats": "workable",
-   "slug": "evolve-security",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Rainmaker",
    "ats": "lever",
    "slug": "make-rain",
@@ -4837,38 +4484,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "TribalScale",
-   "ats": "greenhouse",
-   "slug": "tribalscale",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "kos.ai",
-   "ats": "ashby",
-   "slug": "kos.ai",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Espa AI",
-   "ats": "ashby",
-   "slug": "espa",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "AfterQuery",
    "ats": "ashby",
    "slug": "AfterQuery",
    "why": "found by a job scan, 5 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "CTGT",
-   "ats": "ashby",
-   "slug": "ctgt",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4900,38 +4519,10 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Spacial AI",
-   "ats": "ashby",
-   "slug": "spacial",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "InstaLILY",
    "ats": "greenhouse",
    "slug": "instalilyai",
    "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Valstad",
-   "ats": "ashby",
-   "slug": "valstad",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Realm",
-   "ats": "ashby",
-   "slug": "realmalliance",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Dedalus Labs",
-   "ats": "ashby",
-   "slug": "dedalus-labs",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -4956,13 +4547,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Parallel Wireless",
-   "ats": "lever",
-   "slug": "parallelwireless",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Analytic Partners",
    "ats": "lever",
    "slug": "analyticpartners",
@@ -4974,13 +4558,6 @@
    "ats": "workable",
    "slug": "rokt",
    "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Gritt",
-   "ats": "ashby",
-   "slug": "gritt",
-   "why": "found by a job scan, 4 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {
@@ -5005,13 +4582,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Bridge Neurotech",
-   "ats": "ashby",
-   "slug": "bridgeneurotech",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Relling",
    "ats": "ashby",
    "slug": "relling",
@@ -5026,13 +4596,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "RosaicLabs",
-   "ats": "lever",
-   "slug": "rosaiclabs",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Strada Education Foundation",
    "ats": "lever",
    "slug": "stradaeducation",
@@ -5043,13 +4606,6 @@
    "company": "Nex",
    "ats": "greenhouse",
    "slug": "nex",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "DataVisor",
-   "ats": "workable",
-   "slug": "datavisor-jobs",
    "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
@@ -5170,13 +4726,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Data Systems Analysts",
-   "ats": "greenhouse",
-   "slug": "dsa-coop",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Thorlabs",
    "ats": "workable",
    "slug": "thorlabs",
@@ -5263,13 +4812,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Prophet Security",
-   "ats": "ashby",
-   "slug": "prophet-security",
-   "why": "found by a job scan, 3 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "Gelber Group",
    "ats": "greenhouse",
    "slug": "gelbergroup",
@@ -5307,13 +4849,6 @@
    "added": "2026-12-14"
   },
   {
-   "company": "Ellipsis Labs",
-   "ats": "ashby",
-   "slug": "ellipsislabs",
-   "why": "found by a job scan, 2 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
    "company": "i3 Corps",
    "ats": "icims",
    "host": "careers-i3-corps.icims.com",
@@ -5325,29 +4860,6 @@
    "ats": "ashby",
    "slug": "nooks",
    "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "Vestmark",
-   "ats": "greenhouse",
-   "slug": "internrecruiting",
-   "why": "found by a job scan, 1 fitting job on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "N1",
-   "ats": "ashby",
-   "slug": "n1",
-   "why": "found by a job scan, 7 fitting jobs on 2026-12-14",
-   "added": "2026-12-14"
-  },
-  {
-   "company": "RFA Engineering Dubuque Office",
-   "ats": "ukg",
-   "host": "recruiting2.ultipro.com",
-   "tenant": "RFA1000RFAE",
-   "board": "c6360fd1-bd6a-45b8-984f-6d7b65050c8b",
-   "why": "found by a job scan, 17 fitting jobs on 2026-12-14",
    "added": "2026-12-14"
   },
   {

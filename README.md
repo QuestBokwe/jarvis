@@ -68,7 +68,7 @@ Every scanner reads `data/field.json` (see `scripts/field.py`). Without that fil
 
 The scorer gives full level points for a job at your level and fewer points the further a job is above or below it. Search words follow the level too, for example "entry level" for students and "senior" or "lead" for seniors. You can also edit it by hand: `python scripts/field.py` shows the current values, and `python scripts/field.py check` validates the file.
 
-`data/watchlist.json` ships with security and IT employers. After onboarding, `discover.py` adds employers from your field. The `school-watch` skill is written for one university, so edit it or ignore it.
+`data/watchlist.json` ships with 663 employers. Each one posts jobs outside IT too (finance, marketing, sales, operations, HR, health care), checked against their live job boards on 2026-12-14. Employers that only hire IT or engineering were removed. After onboarding, `discover.py` adds employers from your own field. Whenever Claude comes across a new job board or careers page, the `add-job-board` skill tests it and adds it. Boards Jarvis can't scan go to `data/job-boards.md` for you to check by hand. The `school-watch` skill is written for one university, so edit it or ignore it.
 
 ## Safety
 - `.claude/hooks/block_unsafe.py` blocks sending, submitting, paying, account creation and uploads outside the packet folders. If the hook crashes, it blocks everything.
