@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instant answers with no Claude run and no cost. The dashboard and the command line call these.
+"""Instant answers with no Claude run and no cost. The command line, daily.py and fresh_alert.py call these.
 
   python scripts/quick.py prepared | due | alerts
 

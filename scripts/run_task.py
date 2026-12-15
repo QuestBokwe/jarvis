@@ -45,7 +45,7 @@ STAGE = ROOT / "logs" / "run_stage.json"
 
 
 def stage(task, text):
-    """What a scheduled run is doing right now, for /status and the dashboard. text='' = finished."""
+    """What a scheduled run is doing right now, for status checks. text='' = finished."""
     import json
     import os
     try:

@@ -250,8 +250,8 @@ def _due(rows, days):
 
 @contextlib.contextmanager
 def _lock(wait=15.0):
-    """One writer at a time. Each change rewrites the whole table, so the daily scan and a dashboard
-    button pressed in the same moment could lose a row (2026-12-14)."""
+    """One writer at a time. Each change rewrites the whole table, so the daily scan and a manual update
+    made in the same moment could lose a row (2026-12-14)."""
     lock = DB.with_name("tracker.lock")
     lock.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

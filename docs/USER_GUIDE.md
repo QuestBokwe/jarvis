@@ -170,13 +170,13 @@ Jarvis finds jobs in two layers.
 | `python scripts/deep_scan.py` | Every non-Workday employer on your watchlist; keeps what fits your field, level and area, then reads and scores each posting | about 5 minutes |
 | `python scripts/deep_scan.py --workday` | The Workday employers (slower; they limit request speed) | up to 1 hour |
 | `python scripts/watchlist.py --days 7` | New on-target jobs from your watchlist in the last 7 days | minutes |
-| `python scripts/jobspy_scout.py --hours 168` | Indeed and Glassdoor (and LinkedIn by default, see the note below) | minutes |
+| `python scripts/jobspy_scout.py --hours 168` | Indeed, Glassdoor and LinkedIn (public guest search, no login) | minutes |
 | `python scripts/github_lists.py --days 7` | Community internship lists on GitHub (students) | seconds |
 | `python scripts/feeds.py` | A few smaller boards with official feeds | seconds |
 
 The watchlist (`data/watchlist.json`) ships with 663 employers that hire outside IT, checked live on 2026-12-14. Onboarding, `discover.py`, board-hunt and add-job-board add employers from your own field over time. Never edit the watchlist by hand: `discover.py` adds an employer only after its live board shows a fitting job.
 
-**LinkedIn note:** `jobspy_scout.py` includes LinkedIn's public guest search by default. LinkedIn's terms of service restrict automated access. To leave it out, pass `--sites indeed,glassdoor`.
+**LinkedIn:** searched through its public guest pages, never logged in, a few results per search with pauses. LinkedIn's terms restrict automated access, so to leave it out pass `--sites indeed,glassdoor`.
 
 **Layer 2: Claude (uses your plan).** Claude searches the web, reads the employer's posting, checks dealbreakers, scores with `job_score.py`, adds strong matches to the tracker and builds packets. Say `find jobs` or run `python scripts/run_task.py scout`.
 

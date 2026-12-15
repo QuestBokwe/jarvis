@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Jarvis's outbox: alerts, reports and reminders land in data/notifications.md, newest first.
-Read it on the dashboard, or ask Claude (Remote Control or the terminal) "what's new?". Stdlib only.
+Read it with --show, or ask Claude (Remote Control or the terminal) "what's new?". Stdlib only.
 
   python scripts/notify.py data/digest.md
   python scripts/notify.py --text "Backup finished"
