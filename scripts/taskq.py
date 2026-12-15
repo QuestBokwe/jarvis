@@ -185,6 +185,8 @@ def main(a):
                     break
                 ran += 1
                 print(f"#{t['id']} {t['status']}: {(t['result'] or '')[:200]}")
+                import notify
+                notify.send(f"Task #{t['id']} {t['status']}.\n{t['result'] or ''}")
                 if "--all" not in a:
                     break
             if not ran:

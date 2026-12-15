@@ -9,7 +9,7 @@ argument-hint: [question]
 ## Steps
 1. Decide the 2 to 4 sub-questions that actually answer it.
 2. WebSearch each. Prefer primary sources (official docs, vendor pages, .gov, .edu) over blog posts. Fetch the best pages.
-3. Answer in chat (Telegram length) if it fits in 15 lines. Otherwise write data/notes/research-<slug>-YYYY-MM-DD.md, one page: Answer first, then evidence bullets, then Sources as [Title](url).
+3. Answer in chat (phone length) if it fits in 15 lines. Otherwise write data/notes/research-<slug>-YYYY-MM-DD.md, one page: Answer first, then evidence bullets, then Sources as [Title](url).
 4. If sources disagree, show both sides in one line each. If the answer is genuinely unclear, say so.
 
 ## Rules

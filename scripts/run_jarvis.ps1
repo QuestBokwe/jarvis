@@ -1,4 +1,4 @@
-# Thin wrapper for Task Scheduler. All logic (logging, usage tracking, Telegram push) is in scripts\run_task.py.
+# Thin wrapper for Task Scheduler. All logic (logging, usage tracking, notification) is in scripts\run_task.py.
 # powershell -NoProfile -File scripts\run_jarvis.ps1 -Task brief
 param(
   [ValidateSet("triage","scout","followups","digest","brief","weekly")]

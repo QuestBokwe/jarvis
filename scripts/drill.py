@@ -7,7 +7,7 @@ Bank: data/drill/questions.json (edit freely). State: data/drill/state.json.
   python scripts/drill.py grade ok|miss
   python scripts/drill.py stats
 
-Telegram: the bridge sends one question each morning; /a shows the answer, /got or /miss grades it, /q asks another.
+daily.py writes one question to data/notifications.md each morning.
 Box intervals in days: 1, 3, 7, 21. A miss sends the question back to box 1.
 """
 import json

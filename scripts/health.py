@@ -4,7 +4,7 @@
   python scripts/health.py
 
 Old backups, a job scan that stopped running, broken or ruled-out packets, and logs growing too big.
-The Telegram bridge sends this once a day after 08:15, and repeats an unchanged warning only on Mondays.
+daily.py writes this once a day after 08:15, and repeats an unchanged warning only on Mondays.
 """
 import sys
 from datetime import datetime, timedelta

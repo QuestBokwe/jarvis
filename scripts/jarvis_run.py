@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The ONE place Jarvis launches headless Claude. Used by the Telegram bridge and
+"""The ONE place Jarvis launches headless Claude. Used by the task queue and
 scheduled tasks, so every run is logged and every run is launched the same safe way.
 
 Safe-launch rules enforced here:
@@ -157,4 +157,4 @@ def run(prompt, source, resume=False, display_prompt=None, max_turns=None, timeo
 
 
 if __name__ == "__main__":
-    print("Library module. Use scripts/run_task.py or the Telegram bridge.")
+    print("Library module. Use scripts/run_task.py or scripts/taskq.py.")

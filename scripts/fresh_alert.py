@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Morning fresh-job alert for Telegram. Added 2026-12-01.
+"""Fresh-job alert, written to data/notifications.md. Added 2026-12-01.
 Watchlist employers (last 2 days) + GitHub internship lists + JobSpy Indeed (last 48 hours), every check applied
 (field, no senior, location, dealbreaker text, reject list, tracker duplicate and freshness).
 Each job is alerted once (data/alerts_seen.json). Pure scripts: no Claude run, no cost.
@@ -7,7 +7,7 @@ Each job is alerted once (data/alerts_seen.json). Pure scripts: no Claude run, n
   python scripts/fresh_alert.py            print today's alert (marks jobs as seen)
   python scripts/fresh_alert.py --dry      print without marking
 
-The Telegram bridge sends it once a day after 07:30 (see daily.py). Empty days send nothing.
+daily.py writes it after 07:30 and 17:00. Empty days send nothing.
 """
 import json
 import sys
@@ -69,7 +69,7 @@ def format_alert(hits, rejected=0):
 
 
 def build_limited(limit=LIMIT):
-    """build() in its own process, stopped after the limit, so a slow job site can never jam the bridge."""
+    """build() in its own process, stopped after the limit, so a slow job site can never jam anything else."""
     import subprocess
     p = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--push"], capture_output=True, timeout=limit, cwd=ROOT,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -124,7 +124,7 @@ if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     text = build(mark="--dry" not in sys.argv)
-    if "--push" in sys.argv:  # the bridge reads this: the alert, or nothing at all
+    if "--push" in sys.argv:  # prints the alert, or nothing at all
         print(text)
     else:
         print(text or "No new jobs today.")

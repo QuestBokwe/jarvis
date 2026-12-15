@@ -1,5 +1,4 @@
 # Core
-python-telegram-bot[job-queue]>=21
 python-dotenv>=1.0
 tzdata
 fastapi>=0.110
@@ -11,5 +10,3 @@ pypdf>=4.0
 openpyxl>=3.1
 # Tests
 pytest>=8
-# Optional: speech to text for voice notes
-# faster-whisper

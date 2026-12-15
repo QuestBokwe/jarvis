@@ -8,7 +8,7 @@ Only answers the user gave himself go in, with the date. Nothing is guessed or c
   python scripts/answers.py add-new <key> "<question>" "<answer>"    a question outside the topics
   python scripts/answers.py list | topics | remove <key>
 
-Telegram: /answers shows the open ones, /answer sql I used it in class saves one.
+The dashboard shows the open ones.
 Answers older than 180 days are marked OLD: ask the user again before using them.
 Facts already in data/profile.json (graduation date, work authorization, GPA, salary) stay there, not here.
 A saved answer is for form questions. It never becomes a resume claim: only master_resume.md does that.

@@ -74,7 +74,7 @@ class Tracker(Sandbox):
 
 class Backup(Sandbox):
     def test_backup_verifies_and_excludes_secrets(self):
-        (self.root / ".env").write_text("TELEGRAM_BOT_TOKEN=secret")
+        (self.root / ".env").write_text("SOME_TOKEN=secret")
         (self.root / "data" / "keep.md").write_text("x")
         r = self.run_script("backup.py", "t")
         self.assertIn("KB, verified", r.stdout, r.stderr)  # the restore test rightly fails: this sandbox has no databases

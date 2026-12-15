@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run log for every headless Claude run (Telegram and scheduled). SQLite, local only.
+"""Run log for every headless Claude run (tasks and scheduled). SQLite, local only.
 
 Every run gets a row BEFORE it starts (status 'running') and a final status after,
 so a crash or power cut can never make a run vanish: on startup, stale 'running'
@@ -10,6 +10,7 @@ rows are marked 'interrupted'.
 
 Note: prompts and results are stored here. The file is gitignored, keep it that way.
 """
+import os
 import sqlite3
 import sys
 from datetime import datetime, timedelta
@@ -127,3 +128,43 @@ if __name__ == "__main__":
     else:
         print(__doc__)
         sys.exit(1)
+
+
+def _win_exe(pid):
+    """Program path of a live Windows process in lower case, or ''. Asks Windows directly: the old
+    `tasklist` call timed out now and then, and a live bridge looked dead (2026-12-14)."""
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    k.QueryFullProcessImageNameW.argtypes = (wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                            ctypes.POINTER(wintypes.DWORD))
+    k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    h = k.OpenProcess(0x1000 | 0x00100000, False, pid)  # limited query + synchronize
+    if not h:
+        return ""
+    try:
+        if k.WaitForSingleObject(h, 0) == 0:  # it has already exited
+            return ""
+        buf, n = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
+        return buf.value.lower() if k.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)) else ""
+    finally:
+        k.CloseHandle(h)
+
+
+def alive(pid):
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return False
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        return "python" in _win_exe(pid)
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False

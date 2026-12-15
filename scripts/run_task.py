@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scheduled task runner. Logs the run, saves the output, pushes it to Telegram.
+"""Scheduled task runner. Logs the run, saves the output, adds it to data/notifications.md.
 
   python scripts/run_task.py brief|triage|scout|followups|digest|weekly
 """
@@ -12,7 +12,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / "bridge"))
 import jarvis_run  # noqa: E402
 import notify  # noqa: E402
 import runlog  # noqa: E402
@@ -63,10 +62,9 @@ def stage(task, text):
 def running_stage():
     """The saved stage if that run is still alive, else None."""
     import json
-    import start_bridge
     try:
         s = json.loads(STAGE.read_text(encoding="utf-8"))
-        return s if start_bridge.alive(s["pid"]) else None
+        return s if runlog.alive(s["pid"]) else None
     except (OSError, ValueError, KeyError):
         return None
 

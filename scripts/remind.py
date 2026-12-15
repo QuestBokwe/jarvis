@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reminder store for Jarvis. Claude adds reminders, the Telegram bot delivers them.
+"""Reminder store for Jarvis. Claude adds reminders, daily.py run writes them to data/notifications.md.
 
 CLI (what Claude runs):
   python scripts/remind.py add 2026-11-12T15:00 "call WVU enrollment"

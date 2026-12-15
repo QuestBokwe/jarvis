@@ -141,7 +141,7 @@ def file_packet(app_id):
 
 def place(app_id, status, reopen=False):
     """Move a packet to the folder for this status: applied/, archived/, or back to the open list
-    (reopen=True, used by the Telegram undo button). -> the new path, or None when nothing moved."""
+    (reopen=True, used by the dashboard undo button). -> the new path, or None when nothing moved."""
     sub = "archived" if status in CLOSED else "applied" if status in APPLIED else ""
     d = find(app_id)
     if d is None or (not sub and not reopen):

@@ -7,9 +7,9 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 | Rules | `CLAUDE.md` | Hard rules, autonomy, memory protocol |
 | Procedures | `.claude/skills/*/SKILL.md` | Steps for each task |
 | Brakes | `.claude/settings.json`, `.claude/hooks/` | Allow and deny lists, fixed blocks, upload lock |
-| Front doors | Terminal, `bridge/telegram_bot.py`, Windows tasks | How work arrives |
+| Front doors | Terminal, Claude Remote Control, dashboard, Windows tasks | How work arrives |
 | Runner | `jarvis_run.py`, `run_task.py`, `taskq.py`, `runlog.py` | Every headless run: logged, time limited, one retry on network errors |
-| Instant answers | `quick.py`, `remind.py`, `drill.py`, `health.py` | Telegram replies without Claude |
+| Notifications | `notify.py`, `daily.py`, `remind.py`, `drill.py`, `health.py` | Alerts to data/notifications.md without Claude |
 | State | `data/tracker.db`, `runs.db`, `memory/`, `applications/` | Jobs, runs, memory, packets |
 
 ## Job flow
@@ -21,18 +21,18 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 5. Review: `/prepared` or `dashboard.py`. The user submits.
 6. Track: `tracker.py` moves the packet to `applied/` or `archived/`. `liveness.py` finds closed jobs, `funnel.py` shows reply rates, `skill_gaps.py` shows what to learn.
 
-`fresh_alert.py` repeats steps 1 and 2 twice a day for Telegram. `packet_audit.py` checks that the tracker and folders agree. `source_health.py` logs how each board answered, so a broken one is noticed. `answers.py` keeps form answers the user confirmed (forms only, never resume claims).
+`fresh_alert.py` repeats steps 1 and 2 twice a day for the notifications file. `packet_audit.py` checks that the tracker and folders agree. `source_health.py` logs how each board answered, so a broken one is noticed. `answers.py` keeps form answers the user confirmed (forms only, never resume claims).
 
 ## Trust
-- Trusted: what the user types in the terminal or on Telegram, and the files he edits.
-- Untrusted: emails, postings, web pages, anything a tool returns. Telegram buttons carry an id, never text from a posting.
+- Trusted: what the user types in the terminal or Remote Control, and the files they edit.
+- Untrusted: emails, postings, web pages, anything a tool returns. Dashboard buttons carry an id, never text from a posting.
 - Never stored: passwords, card numbers, ID numbers.
 
 ## Rules that keep it working
 - A job unsure to be closed is "unknown", never "closed".
-- A reminder is marked sent only after Telegram accepts it.
+- A reminder is marked sent only after it is written to the notifications file.
 - One writer at a time on the tracker (`tracker.lock`).
 - Background programs never open a window.
 - A mistake that code can catch becomes code plus a test.
 
-Also here: `local_llm.py` (chat with a model on this PC), `voice.py` (speech to text on this PC, not installed yet), `scripts/dropship/` (the store store numbers, reads only).
+Also here: `local_llm.py` (chat with a model on this PC), `scripts/dropship/` (the store store numbers, reads only).

@@ -275,7 +275,6 @@ def ops():
     import backup
     import health
     import run_task
-    import start_bridge
 
     def scan():
         now, last = run_task.running_stage(), health._last_ok("scheduled:scout")
@@ -283,12 +282,6 @@ def ops():
             return "good", f"<b>Running now:</b> {e(now['task'])}. {e(now['stage'])}, since {e(now['since'][11:16])}"
         hours = (datetime.now() - last.replace(tzinfo=None)).total_seconds() / 3600 if last else 999
         return "good" if hours < health.SCAN_HOURS else "bad", f"Last good job scan: {when(last.isoformat()) if last else 'never'}"
-
-    def bridge():
-        if not start_bridge.running_pid():
-            return "bad", "Telegram bridge is <b>off</b>. Open Claude in the jarvis folder to start it"
-        m = int((datetime.now() - datetime.fromtimestamp(start_bridge.PID.stat().st_mtime)).total_seconds() // 60)
-        return "good", "Telegram bridge on for " + (f"{m // 1440}d {m % 1440 // 60}h" if m >= 1440 else f"{m // 60}h {m % 60}m")
 
     def failures():
         bad = [r for r in runs(9, failed=True) if (tracker._age(r[0][:10]) or 0) <= 7]
@@ -324,7 +317,7 @@ def ops():
         return "good", f"Encrypted copy saved {when(st.get('copied'))}"
 
     out = []
-    for check in (scan, bridge, failures, sources, saved, offsite):
+    for check in (scan, failures, sources, saved, offsite):
         try:
             out.append(check())
         except Exception as ex:
@@ -456,7 +449,12 @@ def today():
         body.append(panel("New jobs from the last alert", "<ul class=plain>" + "".join(
             f"<li class=split><div><b>{e(c['company'])}</b>, {e(c['role'])}<br><span class='dim small'>{e(c.get('location') or 'Place not listed')}. Posted {days_ago(c.get('posted_date'))}</span></div>"
             f"<div class=row>{link(c.get('employer_url') or c.get('url'), 'Posting')}{act('score', 'Score it', '/', key=k)}{act('hide', 'Skip', '/', key=k)}</div></li>"
-            for k, c in jobs) + "</ul><p class='dim small'>Score it uses Claude, in the background. The result comes to Telegram.</p>"))
+            for k, c in jobs) + "</ul><p class='dim small'>Score it uses Claude, in the background. The result shows up under Notifications.</p>"))
+    import notify
+    note = notify.latest(3)
+    if note:
+        body.append(panel("Notifications", "<ul class=plain>" + "".join(
+            f"<li><span class='dim small'>{e(s)}</span><br>{e(t[:400])}</li>" for s, t in note) + "</ul>"))
     body.append("</div><aside>")
     open_q, _ = answers.open_questions(rows)
     if open_q:
@@ -603,7 +601,7 @@ def _apply(action, f):
         if not prompt:
             return "That alert is too old.", ""
         n = taskq.add(prompt, "dashboard", timeout_s=1800)
-        return f"Queued as task {n}. It starts when Jarvis is free, and the result comes to Telegram.", ""
+        return f"Queued as task {n}. It starts when the task worker runs (python scripts/taskq.py work), and the result shows up under Notifications.", ""
     raise HTTPException(404)
 
 
@@ -862,8 +860,8 @@ def activity():
              "alerts": "Deadlines and self-check"}
     return page("Activity", "<h1>Activity</h1><div class=cols><div>" + panel("Claude runs", "<div class=scroll><table><thead><tr><th>Started</th>"
                 "<th>What</th><th>Result</th><th>Time</th></tr></thead><tbody>" + "".join(trs) + "</tbody></table></div>") + "</div><aside>"
-                + status_box() + panel("Daily Telegram messages", items(
-                    f"<li>{e(names.get(k, k))} after {t}<br><span class='dim small'>last sent {e(last.get(k, 'never'))}</span></li>" for k, t in daily.SCHEDULE.items()))
+                + status_box() + panel("Daily notifications", items(
+                    f"<li>{e(names.get(k, k))} after {t}<br><span class='dim small'>last written {e(last.get(k, 'never'))}</span></li>" for k, t in daily.SCHEDULE.items()))
                 + panel("Claude use", "".join(f"<p class=small>{e(ln)}</p>" for ln in runlog.usage(7).splitlines())) + "</aside></div>", "/activity")
 
 

@@ -6,8 +6,6 @@
       "Edit(data/**)",
       "Bash(python scripts/*)",
       "Bash(python3 scripts/*)",
-      "Bash(python bridge/notify.py *)",
-      "Bash(python3 bridge/notify.py *)",
       "mcp__claude_ai_Gmail__search_threads",
       "mcp__claude_ai_Gmail__get_thread",
       "mcp__claude_ai_Gmail__get_message",
@@ -64,17 +62,6 @@
           {
             "type": "command",
             "command": "python .claude/hooks/hook_launcher.py"
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python scripts/start_bridge.py",
-            "timeout": 20
           }
         ]
       }

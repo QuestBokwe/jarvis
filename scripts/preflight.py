@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Startup checks. Catches a broken setup before it fails silently at 8am.
 
-  python scripts/preflight.py [--bridge]
+  python scripts/preflight.py
 Exit code 1 if any FAIL. WARN means it works but you should look.
 """
 import json
@@ -37,7 +37,7 @@ def _env_file() -> dict:
     return out
 
 
-def run_checks(bridge: bool = False):
+def run_checks():
     r = []  # (level, name, detail)
 
     claude = shutil.which("claude")
@@ -59,15 +59,6 @@ def run_checks(bridge: bool = False):
     env = _env_file()
     if "ANTHROPIC_API_KEY" in env:
         r.append(("FAIL", ".env", "contains ANTHROPIC_API_KEY. Remove it."))
-    if bridge:
-        missing = [k for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_USER_ID") if not env.get(k)]
-        r.append(("FAIL" if missing else "PASS", ".env", f"missing {missing}" if missing else "Telegram values present"))
-        try:
-            import telegram  # noqa: F401
-            r.append(("PASS", "python-telegram-bot", "installed"))
-        except ImportError:
-            r.append(("FAIL", "python-telegram-bot", "run: pip install -r bridge/requirements.txt"))
-
     try:
         s = json.loads((ROOT / ".claude" / "settings.json").read_text())
         deny = " ".join(s.get("permissions", {}).get("deny", []))
@@ -122,6 +113,6 @@ def format_report(results) -> str:
 
 
 if __name__ == "__main__":
-    res = run_checks(bridge="--bridge" in sys.argv)
+    res = run_checks()
     print(format_report(res))
     sys.exit(1 if any(lv == "FAIL" for lv, _, _ in res) else 0)

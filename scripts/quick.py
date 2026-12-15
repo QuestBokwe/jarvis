@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Instant Telegram answers: no Claude run, no cost. Added 2026-12-14. bridge/telegram_bot.py calls these.
+"""Instant answers with no Claude run and no cost. The dashboard and the command line call these.
 
   python scripts/quick.py prepared | due | alerts
 
-Buttons are lists of rows, each row a list of (label, data). Nothing here submits or sends an
+Nothing here submits or sends an
 application: "Mark applied" only records what the user already did himself.
 """
 import hashlib
@@ -27,46 +27,6 @@ UNDO_COLS = ("status", "date_applied", "next_action", "next_action_date", "last_
 OUTCOMES = {"assessment": "Assessment", "interview": "Interview", "offer": "Offer", "rejected": "Rejected", "ghosted": "No reply"}
 # Never written to disk (CLAUDE.md rule 6): card numbers, SSN, passwords.
 SECRET = re.compile(r"\b\d{3}-\d{2}-\d{4}\b|\b(?:\d[ -]?){13,19}\b|\b(password|passcode|pin)\s*(is|:|=)", re.I)
-
-HELP = """Instant, no Claude used:
-/prepared  packets ready to submit, best first
-/due  deadlines and next steps
-/applied id  you sent it, I record it
-/skip id  drop a job
-/answers  form questions I need from you
-/answer sql yes, in class  answer one, once
-/todo text  add a task (end with: due 2026-12-20)
-/note text  save a note
-/remind 30m text  also 2h, 1d, or daily 08:00 text
-/reminders  list them and cancel
-/fresh  new jobs now
-/status  what I am busy with
-/tasks, /cancel 12  background tasks
-/mem words, /forget 12  my memory
-/q /a /got /miss  interview practice
-/usage /runs /check  health and limits
-/mode, /local text, /localnew  the free model on your PC
-
-Uses Claude:
-any plain message, or a voice message
-/brief  morning summary
-/jobs  check job email
-/task research: question  run it in the background
-/new  fresh conversation"""
-
-
-# What Telegram shows when the user types "/" (2026-12-14). Most used first. Names must exist in telegram_bot.py.
-MENU = [("prepared", "Packets ready to submit"), ("due", "Deadlines and next steps"), ("fresh", "New jobs now"),
-        ("applied", "I sent one: /applied zoox"), ("skip", "Drop a job: /skip zoox"),
-        ("answers", "Form questions I need from you"), ("answer", "Answer one: /answer sql yes, in class"), ("todo", "Add or list tasks"),
-        ("note", "Save a note"), ("remind", "Remind me: /remind 30m text"), ("reminders", "List and cancel reminders"),
-        ("status", "What Jarvis is busy with"), ("brief", "Morning summary (uses Claude)"),
-        ("jobs", "Check job email (uses Claude)"), ("task", "Run something in the background (uses Claude)"),
-        ("tasks", "Background tasks"), ("cancel", "Stop a background task"), ("q", "Interview question"),
-        ("a", "Show the answer"), ("got", "I got it right"), ("miss", "I missed it"), ("mem", "Search my memory"),
-        ("usage", "Claude usage"), ("runs", "Last runs"), ("check", "Check the setup"), ("mode", "Claude or the local model"),
-        ("new", "Fresh conversation"), ("help", "Every command")]
-
 
 # ---------- jobs ----------
 def prepared(rows=None, limit=10):
@@ -250,7 +210,7 @@ def skip_fresh(key):
     c = _fresh()["items"].get(key)
     if not c:
         return "That alert is too old."
-    rejects.add(c, "The user skipped it on Telegram")
+    rejects.add(c, "The user skipped it")
     return f"Skipped, I will not show it again: {c['company']}, {c['role']}."
 
 

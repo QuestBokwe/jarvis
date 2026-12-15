@@ -14,7 +14,6 @@ data/*
 !data/title_aliases.json
 *.pdf
 *.docx
-bridge.log*
 *.db
 *.sqlite
 *.log
