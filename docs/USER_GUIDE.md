@@ -71,7 +71,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Step 2: download Jarvis and install the `jarvis` command**
 
 ```bash
-git clone https://github.com/<owner>/jarvis.git
+git clone https://github.com/QuestBokwe/jarvis.git
 cd jarvis
 pip install -e .
 ```

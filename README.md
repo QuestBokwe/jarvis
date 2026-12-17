@@ -36,9 +36,9 @@ One job scored 70+, so its packet was built on its own. A suburb was scored as "
 You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12 or newer, and Git.
 
 1. **Install Claude Code** ([setup page](https://code.claude.com/docs/en/setup)). Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`. macOS/Linux: `curl -fsSL https://claude.ai/install.sh | bash`.
-2. **Download Jarvis** (replace the link with this repository's address):
+2. **Download Jarvis:**
    ```
-   git clone https://github.com/<owner>/jarvis.git
+   git clone https://github.com/QuestBokwe/jarvis.git
    cd jarvis
    pip install -e .
    ```
