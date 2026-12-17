@@ -34,8 +34,7 @@ def test_screen_saves_the_quote_and_restore_undoes_it(tmp_path, monkeypatch):
     job = {"company": "Acme", "role": "IAM Analyst", "url": "https://x/1", "_text": "A training fee is required to join"}
     kept, _, new = jobspy_scout.screen([job, {"company": "Lockheed Martin", "role": "IT Intern", "url": "https://x/2", "_text": "hi"}], known=[])
     rows = rejects.load()
-    assert kept == [] and len(new) == 2 and "training fee" in rows[0]["quote"] and "quote" not in rows[1]
-    assert rows[1]["reason"] == "auto: defense contractor"
+    assert [k["company"] for k in kept] == ["Lockheed Martin"] and len(new) == 1 and "training fee" in rows[0]["quote"]
     assert rejects.restore("https://nope") is None and rejects.restore("https://x/1")["company"] == "Acme"
     assert not rejects.is_rejected(job)
 

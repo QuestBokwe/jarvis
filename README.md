@@ -27,7 +27,7 @@ One job scored 70+, so its packet was built on its own. A suburb was scored as "
 | **Learn you** | Reads your resume, then research agents work out your job titles, field words, skills, area, level and the employers that hire people like you. You approve the result. |
 | **Find skills you forgot** | "Balanced the register" proves *cash handling*. It shows what your work already proves and adds only what you approve. |
 | **Find jobs** | 663 employer job boards to start (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS and more), plus Indeed, Glassdoor, LinkedIn's public search and community lists. It also catches jobs like yours under other names. |
-| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Dealbreakers (too many years, fees, abroad) are dropped and never shown again. |
+| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Only jobs that can't work for anyone at your level are dropped: too many years required, a fee to start, or abroad. |
 | **Build packets** | For every job scoring 70+: a one-page resume chosen from your real experience, a short cover letter, form answers and a list of gaps. Every claim must trace back to your resume, or the build stops. |
 | **Keep you on track** | Tracker, deadlines, reminders, tasks, notes, response rates and one screen for the day (`jarvis today`). |
 | **Help you get the job** | Interview practice, interview prep, email reply drafts (never sent), recruiter checks, and who to message at a company. |
@@ -67,6 +67,16 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 | Ask anything | `jarvis chat`, then type: "tailor the Acme job", "prep me for the Acme interview", "check my job email", "is this recruiter legit?" |
 
 All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside Claude, the same commands are in the `/` menu as `/jarvis find`, `/jarvis today` and so on.
+
+## What Jarvis leaves to you
+Some requirements rule a job out for one person and not another, so Jarvis never drops a job for them. These jobs are found and scored like any other: read the posting and decide.
+- US citizenship required
+- "U.S. Person" or export control (ITAR)
+- Security clearance
+- Defense and government contractors
+- Commission-only pay
+
+Skip one with `jarvis skip <id>` and it won't come back.
 
 ## How `jarvis find` works
 1. Free scripts read every job board on your list and drop what can never fit.

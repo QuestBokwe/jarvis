@@ -26,25 +26,11 @@ import jobkey  # noqa: E402
 FILE = ROOT / "data" / "scout_rejects.json"
 
 # Always rejected: a job that charges you to start. Too many years is checked below against your level (data/field.json).
-# Citizenship, clearance, U.S. Person and commission-only are not rejected here: whether they rule a job out
+# Citizenship, clearance, U.S. Person, commission-only and the kind of employer (defense included) are not rejected here: whether they rule a job out
 # depends on the person, so they stay in the posting for scoring and for you to judge (2026-12-17).
 DEALBREAKERS = [
     ("asks for fees", r"\b(training|starter|equipment)\s+(fee|kit)\s+(is\s+)?required\b"),
 ]
-
-
-# Defense contractors, matched on the company name.
-DEFENSE = re.compile(r"\b(lockheed( martin)?|raytheon|rtx|collins aerospace|pratt (&|and) whitney|northrop( grumman)?|"
-                     r"general dynamics|gdit|electric boat|l3 ?harris|bae systems|huntington ingalls|leidos|saic|"
-                     r"science applications international|booz allen|caci|mantech|peraton|parsons|anduril|"
-                     r"aerospace corp(oration)?|johns hopkins (university )?applied physics|jhu ?apl|mitre|"
-                     r"skydio|saronic|shield ai|aevex|epirus|palantir usg|peraton labs|"  # 2026-12-14, found by the board hunt
-                     r"sierra nevada|textron|general atomics|kbr)\b", re.I)
-
-
-def defense_employer(company):
-    """'defense contractor' when the company is on the list, else ''."""
-    return "defense contractor" if DEFENSE.search(company or "") else ""
 
 
 # Phrases that say a requirement does not apply. Removed before scanning.

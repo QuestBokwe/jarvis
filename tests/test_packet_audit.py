@@ -36,8 +36,8 @@ def test_audit_sorts_prepared_rows(world):
             {"id": "c-1", "company": "Core", "role": "IT Intern", "status": "prepared"},
             world("l-1", "Lockheed Martin", status="skipped")]
     a = packet_audit.audit(rows)
-    assert (a["ready"], a["filed"], a["missing"], a["defense"]) == (["a-1"], ["b-1"], ["c-1"], ["l-1"])
-    assert len(packet_audit.lines(a)) == 3
+    assert (a["ready"], a["filed"], a["missing"]) == (["a-1"], ["b-1"], ["c-1"]) and "defense" not in a
+    assert len(packet_audit.lines(a)) == 2
 
 
 def test_failing_open_packet_is_flagged(world):

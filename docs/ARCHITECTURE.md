@@ -15,7 +15,7 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 ## Job flow
 1. Find: `watchlist.py` (employer boards), `github_lists.py`, `jobspy_scout.py` (Indeed, Glassdoor, LinkedIn guest search), `feeds.py` (small boards with official feeds), `usajobs.py` (needs a key), `scout_queries.py` (web). `links.py` swaps board links for the employer's page when it can.
    `discover.py` grows the list: it takes employers from every job link seen, tests their public feed, and adds those with a fitting US job. The board-hunt skill sends agents to find more.
-2. Filter: `rejects.py` (fees, too many years for your level, defense contractors), `posting_facts.py` (reads the employer page, location, graduation, state-limited remote), `tracker.py match` (duplicates, age).
+2. Filter: `rejects.py` (fees, too many years for your level), `posting_facts.py` (reads the employer page, location, graduation, state-limited remote), `tracker.py match` (duplicates, age).
 3. Score: `job_score.py`. The same facts always give the same score.
 4. Build: 70+ gets a packet. `resume_check.py` traces each claim to the master resume, `make_pdf.py` builds it, `pdf_text_check.py` reads it back.
 5. Review: `python scripts/packet_audit.py` lists packets ready to submit. The user submits.

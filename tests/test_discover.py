@@ -53,7 +53,7 @@ def test_only_a_fitting_us_job_gets_an_employer_added():
                      ("Lockheed Martin", good), ("Best Staffing", good), ("Okta, Inc.", good)):
         host = "boards.greenhouse.io" if co.startswith("Okta") else "jobs.lever.co"
         go([(co, f"https://{host}/{co.split()[0].lower()}x/1")], jobs)
-    assert names() == ["Okta", "Acme"]
+    assert names() == ["Okta", "Acme", "Lockheed Martin"]  # defense employers are the user's call (2026-12-17)
 
 
 def test_failed_board_is_not_retried_every_day():

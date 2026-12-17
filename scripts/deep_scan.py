@@ -7,7 +7,7 @@ filter kept 50 of 26,007 jobs and quietly dropped on-site software and data inte
   python scripts/deep_scan.py --rescore       score the saved list again without reading the boards
 
 The daily scan guesses from the title and text whether a job fits. This one only drops what can never work (senior,
-abroad, wrong place, too old, defense) and lets posting_facts.py decide from the employer's page:
+abroad, wrong place, too old) and lets posting_facts.py decide from the employer's page:
   internships  in a target field, up to 90 days old, anywhere in the US (fall, spring and co-op: remote or local only)
   other jobs   in a target field, up to 45 days old, remote or near home (data/field.json)
 Output: data/scout_runs/<date>-deep[-workday].jsonl and .scored.jsonl. No Claude, no applying.
@@ -50,8 +50,6 @@ def why_not(c, today_age=None):
     intern = bool(INTERN.search(role))
     if js.wrong_level_or_field(" " + role.lower() + " "):
         return "senior"
-    if rejects.defense_employer(c.get("company", "")):
-        return "defense"
     import titles  # same kind of role as a target title under another name ("Operations Specialist")
     if (not (FIELD if intern else JOB_FIELD).search(role) and not titles.similar(role)) or WRONG.search(role):
         return "field"

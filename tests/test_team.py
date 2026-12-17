@@ -32,7 +32,7 @@ def test_post_says_why_a_job_is_not_new():
     assert "a1 found it" in put("a2", "Acme Inc | SOC Intern | https://jobs.lever.co/acme/1")
     assert "already tracked" in put("a2", "Tracked Co | IT Intern | https://x.example/1")
     assert "rejected before" in put("a2", "Reject Co | IAM Analyst | https://x.example/2")
-    assert "defense" in put("a2", "Lockheed Martin | IT Intern | https://x.example/3")
+    assert put("a2", "Lockheed Martin | IT Intern | https://x.example/3").startswith("NEW")  # defense is the user's call
     for bad in ("Acme https://x", "Acme | IT Intern | javascript:alert(1)", "", "Acme | IT Intern | https://"):
         assert "Not saved" in put("a2", bad), bad
 

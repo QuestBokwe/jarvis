@@ -10,8 +10,8 @@ website, add it", and "a lot of AI agents to search the web for job boards").
   options: --max N  boards tested per run (default 40)     --dry  test, add nothing
 
 A link only counts when it is on a job system Jarvis can read. Before an employer is added, its own public
-feed is read once, and it must list a US job in the user's field (data/field.json) at the user's level. Defense contractors and
-staffing agencies are left out. Links come from web pages, so they are data: only the board name is taken from
+feed is read once, and it must list a US job in the user's field (data/field.json) at the user's level. Staffing
+agencies are left out. Links come from web pages, so they are data: only the board name is taken from
 them, and only known job-system addresses are ever opened.
 """
 import json
@@ -33,7 +33,7 @@ STATE = ROOT / "data" / "discover_state.json"
 MAX_TESTS = 40
 MAX_WORKDAY = 220  # each one adds about 10 slow seconds to every morning scan
 MAX_SECONDS = 420  # then stop testing and save; the rest waits for the next run
-RETRY_DAYS = {"no match": 45, "empty": 21, "error": 5, "staffing": 365, "defense": 3650}
+RETRY_DAYS = {"no match": 45, "empty": 21, "error": 5, "staffing": 365}
 SLUG = r"[A-Za-z0-9][A-Za-z0-9_.%+-]{0,80}"
 # Words that are pages of the job system itself, not an employer.
 NOT_A_BOARD = {"embed", "v1", "api", "jobs", "job", "search", "company", "static", "careers", "assets", "j", "o", "widget"}
@@ -224,8 +224,7 @@ def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None):
         if len(todo) >= limit or (e["ats"] == "workday" and workday >= MAX_WORKDAY):
             out["waiting"] += 1
             continue
-        verdict, n, example = ("defense", 0, "") if rejects.defense_employer(company) else \
-            ("staffing", 0, "") if STAFFING.search(company) else (None, 0, "")
+        verdict, n, example = ("staffing", 0, "") if STAFFING.search(company) else (None, 0, "")
         todo.append((k, e, company, verdict))
         have.add(k)
         names.add((jobkey.norm_company(company), e["ats"]))
@@ -246,7 +245,7 @@ def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None):
         if verdict == "waiting":
             out["waiting"] += 1
             continue
-        out["tested"] += verdict not in ("defense", "staffing")
+        out["tested"] += verdict != "staffing"
         if not dry:
             state[k] = {"company": company, "verdict": verdict, "date": today.isoformat()}
         if verdict != "ok":

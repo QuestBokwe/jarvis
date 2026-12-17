@@ -160,16 +160,12 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_defense_contractors_rejected():
-    """Defense contractors are skipped by company name."""
+def test_defense_employers_are_not_rejected():
+    """Taken out 2026-12-17: the user decides about defense employers, not Jarvis."""
     import rejects, tracker
-    for co in ["Lockheed Martin", "RTX", "Raytheon Technologies", "Northrop Grumman", "L3Harris Technologies",
-               "BAE Systems, Inc.", "General Dynamics Information Technology", "Booz Allen Hamilton"]:
-        assert rejects.defense_employer(co), co
-    for co in ["Allstate", "Tenable", "Hewlett Packard Enterprise", "Highmark Health", "Mitretek Labs"]:
-        assert not rejects.defense_employer(co), co
+    assert not hasattr(rejects, "defense_employer")
     code, _ = tracker.gate([], {"company": "Lockheed Martin", "role": "AI Intern", "posted_date": "2026-12-09"})
-    assert code == 5
+    assert code != 5
 
 
 def test_citizenship_clearance_and_us_person_are_kept():

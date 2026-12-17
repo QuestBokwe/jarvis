@@ -59,8 +59,6 @@ def problems(now=None):
         a = packet_audit.audit(tracker.load())
         if a["broken"]:
             out.append(("broken", f"Resume fails the fact check, fix before you submit: {', '.join(a['broken'])}."))
-        if a["defense"]:
-            out.append(("defense", f"Defense contractor still open: {', '.join(a['defense'])}."))
 
     def logs():
         for f in sorted((ROOT / "logs").glob("*")):

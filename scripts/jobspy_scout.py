@@ -166,9 +166,7 @@ def screen(cands, known=None):
         if rejects.is_rejected(c, known):
             n_known += 1
             continue
-        why, quote = rejects.defense_employer(c.get("company", "")), ""
-        if not why:
-            why, quote = rejects.evidence(c.get("role", "") + " " + c.get("_text", ""))
+        why, quote = rejects.evidence(c.get("role", "") + " " + c.get("_text", ""))
         if why:
             rejects.add(c, f"auto: {why} (posting text)" if quote else f"auto: {why}", quote)
             known = known + [c]
@@ -187,8 +185,6 @@ def classify(rows, cands):
             out["dup"] += 1
         elif code == 4:
             out["stale"] += 1
-        elif code == 5:  # dealbreaker in the gate (defense contractor, 2026-12-10)
-            out["dealbreaker"] = out.get("dealbreaker", 0) + 1
         else:
             out["pass"].append({k: v for k, v in c.items() if k != "_text"} | {"gate": " ".join(lines)})
             seen.append({k: "" for k in tracker.COLS} | tracker.enrich(dict(c)) | {"id": f"_new{len(seen)}"})

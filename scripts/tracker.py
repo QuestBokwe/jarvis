@@ -205,10 +205,6 @@ def needs_packet(rows):
 def gate(rows, cand):
     """Fixed order: duplicate, then freshness, then source. Returns (exit_code, lines)."""
     cand = enrich({c: "" for c in COLS} | cand)
-    import rejects  # local: rejects imports jobkey only, no cycle
-    why = rejects.defense_employer(cand["company"])
-    if why:
-        return 5, [f"DEALBREAKER: {why}. Do not score or tailor."]
     dup = find_dup(rows, cand)
     if dup:
         return 3, [f"DUPLICATE of {dup['id']} (status {dup['status']}). Do not score or tailor."]

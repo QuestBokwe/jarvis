@@ -12,7 +12,7 @@ Jarvis only scans employers on data/watchlist.json. Whenever you come across a j
    - "Already on the list": stop. Say nothing unless the user asked.
    - It prints the job system and "New.": go to step 2.
    - "Not a job system I can read.": go to step 3.
-2. **Test and add.** Append one line, `Company Name | <url>`, to data/new-boards.txt. Then run `python scripts/discover.py --file data/new-boards.txt`. It reads the board once and adds it only if it has a live US job in the user's field at the user's level (data/field.json). It also leaves out staffing agencies and defense contractors.
+2. **Test and add.** Append one line, `Company Name | <url>`, to data/new-boards.txt. Then run `python scripts/discover.py --file data/new-boards.txt`. It reads the board once and adds it only if it has a live US job in the user's field at the user's level (data/field.json). It also leaves out staffing agencies.
    - "added": done. Tell the user "Added <Company>: <n> jobs that fit, like <title>."
    - "no match" or "empty": not added. Mention it only if the user asked about this board. Jarvis retries it later on its own.
 3. **Find the real board behind the page.** Many careers pages are a thin layer over a job system. Open the page (WebFetch) and look at where an "Apply" or job link goes. If it points to greenhouse.io, lever.co, ashbyhq.com, myworkdayjobs.com, smartrecruiters.com, workable.com, icims.com, ultipro.com or oraclecloud.com, go back to step 1 with that link.

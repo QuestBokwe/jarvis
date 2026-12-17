@@ -397,7 +397,7 @@ def run(rows, cache):
             continue
         f, text = facts_for(r, page)
         res["posted_page"] = page.get("posted", "")
-        why = rejects.defense_employer(r.get("company", "")) or dealbreak(text)
+        why = dealbreak(text)
         why = why or place_problem(f, text)
         if why:
             res["result"], res["why"] = "dealbreaker", why

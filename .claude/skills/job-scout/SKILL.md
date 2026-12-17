@@ -41,7 +41,6 @@ Solo mode (one agent, the prompt says so): the steps below, done by you alone.
 5. Gate every survivor: `python scripts/tracker.py match '{"company":..,"role":..,"url":..,"employer_url":..,"posted_date":..,"deadline":..}'`
    - exit 3 DUPLICATE: drop it, name the existing id in the report.
    - exit 4 STALE (over 45 days, deadline passed, or no date): report as stale, do not score.
-   - exit 5 DEALBREAKER (defense contractor, owner's choice): drop it, list it under dealbreakers.
    - exit 0 PASS with WARN: no employer page found. Score it, but do not tailor until employer_url is found.
 6. Score only what passed, with `python scripts/job_score.py '<facts json>'`. Never score by hand or adjust its number.
    - Facts come from the employer's posting only. Copy skill wording as written, split into "required" and "preferred" the way the posting does. Leave a field out when the posting does not say it. Never infer a level, pay, or work mode.

@@ -8,7 +8,7 @@ Read data/onboard/brief.md (field, level, skills, area; no personal details) and
 * Everything else: US-remote or in the user's local area only, at the user's level (no titles far above or below it, no jobs needing more years than field.py allows).
 
 ## Do not post
-Closed jobs. Defense contractors. Titles above or below the user's level (`python scripts/field.py`). A degree or graduation date the user does not have. Remote only for another state. Staffing agencies, training programs that charge money. Posted more than 45 days ago (90 for summer internships).
+Closed jobs. Titles above or below the user's level (`python scripts/field.py`). A degree or graduation date the user does not have. Remote only for another state. Staffing agencies, training programs that charge money. Posted more than 45 days ago (90 for summer internships).
 
 ## How the team works (run these from the jarvis folder)
 1. First: `python scripts/team.py board`. Read the tips and the companies already found.

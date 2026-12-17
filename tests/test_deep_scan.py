@@ -32,7 +32,7 @@ import watchlist as wl  # noqa: E402
 def test_why_not(monkeypatch, role, loc, mode, posted, want):
     monkeypatch.setattr(tracker, "today", lambda: date(2026, 12, 14))
     assert d.why_not({"company": "Acme", "role": role, "location": loc, "work_mode": mode, "posted_date": posted}) == want
-    assert d.why_not({"company": "Skydio", "role": "IT Intern", "location": "", "posted_date": "2026-12-01"}) == "defense"
+    assert d.why_not({"company": "Skydio", "role": "IT Intern", "location": "", "posted_date": "2026-12-01"}) != "defense"
 
 
 def test_office_job_is_not_remote():
