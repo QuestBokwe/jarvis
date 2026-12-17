@@ -7,7 +7,7 @@ Read only. No login, no applying. Added 2026-12-01.
   python scripts/jobspy_scout.py --jobs          use target_jobs instead of target_roles (interns)
   python scripts/jobspy_scout.py --json          one JSON candidate per line (for tracker.py match)
 
-Dealbreakers (citizenship, clearance, 3+ years required) are read from the posting text first and
+Dealbreakers (fees, too many years for the user's level) are read from the posting text first and
 saved to data/scout_rejects.json, so they never show again. Then each result goes through the same tracker gate as every other lead (duplicate, then
 freshness, then source). Only PASS rows are printed in the table. Then score each one
 with job_score.py from the EMPLOYER's own page, never from the board listing.

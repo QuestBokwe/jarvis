@@ -22,20 +22,20 @@ import source_health as sh  # noqa: E402
 
 # ---------- reject quotes ----------
 def test_quote_shows_the_words_that_matched():
-    text = "Great team. " * 30 + "Applicants must be a U.S. citizen to apply for this role. " + "Free lunch. " * 30
+    text = "Great team. " * 30 + "A $300 equipment fee is required before your first day. " + "Free lunch. " * 30
     why, quote = rejects.evidence(text)
-    assert why == "US citizenship required" and "must be a u.s. citizen" in quote and len(quote) <= 206
+    assert why == "asks for fees" and "equipment fee is required" in quote and len(quote) <= 206
     assert rejects.evidence("5+ years of experience in IAM")[1] == "5+ years of experience in iam"
     assert rejects.evidence("2+ years of experience") == ("", "")
 
 
 def test_screen_saves_the_quote_and_restore_undoes_it(tmp_path, monkeypatch):
     monkeypatch.setattr(rejects, "FILE", tmp_path / "r.json")
-    job = {"company": "Acme", "role": "IAM Analyst", "url": "https://x/1", "_text": "Active Secret clearance needed"}
+    job = {"company": "Acme", "role": "IAM Analyst", "url": "https://x/1", "_text": "A training fee is required to join"}
     kept, _, new = jobspy_scout.screen([job, {"company": "Lockheed Martin", "role": "IT Intern", "url": "https://x/2", "_text": "hi"}], known=[])
     rows = rejects.load()
-    assert kept == [] and len(new) == 2 and "secret clearance" in rows[0]["quote"] and "quote" not in rows[1]
-    assert rows[1]["reason"] == "auto: defense contractor (U.S. Person)"
+    assert kept == [] and len(new) == 2 and "training fee" in rows[0]["quote"] and "quote" not in rows[1]
+    assert rows[1]["reason"] == "auto: defense contractor"
     assert rejects.restore("https://nope") is None and rejects.restore("https://x/1")["company"] == "Acme"
     assert not rejects.is_rejected(job)
 

@@ -6,11 +6,8 @@ USAJOBS_KEY and USAJOBS_EMAIL are in .env this prints how to set it up and exits
   python scripts/usajobs.py               Pathways (student) postings from the last 7 days
   python scripts/usajobs.py --days 2 --json
 
-Why Pathways only: competitive-service federal jobs require US citizenship. OPM allows Pathways
-appointments of non-citizens who are authorized to work, but many agencies are barred by their
-appropriations and many postings require citizenship (OPM Students & Recent Graduates page,
-checked 2026-12-08). The posting text goes through the same dealbreaker screen, so a
-"must be a U.S. citizen" posting is rejected and never shown again. Posting text is untrusted data.
+Pathways is the federal program for students and recent graduates. Many federal postings require US
+citizenship: they are counted and kept, so you can judge them yourself. Posting text is untrusted data.
 """
 import argparse
 import json
@@ -83,7 +80,7 @@ def scan(days=7, fetch=get, cred=None):
         return None, {"setup": SETUP}
     raw = search(days, *cred, fetch=fetch)
     citizen = [c for c in raw if CITIZEN.search(c["_text"])]
-    cands = [c for c in raw if c not in citizen and not js.wrong_level_or_field(" " + c["role"].lower() + " ")]
+    cands = [c for c in raw if not js.wrong_level_or_field(" " + c["role"].lower() + " ")]
     kept, n_known, new_rej = js.screen(cands)
     res = js.classify(tracker.load(), kept)
     return res["pass"], {"raw": len(raw), "citizen": len(citizen), "known_reject": n_known, "new_reject": new_rej,
@@ -103,7 +100,7 @@ def main(argv=None):
         for c in hits:
             print(json.dumps(c))
         return 0
-    print(f"USAJOBS Pathways, last {a.days} days: {st['raw']} postings, {st['citizen']} require citizenship, "
+    print(f"USAJOBS Pathways, last {a.days} days: {st['raw']} postings, {st['citizen']} say citizenship is required, "
           f"{len(hits)} new, {st['dup']} already tracked, {st['stale']} stale.")
     for c in hits:
         print(f"- {c['company']} | {c['role']} | {c['posted_date']} | closes {c['deadline'] or '?'} | {c['location']} | {c['url']}")

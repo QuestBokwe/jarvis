@@ -36,11 +36,13 @@ class Lists(unittest.TestCase):
         cases = {"old": row(date_posted=TS - 30 * 86400), "inactive": row(active=False),
                  "finance risk": row(title="Enterprise Risk Management Intern"),
                  "senior": row(title="Senior Security Engineer"), "phd": row(degrees=["PhD"]),
-                 "citizen": row(sponsorship="U.S. Citizenship is Required"),
                  "abroad": row(locations=["Edmonton, Canada"]),
                  "fall onsite": row(title="Security Intern - Fall 2027", terms=["Fall 2027"], locations=["Boston, MA"])}
         for why, r in cases.items():
             self.assertEqual(gl.candidates([r], 7, TODAY)[0], [], why)
+
+    def test_citizenship_label_is_kept(self):  # 2026-12-17: the user judges it, not the list
+        self.assertTrue(gl.candidates([row(sponsorship="U.S. Citizenship is Required")], 7, TODAY)[0])
 
     def test_summer_onsite_anywhere_in_us_but_other_terms_local_only(self):
         self.assertTrue(gl.candidates([row(locations=["Omaha, NE"], terms=[])], 7, TODAY)[0])  # no terms: summer list
@@ -57,8 +59,7 @@ class Lists(unittest.TestCase):
              "url": "https://c/1", "date_added": "2026-12-06", "closed": True}])
         rows = gl.normalize("cyber", cyber, TODAY)
         out, st = gl.candidates(rows, 7, TODAY, "cyber")
-        self.assertEqual([c["company"] for c in out], ["A"])  # B needs clearance, C is closed
-        self.assertEqual(st["citizen"], 1)
+        self.assertEqual([c["company"] for c in out], ["A"])  # B is a job far from home, C is closed
         csv = "company,title,season,remote,location,posted_at,url\nD,IT Support Intern,Summer 2027,,\"Omaha, NE\",2026-12-07T00:00:00Z,https://d/1\n"
         out, _ = gl.candidates(gl.normalize("csv", csv, TODAY), 7, TODAY, "csv")
         self.assertEqual((out[0]["term"], out[0]["posted_date"]), ("summer", "2026-12-07"))

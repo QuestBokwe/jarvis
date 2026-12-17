@@ -25,30 +25,15 @@ import jobkey  # noqa: E402
 
 FILE = ROOT / "data" / "scout_rejects.json"
 
-# From profile.json dealbreakers and the job-scout rule (jobs: reject 3+ years, 2026-11-29). Clearance work is out too (profile choice).
+# Always rejected: a job that charges you to start. Too many years is checked below against your level (data/field.json).
+# Citizenship, clearance, U.S. Person and commission-only are not rejected here: whether they rule a job out
+# depends on the person, so they stay in the posting for scoring and for you to judge (2026-12-17).
 DEALBREAKERS = [
-    ("US citizenship required", r"\bu\.?\s?s\.?\s+citizens?(hip)?\s+(only|required|is required)\b"
-                                r"|\bmust\s+(be|have)\s+(a\s+)?(u\.?\s?s\.?|united states)\s+citizen"
-                                # Standard Aero 2026-12-08: "must qualify as a U.S. Citizen under ... export control laws"
-                                r"|\bmust\s+qualify\s+as\s+(a\s+)?(u\.?\s?s\.?|united states)\s+citizen"
-                                r"|\b(u\.?\s?s\.?|united states)\s+citizenship\s+(is\s+)?(required|needed|mandatory)"
-                                r"|\bcitizenship\s+requirement:\s*u\.?\s?s\.?\s+citizens?"
-                                # Apollo and Technatomy wording, 2026-12-01:
-                                r"|\brequires?\s+(u\.?\s?s\.?|united states)\s+citizenship\b"
-                                r"|^\s*(u\.?\s?s\.?|united states)\s+citizenship\s+(and|\(|is|required)"
-                                r"|[.:;•·\-]\s*(u\.?\s?s\.?|united states)\s+citizenship\s+(and|\(|is|required)"),
-    ("security clearance", r"\b(active|current|secret|top secret|ts/sci|ts)\s+(security\s+)?clearance\b"
-                           r"|\b(ability|able|eligible|eligibility)\s+to\s+obtain\s+(a\s+)?(dod\s+|us\s+|u\.s\.\s+|government\s+)?"
-                           r"(security\s+)?clearance\b|\bclearance\s+(is\s+)?required\b"),
-    ("U.S. Person required (export control)", r"\bmust\s+be\s+a\s+u\.?\s?s\.?\s+person\b|\bu\.?\s?s\.?\s+persons?\s+(only|status\s+(is\s+)?required|required)\b"
-                                             r"|\bitar\b|\bexport[- ]controlled\s+(information|technology|data)\b"),
-    ("commission only", r"\bcommission[-\s]only\b"),
     ("asks for fees", r"\b(training|starter|equipment)\s+(fee|kit)\s+(is\s+)?required\b"),
 ]
 
 
-# Owner's choice: no defense contractors. Their jobs nearly always need a "U.S. Person" for export
-# control (Lockheed's form asked it), and the user is not one yet. Name match on the company field.
+# Defense contractors, matched on the company name.
 DEFENSE = re.compile(r"\b(lockheed( martin)?|raytheon|rtx|collins aerospace|pratt (&|and) whitney|northrop( grumman)?|"
                      r"general dynamics|gdit|electric boat|l3 ?harris|bae systems|huntington ingalls|leidos|saic|"
                      r"science applications international|booz allen|caci|mantech|peraton|parsons|anduril|"
@@ -58,13 +43,12 @@ DEFENSE = re.compile(r"\b(lockheed( martin)?|raytheon|rtx|collins aerospace|prat
 
 
 def defense_employer(company):
-    """'defense contractor (U.S. Person)' when the company is on the list, else ''."""
-    return "defense contractor (U.S. Person)" if DEFENSE.search(company or "") else ""
+    """'defense contractor' when the company is on the list, else ''."""
+    return "defense contractor" if DEFENSE.search(company or "") else ""
 
 
-# Phrases that mention a dealbreaker word but say the opposite. Removed before scanning.
-NEGATED = re.compile(r"\bno (security )?clearance (is )?(required|needed)\b|\bclearance (is )?not required\b"
-                     r"|\bnone required\b|\bcitizenship (is )?not required\b")
+# Phrases that say a requirement does not apply. Removed before scanning.
+NEGATED = re.compile(r"\bnone required\b|\bno (fee|fees|experience) (is )?(required|needed)\b")
 # Words may be split by a comma or hyphen: "4+ years of dedicated, hands-on engineering experience" (SailPoint).
 YEARS = re.compile(r"(?<![-–\d])(?<!to )\b([1-5]\d|[1-9])(\s*[-–]\s*\d+)?\+?\s*(or more\s+)?years?\s+(of\s+)?([\w-]+,?\s+){0,4}?"
                    r"(professional\s+|relevant\s+|related\s+|hands-on\s+|industry\s+)?experience")

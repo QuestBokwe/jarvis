@@ -36,15 +36,7 @@ class Temp(unittest.TestCase):
 
 class Dealbreakers(Temp):
     def test_hits(self):
-        for t, why in [("Citizenship Requirement: U.S. citizens only", "US citizenship required"),
-                       ("Must be a U.S. citizen to apply", "US citizenship required"),
-                       ("the successful candidate must qualify as a U.S. Citizen under applicable U.S. export control laws",
-                        "US citizenship required"),  # Standard Aero 2026-12-08
-                       ("Required: CJIS. United States citizenship and the ability to pass a background check.", "US citizenship required"),
-                       ("Remote. This position requires U.S. citizenship.", "US citizenship required"),
-                       ("Basic Qualifications · U.S. Citizenship (no dual or Green Card).", "US citizenship required"),
-                       ("Active Secret clearance", "security clearance"),
-                       ("ability to obtain a security clearance", "security clearance"),
+        for t, why in [("A $200 training fee is required before you start", "asks for fees"),
                        ("5+ years of experience in IAM", "3+ years required"),
                        ("At least 3 years of experience working in Cloud Security", "3+ years required"),
                        ("Typically 3-6 years of IAM experience", "3+ years required"),
@@ -52,7 +44,8 @@ class Dealbreakers(Temp):
             self.assertEqual(rejects.dealbreaker(t), why, t)
 
     def test_no_false_rejects(self):  # a reject is never shown again, so these must pass
-        for t in ["No security clearance required", "Security Clearance Level: None required upon applying",
+        for t in ["Must be a U.S. citizen to apply", "Active Secret clearance", "Applicants must be a U.S. Person as defined by ITAR.",
+                  "Commission-only pay", "No security clearance required", "Security Clearance Level: None required upon applying",
                   "1-5 years of experience", "0 to 5 years experience", "5+ years of experience preferred",
                   "US work authorization required", "2+ years of experience"]:
             self.assertEqual(rejects.dealbreaker(t), "", t)
@@ -61,7 +54,7 @@ class Dealbreakers(Temp):
         rejects.FILE = self.dir / "rejects.json"
         a = {"company": "Acme", "role": "SOC Intern", "url": "https://jobs.lever.co/acme/1", "employer_url": "https://jobs.lever.co/acme/1"}
         b = {"company": "Beta", "role": "IAM Intern", "url": "https://jobs.lever.co/beta/2", "employer_url": "https://jobs.lever.co/beta/2",
-             "_text": "Must be a U.S. citizen."}
+             "_text": "A starter kit is required before your first shift."}
         c = {"company": "Gamma", "role": "NOC Intern", "url": "https://jobs.lever.co/g/3", "employer_url": "https://jobs.lever.co/g/3", "_text": "Fun team."}
         self.assertTrue(rejects.add(a, "test"))
         self.assertFalse(rejects.add(dict(a), "again"))
@@ -168,7 +161,7 @@ if __name__ == "__main__":
 
 
 def test_defense_contractors_rejected():
-    """The user 2026-12-10: no defense contractors (U.S. Person export control; not one yet)."""
+    """Defense contractors are skipped by company name."""
     import rejects, tracker
     for co in ["Lockheed Martin", "RTX", "Raytheon Technologies", "Northrop Grumman", "L3Harris Technologies",
                "BAE Systems, Inc.", "General Dynamics Information Technology", "Booz Allen Hamilton"]:
@@ -179,8 +172,9 @@ def test_defense_contractors_rejected():
     assert code == 5
 
 
-def test_us_person_text_rejected():
+def test_citizenship_clearance_and_us_person_are_kept():
+    """Taken out 2026-12-17: whether these rule a job out depends on the person."""
     import rejects
-    assert rejects.dealbreaker("Applicants must be a U.S. Person as defined by ITAR.")
-    assert rejects.dealbreaker("Access to export-controlled information is required.")
-    assert not rejects.dealbreaker("We sell to U.S. customers and partners.")
+    for t in ["Applicants must be a U.S. Person as defined by ITAR.", "Access to export-controlled information is required.",
+              "This position requires U.S. citizenship.", "TS/SCI clearance required", "Commission-only"]:
+        assert not rejects.dealbreaker(t), t

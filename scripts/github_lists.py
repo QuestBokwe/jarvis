@@ -209,7 +209,7 @@ def place(locs, summer):
 
 
 def candidates(rows, days, today, label="list"):
-    out, stats = [], {"rows": len(rows), "fresh": 0, "title": 0, "place": 0, "degree": 0, "citizen": 0}
+    out, stats = [], {"rows": len(rows), "fresh": 0, "title": 0, "place": 0, "degree": 0}
     cut = datetime.combine(today, datetime.min.time(), timezone.utc).timestamp() - days * 86400
     for r in rows:
         if not r.get("active") or r.get("is_visible") is False or (r.get("date_posted") or 0) < cut:
@@ -223,9 +223,6 @@ def candidates(rows, days, today, label="list"):
         degs = {str(d).lower() for d in r.get("degrees") or []}
         if degs and not degs & {"bachelor's", "associate's", "high school"}:
             stats["degree"] += 1
-            continue
-        if "citizenship" in str(r.get("sponsorship", "")).lower():  # list label; dropped, not saved as a reject
-            stats["citizen"] += 1
             continue
         ok, loc, mode = place(r.get("locations"), is_summer(r))
         if not ok:
@@ -280,7 +277,7 @@ def main(argv=None):
         return 0
     for label, s in st["lists"].items():
         print(f"{label}: {s['rows']} rows, {s['fresh']} posted in {a.days} days, {s['title']} security/IT titles, "
-              f"{s['place']} workable location, {s['degree']} grad-degree only, {s['citizen']} citizenship.")
+              f"{s['place']} workable location, {s['degree']} grad-degree only.")
     print(f"{st['unique']} unique, {len(hits)} new, {st['dup']} already tracked, {st['stale']} stale, "
           f"{st['known_reject'] + len(st['new_reject'])} dealbreakers.")
     if st["errors"]:

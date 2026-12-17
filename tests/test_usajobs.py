@@ -25,7 +25,7 @@ class UsaJobs(unittest.TestCase):
         self.assertIsNone(hits)
         self.assertIn("developer.usajobs.gov", st["setup"])
 
-    def test_citizenship_postings_dropped_and_fields_mapped(self):
+    def test_citizenship_postings_counted_and_kept(self):
         page = {"SearchResult": {"SearchResultItems": [
             item("IT Specialist (Student Trainee)", "Must be a U.S. citizen to apply.", "https://www.usajobs.gov/job/1"),
             item("Cybersecurity Student Trainee", "Students enrolled in a bachelor's program.", "https://www.usajobs.gov/job/2")]}}
@@ -34,8 +34,8 @@ class UsaJobs(unittest.TestCase):
                 mock.patch.object(uj.js, "classify", side_effect=lambda rows, c: {"pass": c, "dup": 0, "stale": 0}):
             hits, st = uj.scan(7, fetch=lambda u, k, e: page, cred=("k", "e"))
         self.assertEqual(st["citizen"], 1)
-        self.assertEqual([h["role"] for h in hits], ["Cybersecurity Student Trainee"])
-        self.assertEqual((hits[0]["posted_date"], hits[0]["deadline"]), ("2026-12-07", "2026-12-20"))
+        self.assertEqual([h["role"] for h in hits], ["IT Specialist (Student Trainee)", "Cybersecurity Student Trainee"])
+        self.assertEqual((hits[1]["posted_date"], hits[0]["deadline"]), ("2026-12-07", "2026-12-20"))
 
 
 if __name__ == "__main__":

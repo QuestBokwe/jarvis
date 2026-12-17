@@ -27,7 +27,7 @@ One job scored 70+, so its packet was built on its own. A suburb was scored as "
 | **Learn you** | Reads your resume, then research agents work out your job titles, field words, skills, area, level and the employers that hire people like you. You approve the result. |
 | **Find skills you forgot** | "Balanced the register" proves *cash handling*. It shows what your work already proves and adds only what you approve. |
 | **Find jobs** | 663 employer job boards to start (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS and more), plus Indeed, Glassdoor, LinkedIn's public search and community lists. It also catches jobs like yours under other names. |
-| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Dealbreakers (clearance, too many years, fees, abroad) are dropped and never shown again. |
+| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Dealbreakers (too many years, fees, abroad) are dropped and never shown again. |
 | **Build packets** | For every job scoring 70+: a one-page resume chosen from your real experience, a short cover letter, form answers and a list of gaps. Every claim must trace back to your resume, or the build stops. |
 | **Keep you on track** | Tracker, deadlines, reminders, tasks, notes, response rates and one screen for the day (`jarvis today`). |
 | **Help you get the job** | Interview practice, interview prep, email reply drafts (never sent), recruiter checks, and who to message at a company. |
