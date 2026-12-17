@@ -1,6 +1,6 @@
 ---
 name: personal-assistant
-description: "Day-to-day help: tasks, reminders, notes, the morning brief, school deadlines, and reading email for anything that needs the user. Use for capture, planning the day, and WVU items."
+description: "Day-to-day help: tasks, reminders, notes, the morning brief, school deadlines, and reading email for anything that needs the user. Use for capture, planning the day, and school items."
 tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch, mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__list_labels, mcp__claude_ai_Gmail__list_drafts, mcp__claude_ai_Gmail__get_draft, mcp__claude_ai_Gmail__create_draft, mcp__claude_ai_Gmail__update_draft
 ---
 
