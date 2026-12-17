@@ -180,20 +180,24 @@ def _gpg():
 def _run_gpg(args, passphrase, src, dst):
     """The passphrase goes in over stdin, never on the command line where other programs could read it."""
     gpg = _gpg()
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:  # leaves the user's own keys alone
-        # Forward slashes: the gpg that ships with Git for Windows reads "C:\..." as a relative path (failed on GitHub, 2026-12-16).
-        home = Path(home).as_posix()
-        base = [gpg, "--homedir", home, "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0"]
+    # gpg sees only relative names inside a temp folder: some Windows builds of gpg (the one on GitHub's runners)
+    # read any "C:\..." or "C:/..." path as relative and fail (2026-12-16).
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:  # its own keyring leaves the user's keys alone
+        work = Path(work)
+        (work / "g").mkdir()
+        shutil.copyfile(src, work / "in")
+        base = [gpg, "--homedir", "g", "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0"]
         try:
-            p = subprocess.run(base + args + ["--output", Path(dst).as_posix(), Path(src).as_posix()], input=passphrase.encode("utf-8") + b"\n",
+            p = subprocess.run(base + args + ["--output", "out", "in"], input=passphrase.encode("utf-8") + b"\n", cwd=work,
                                capture_output=True, timeout=300, creationflags=NO_WINDOW)
         finally:
             conf = Path(gpg).with_name("gpgconf" + Path(gpg).suffix)
             if conf.exists():
-                subprocess.run([str(conf), "--homedir", home, "--kill", "all"], capture_output=True, timeout=30,
+                subprocess.run([str(conf), "--homedir", "g", "--kill", "all"], cwd=work, capture_output=True, timeout=30,
                                creationflags=NO_WINDOW)
-    if p.returncode != 0:
-        raise RuntimeError("GnuPG failed: " + p.stderr.decode("utf-8", "replace").strip()[-200:])
+        if p.returncode != 0:
+            raise RuntimeError("GnuPG failed: " + p.stderr.decode("utf-8", "replace").strip()[-200:])
+        shutil.copyfile(work / "out", dst)
 
 
 def encrypt(src, dst, passphrase):

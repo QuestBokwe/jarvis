@@ -180,8 +180,14 @@ def test_passphrase_is_never_on_the_command_line(small, monkeypatch, tmp_path):
     class P:
         returncode, stderr = 0, b""
     monkeypatch.setattr(backup, "_gpg", lambda: str(tmp_path / "gpg.exe"))
-    monkeypatch.setattr(backup.subprocess, "run", lambda cmd, **k: seen.append((cmd, k.get("input"))) or P)
-    backup.encrypt("a", "b", "top secret phrase")
+    def run(cmd, **k):
+        seen.append((cmd, k.get("input")))
+        if "--output" in cmd:  # gpg runs in its work folder and writes "out" there
+            (Path(k["cwd"]) / "out").write_bytes(b"x")
+        return P
+    monkeypatch.setattr(backup.subprocess, "run", run)
+    (tmp_path / "a").write_bytes(b"zip")
+    backup.encrypt(tmp_path / "a", tmp_path / "b", "top secret phrase")
     assert all("top secret" not in " ".join(map(str, cmd)) for cmd, _ in seen) and seen[0][1] == b"top secret phrase\n"
 
 
