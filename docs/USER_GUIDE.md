@@ -379,7 +379,7 @@ Everything personal lives in `data/`, which is excluded from git (`.gitignore`).
 | `tone.md` | How you write email | Yes |
 | `tasks.md`, `notes/`, `reminders.json` | Tasks, notes, reminders | tasks and notes yes; reminders through `remind.py` |
 | `my-resume/` (project root) | The resume file you dropped in for setup | Yes; git ignores it |
-| `.env` (project root) | Optional keys (local model, USAJOBS) | Yes, never commit it |
+| `.env` (project root) | Optional key (USAJOBS) | Yes, never commit it |
 
 ## 16. Safety and privacy
 
