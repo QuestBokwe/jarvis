@@ -181,9 +181,11 @@ def _run_gpg(args, passphrase, src, dst):
     """The passphrase goes in over stdin, never on the command line where other programs could read it."""
     gpg = _gpg()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:  # leaves the user's own keys alone
+        # Forward slashes: the gpg that ships with Git for Windows reads "C:\..." as a relative path (failed on GitHub, 2026-12-16).
+        home = Path(home).as_posix()
         base = [gpg, "--homedir", home, "--batch", "--yes", "--quiet", "--pinentry-mode", "loopback", "--passphrase-fd", "0"]
         try:
-            p = subprocess.run(base + args + ["--output", str(dst), str(src)], input=passphrase.encode("utf-8") + b"\n",
+            p = subprocess.run(base + args + ["--output", Path(dst).as_posix(), Path(src).as_posix()], input=passphrase.encode("utf-8") + b"\n",
                                capture_output=True, timeout=300, creationflags=NO_WINDOW)
         finally:
             conf = Path(gpg).with_name("gpgconf" + Path(gpg).suffix)
