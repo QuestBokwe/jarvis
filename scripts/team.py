@@ -200,11 +200,12 @@ def split(parts, inputs, out_dir=None, today=None):
 
 def room(team, running, free_gb="check"):
     """How many more agents to start now. Free memory already counts the running ones, so each new agent
-    needs GB_PER_AGENT of what is left. Never above the team size; at least 1 when none run, so work goes on."""
+    needs GB_PER_AGENT of what is left after a small reserve. Never above the team size; at least 1
+    when none run, so work goes on."""
     import run_task
     free_gb = run_task.free_memory_gb() if free_gb == "check" else free_gb
     open_slots = max(0, team - running)
-    fits = open_slots if free_gb is None else int(free_gb / run_task.GB_PER_AGENT)
+    fits = open_slots if free_gb is None else run_task.fits(free_gb, run_task.ROOM_RESERVE_GB)
     n = min(open_slots, fits)
     if n == 0 and running == 0 and team > 0:
         n = 1

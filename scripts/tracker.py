@@ -356,9 +356,11 @@ def _main(argv):
         lines = _due(rows, int(argv[1]) if len(argv) > 1 else 14)
         print("\n".join(lines) if lines else "nothing due")
     elif cmd == "list":
-        for r in rows:
-            if len(argv) < 2 or r["status"] == argv[1]:
-                print(r["id"], r["status"], r["fit_score"], r["company"], "|", r["role"])
+        shown = [r for r in rows if len(argv) < 2 or r["status"] == argv[1]]
+        for r in shown:
+            print(r["id"], r["status"], r["fit_score"], r["company"], "|", r["role"])
+        if not shown:
+            print(f"no jobs with status {argv[1]}" if len(argv) > 1 else "no jobs tracked yet")
     elif cmd == "match":
         code, lines = gate(rows, json.loads(argv[1]))
         print("\n".join(lines))

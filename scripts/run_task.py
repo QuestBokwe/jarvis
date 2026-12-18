@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import jarvis_run  # noqa: E402
+import lock  # noqa: E402
 import notify  # noqa: E402
 import runlog  # noqa: E402
 
@@ -44,6 +45,8 @@ PREFETCH = (
 
 
 STAGE = ROOT / "logs" / "run_stage.json"
+SCAN_LOCK = ROOT / "logs" / "scan.lock"
+MEMORY_LOG = ROOT / "logs" / "memory.log"
 
 
 def stage(task, text):
@@ -72,7 +75,9 @@ def running_stage():
 
 
 def prefetch():
+    """Run the long searches. -> names of the ones that failed or ran out of time."""
     import subprocess
+    bad = []
     for n, (name, args, limit) in enumerate(PREFETCH, 1):
         stage("scout", f"Searching, part {n} of {len(PREFETCH)}: "
                        + ("company job boards" if name in ("workday", "deep") else f"Indeed, Glassdoor, LinkedIn ({name.split()[-1]})"))
@@ -81,8 +86,26 @@ def prefetch():
                                capture_output=True, text=True, timeout=limit, cwd=ROOT,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             print(f"{name} prefetch:", (p.stdout or p.stderr).strip().splitlines()[:1])
+            if p.returncode:
+                bad.append(name)
         except Exception as e:
             print(f"{name} prefetch failed: {type(e).__name__}")
+            bad.append(name)
+    return bad
+
+
+def search_problems(since, failed):
+    """Lines for the top of the report when the searches went wrong, else '' (2026-12-18: every board was down and
+    the scan still looked fine). Never raises."""
+    out = []
+    if failed:
+        out.append(f"SEARCH STOPPED EARLY: {', '.join(failed)}. Its jobs may be missing.")
+    try:
+        import source_health
+        out.append(source_health.outage(since))
+    except Exception as e:
+        print(f"board check failed: {type(e).__name__}: {e}")
+    return "".join(f"{ln}\n\n" for ln in out if ln)
 
 
 HUNT_DAYS = (0, 3)  # Monday and Thursday: AI agents look for employers nobody scans yet (The user 2026-12-14)
@@ -94,7 +117,8 @@ def hunt(task):
     if date.today().weekday() not in HUNT_DAYS or list((ROOT / "data" / "scout_runs").glob(f"{TODAY}-hunt-*.txt")):
         return
     stage(task, "AI agents are looking for new employers")
-    res = jarvis_run.run("Use the board-hunt skill with 5 agents.", source=f"scheduled:{task}-hunt", max_turns=120, timeout=HUNT_SECONDS)
+    n, _ = team_now("board hunt", 5)
+    res = jarvis_run.run(f"Use the board-hunt skill with {n} agent(s).", source=f"scheduled:{task}-hunt", max_turns=120, timeout=HUNT_SECONDS)
     print(f"board hunt: {res['status']}")
 
 
@@ -116,7 +140,8 @@ def finish_batches(res, secs, turns, task):
         room = secs - used
         if res["status"] != "ok" or not left or room < 600:
             break
-        prompt = ("Use the job-scout skill to FINISH today's scan. Already done: every source except these web "
+        _, words = team_now("finish web searches")
+        prompt = (f"Use the job-scout skill to FINISH today's scan. {words} Already done: every source except these web "
                   f"batches: {', '.join(left)} ('jobs' means the --jobs queries). Run only those, record each with "
                   "scout_queries.py --done, then steps 3 to 8 for the new hits. Update the existing report "
                   f"data/scout-{TODAY}.md in place (keep its rows, one page). Having enough leads is not a reason to stop.")
@@ -142,7 +167,7 @@ def finish_packets(res, secs, turns, task):
         room = secs - used
         if res["status"] != "ok" or not left or room < 600:
             break
-        n = agents()
+        n, _ = team_now("packets")
         how = ("Build them in parallel, one agent per id, each told to read "
                ".claude/skills/team-scan/packet-brief.md and follow it for its id. " + (
                    "Before each launch run `python scripts/team.py room {n} <agents running now>` and start at most "
@@ -205,7 +230,9 @@ def auto_agents():
         return False
 
 
-GB_PER_AGENT = 0.5  # each agent plus its searches; 10 agents on a PC with 1 GB free got the scan killed (2026-12-15)
+GB_PER_AGENT = 0.75  # each agent plus its searches. 0.5 until 2026-12-18: scans still ran out of memory
+RESERVE_GB = 1.0  # kept free before Claude starts: the lead Claude and everything else on the computer
+ROOM_RESERVE_GB = 0.5  # kept free during a run, when the lead is already counted as used
 
 
 def free_memory_gb():
@@ -233,22 +260,27 @@ def free_memory_gb():
     return None  # macOS and anything else: no check
 
 
+def fits(free_gb, reserve=RESERVE_GB):
+    """How many agents fit in this much free memory, after the reserve. Can be 0."""
+    return max(0, int((free_gb - reserve) / GB_PER_AGENT))
+
+
 def fit_to_memory(n, free_gb="check"):
     """Shrink the team so it fits in free memory. Returns (agents, note or "")."""
     free_gb = free_memory_gb() if free_gb == "check" else free_gb
     if free_gb is None or n <= 1:
         return n, ""
-    room = max(1, int(free_gb / GB_PER_AGENT))
+    room = max(1, fits(free_gb))
     if room >= n:
         return n, ""
-    return room, (f"Only {free_gb:.1f} GB of memory is free, so this scan uses {room} agent(s) instead of {n}. "
+    return room, (f"Only {free_gb:.1f} GB of memory is free, so Jarvis uses {room} agent(s) instead of {n}. "
                   "Close browser tabs or other apps for a bigger team.")
 
 
 def capacity(free_gb="check"):
     """About how many agents fit in free memory now (None when memory can't be read)."""
     free_gb = free_memory_gb() if free_gb == "check" else free_gb
-    return None if free_gb is None else max(1, min(20, int(free_gb / GB_PER_AGENT)))
+    return None if free_gb is None else max(1, min(20, fits(free_gb)))
 
 
 def memory_advice(n, free_gb="check"):
@@ -259,7 +291,8 @@ def memory_advice(n, free_gb="check"):
         return f"Team: {n} agent(s). (This computer's free memory can't be read, so check it yourself.)"
     line = f"Free memory: {free_gb:.1f} GB, enough for about {cap} agent(s) right now. Team set to {n}."
     if n > cap:
-        line += f"\nThat is more than memory allows: the scan may be stopped. Fewer agents ({cap}) is safer."
+        line += (f"\nThat is more than memory allows. Jarvis checks again when the agents start and uses only "
+                 f"what fits then (about {cap} now).")
     elif cap > n:
         line += f"\nYou could use up to {cap} for a faster scan."
     return line
@@ -276,10 +309,42 @@ def team_words(n=None, auto=None):
     return f"Team mode with {n} agents. Memory auto mode is off: run up to {n} at once, never more."
 
 
+def team_now(step, n=None):
+    """Check memory right before Claude starts, not only at the beginning: the searches before it can take an
+    hour or more (2026-12-18). Each check is added to logs/memory.log. -> (agents, words for the prompt)"""
+    want = agents() if n is None else n
+    free = free_memory_gb()
+    # Auto mode keeps the full team: team.py room limits every launch, so the team can grow back. The board hunt
+    # (its own n) has no such check.
+    n, note = (want, "") if n is None and auto_agents() else fit_to_memory(want, free)
+    if free is not None and free < RESERVE_GB:
+        note = (note + " " if note else "") + f"Memory is very low ({free:.1f} GB free): this run may be stopped."
+    if note:
+        print(note, flush=True)
+    try:
+        MEMORY_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with MEMORY_LOG.open("a", encoding="utf-8") as f:
+            f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {step}: free "
+                    f"{'unknown' if free is None else f'{free:.2f} GB'}, agents {n} of {want}\n")
+    except OSError:
+        pass
+    return n, team_words(n)
+
+
 def main(task):
     if task not in TASKS:
         print(__doc__)
         return 2
+    if task != "scout":
+        return _run(task)
+    with lock.hold(SCAN_LOCK) as mine:
+        if not mine:
+            print("A job scan is already running. Two at once can run out of memory, so this one did not start.")
+            return 3
+        return _run(task)
+
+
+def _run(task):
     try:
         return _main(task)
     finally:
@@ -290,11 +355,14 @@ def _main(task):
     prompt, out_file = TASKS[task]
     if task == "scout":
         print(memory_advice(agents()), flush=True)
-        prompt = f"{prompt} {team_words(agents())}"  # auto mode: team.py room sets how many run at once
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
+    problems = ""
     if task == "scout":
-        prefetch()
+        began = datetime.now()
+        problems = search_problems(began, prefetch())
+        print(problems, end="", flush=True)
+        prompt = f"{prompt} {team_now('scan')[1]}"  # after the long searches, so the number is current
     stage(task, "Claude is scoring jobs and writing the report" if task == "scout" else "Claude is working on it")
     res = run_with_retry(prompt, secs, source=f"scheduled:{task}", max_turns=turns)
     left, bare = [], []
@@ -323,12 +391,13 @@ def _main(task):
             print(f"relevel: {old.name} -> {new.name}")
     (ROOT / "logs").mkdir(exist_ok=True)
     log = ROOT / "logs" / f"{task}-{datetime.now():%Y-%m-%d_%H%M}.log"
-    log.write_text(f"status: {res['status']}  duration: {res['duration_s']:.0f}s\n\n{res['text']}\n",
+    log.write_text(f"status: {res['status']}  duration: {res['duration_s']:.0f}s\n\n{problems}{res['text']}\n",
                    encoding="utf-8")
     try:
         f = ROOT / out_file
         if res["status"] == "ok" and f.exists():
-            note = f"NOT SEARCHED: web batches {', '.join(left)}\n\n" if left else ""
+            note = problems
+            note += f"NOT SEARCHED: web batches {', '.join(left)}\n\n" if left else ""
             if task == "scout":
                 import discover
                 new = [e["company"] for e in discover.added(0)]
@@ -336,7 +405,7 @@ def _main(task):
             note += f"NO PACKET YET (70+): {', '.join(bare)}\n\n" if bare else ""
             notify.send(note + f.read_text(encoding="utf-8"))
         else:
-            notify.send(f"Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
+            notify.send(f"{problems}Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
                         f"{res['text'][:300]}")
     except SystemExit as e:  # .env not set up yet
         print(f"notify skipped: {e}")

@@ -10,6 +10,7 @@
   master_resume.bak.md). Edit master_resume.md afterwards: every tailored resume is built only from it.
 Nothing leaves this PC.
 """
+import json
 import re
 import shutil
 import sys
@@ -102,6 +103,41 @@ def to_markdown(text):
     return "\n".join(out).strip() + "\n"
 
 
+ASK = "OWNER TO ANSWER"
+
+
+def contact(text):
+    """Name and contact details as the resume states them. '' when not found: never a guess."""
+    def find(rx):
+        m = re.search(rx, text, re.I)
+        return m.group(0).strip() if m else ""
+    first = next((ln.strip(" #*\t") for ln in text.splitlines() if ln.strip(" #*\t")), "")
+    words = first.split()
+    named = (2 <= len(words) <= 4 and all(re.fullmatch(r"[^\W\d_](?:[^\W\d_]|['\u2019-])*\.?", w) for w in words)
+             and not re.search(r"\b(resume|curriculum|vitae|profile|summary|experience|education|skills|objective|contact)\b", first, re.I))
+    return {"name": (first.title() if first.isupper() else first) if named else "",
+            "email": find(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),
+            "phone": find(r"(?<!\d)(\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)"),
+            "linkedin": find(r"linkedin\.com/in/[\w%-]+"), "github": find(r"github\.com/[\w-]+")}
+
+
+def new_profile(sample, text):
+    """The sample profile without the sample person (2026-12-18: a new user's packets could say Jane Doe). Details
+    come from the resume, or wait for the user. Job titles stay as examples until onboarding replaces them."""
+    c = contact(text)
+    p = dict(sample)
+    p.pop("_note", None)
+    p["_setup_note"] = "Made by jarvis setup. The job titles below are examples until you run: jarvis onboard"
+    p["name"] = c.pop("name") or ASK
+    p["contact"] = {k: "" for k in sample["contact"]} | c
+    p["locations"] = ["remote"]
+    p["credentials"] = []
+    keep = ("_note", "how_did_you_hear_default", "eeo_veteran_disability_gender_race")
+    p["knockout_answers"] = {k: v if k in keep else ASK for k, v in sample["knockout_answers"].items()}
+    p["availability_for_calls"] = ASK
+    return p
+
+
 def intake(path, force=False, data=None):
     data = Path(data or DATA)
     text = read_resume(path)
@@ -117,9 +153,13 @@ def intake(path, force=False, data=None):
         wrote = True
     profile = data / "profile.json"
     if not profile.exists():
-        shutil.copy2(ROOT / "examples" / "data" / "profile.json", profile)
-        copied.append("profile.json")
-    return {"words": len(text.split()), "copied": copied, "master_written": wrote}
+        sample = json.loads((ROOT / "examples" / "data" / "profile.json").read_text(encoding="utf-8"))
+        made = new_profile(sample, text)
+        profile.write_text(json.dumps(made, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        name = made["name"]
+    else:
+        name = None
+    return {"words": len(text.split()), "copied": copied, "master_written": wrote, "name": name}
 
 
 def main(argv):
@@ -145,6 +185,9 @@ def main(argv):
           if res["master_written"] else "Kept the existing data/master_resume.md (use --force to replace it).")
     if res["copied"]:
         print(f"Sample files added to data/: {', '.join(res['copied'])}")
+    if res["name"]:
+        print("Could not find your name in the resume. Add it in data/profile.json." if res["name"] == ASK else
+              f"Wrote data/profile.json for {res['name']}. Wrong name or contact details? Fix them there.")
     print("Next: jarvis onboard   (or open Claude here and say: onboard me)")
     return 0
 

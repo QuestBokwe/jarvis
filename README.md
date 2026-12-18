@@ -11,7 +11,7 @@ From a test run on 2026-12-15 (a made-up entry-level operations profile in the C
 
 ```
 jarvis find
-  Free memory: 2.1 GB, enough for about 4 agents right now. Team set to 3.
+  Free memory: 3.5 GB, enough for about 3 agents right now. Team set to 3.
   How many agents? Enter keeps 3, a number 1-20 changes it, q cancels:
 
   249 jobs read from employer pages, 92 dropped as dealbreakers
@@ -80,7 +80,7 @@ Skip one with `jarvis skip <id>` and it won't come back.
 
 ## How `jarvis find` works
 1. Free scripts read every job board on your list and drop what can never fit.
-2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.5 GB each) and asks how many to use. Prefer it automatic? `jarvis find --auto`.
+2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.75 GB each, after keeping 1 GB free) and asks how many to use. It checks again right before the agents start and uses fewer if memory dropped. Prefer it automatic? `jarvis find --auto`.
 3. Every job at 70+ gets its packet built automatically.
 4. You read the packet, apply on the employer's site, then `jarvis applied <company>`.
 
@@ -94,7 +94,7 @@ Nothing runs in the background until you set it up. `jarvis schedule` prints rea
 | `jarvis run-due` | every 15 minutes | no |
 | `jarvis backup` | weekly | no |
 
-Your computer must be on. Don't start a `jarvis find` by hand while the scheduled one runs: two at once double the memory use.
+Your computer must be on. Don't start a `jarvis find` by hand while the scheduled one runs: the second one will refuse to start.
 
 ## Claude usage
 Jarvis runs on your Claude plan. Heaviest: `jarvis onboard` (once) and `jarvis find` (more agents find more and use more). Medium: `jarvis brief`, building a packet, interview prep. Free: every other command, and `jarvis find --free`.
