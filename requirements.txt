@@ -4,5 +4,6 @@ tzdata
 python-jobspy>=1.1
 reportlab>=4.0
 pypdf>=4.0
+psutil>=5.9
 # Tests
 pytest>=8

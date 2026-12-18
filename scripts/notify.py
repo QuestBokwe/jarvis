@@ -57,6 +57,18 @@ def latest(n=5):
     return [o for o in out if o[0]]
 
 
+def interactive():
+    """Is someone at the keyboard? Scheduled runs on Windows have no input at all (sys.stdin is None)."""
+    return bool(sys.stdin and sys.stdin.isatty())
+
+
+def tell(text):
+    """Say why something did not run. A scheduled run has no window, so it also goes to `jarvis news`."""
+    print(text, flush=True)
+    if not interactive():
+        send(text)
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "--text":
         send(" ".join(sys.argv[2:]))

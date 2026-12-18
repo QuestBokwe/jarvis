@@ -6,7 +6,8 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 |---|---|---|
 | Rules | `CLAUDE.md` | Hard rules, autonomy, memory protocol |
 | Procedures | `.claude/skills/*/SKILL.md` | Steps for each task |
-| Brakes | `.claude/settings.json`, `.claude/hooks/` | Allow and deny lists, fixed blocks, upload lock |
+| Brakes | `.claude/settings.json`, `.claude/hooks/`, `.claude/unattended.json` | Allow and deny lists, fixed blocks, upload lock. Unattended runs may only run Jarvis scripts and write in `data/` |
+| Scan agents | `.claude/agents/job-*.md`, `packet-builder.md`, `board-hunter.md` | Each has only the tools its job needs; the hook limits its scripts (`JOB_AGENTS`) |
 | Front doors | Terminal, Claude Remote Control, scheduled tasks | How work arrives |
 | Runner | `jarvis_run.py`, `run_task.py`, `taskq.py`, `runlog.py` | Every headless run: logged, time limited, one retry on network errors |
 | Notifications | `notify.py`, `daily.py`, `remind.py`, `drill.py`, `health.py` | Alerts to data/notifications.md without Claude |
@@ -22,6 +23,8 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 6. Track: `tracker.py` moves the packet to `applied/` or `archived/`. `liveness.py` finds closed jobs, `funnel.py` shows reply rates, `skill_gaps.py` shows what to learn.
 
 `fresh_alert.py` repeats steps 1 and 2 twice a day for the notifications file. `packet_audit.py` checks that the tracker and folders agree. `source_health.py` logs how each board answered, so a broken one is noticed. `answers.py` keeps form answers the user confirmed (forms only, never resume claims).
+
+`memwatch.py` writes free memory, Claude's use and the three biggest programs to `logs/memory.log` every minute of a scan. `data/scan_progress.json` lists the searches a cut-off scan finished today.
 
 ## Trust
 - Trusted: what the user types in the terminal or Remote Control, and the files they edit.
