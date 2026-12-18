@@ -8,6 +8,8 @@ Safe-launch rules enforced here:
 - ANTHROPIC_API_KEY is removed from the child environment (runs stay on the plan login).
 - JARVIS_CHILD blocks a run from launching another run (Claude has permission to run
   scripts/, this stops it recursing into itself).
+- .claude/unattended.json adds the safety hook to shell commands and file writes. Only here: in a chat you approve
+  those yourself.
 - Resume session id is validated before use.
 """
 import json
@@ -71,7 +73,8 @@ class _Done:
 
 def _once(prompt, resume_sid, max_turns, timeout, max_level=None, on_start=None):
     cmd = [shutil.which("claude") or "claude", "-p", "--output-format", "json",
-           "--permission-mode", "dontAsk", "--max-turns", str(max_turns)]
+           "--permission-mode", "dontAsk", "--max-turns", str(max_turns),
+           "--settings", ".claude/unattended.json"]  # the safety hook also checks commands and file writes
     model = os.environ.get("JARVIS_MODEL", "")
     if re.fullmatch(r"[\w.\-\[\]]+", model):
         cmd += ["--model", model]

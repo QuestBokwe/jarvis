@@ -14,7 +14,8 @@ HOOK = ROOT / ".claude" / "hooks" / "block_unsafe.py"
 AGENTS = ROOT / ".claude" / "agents"
 G = "mcp__claude_ai_Gmail__"
 PW = "mcp__playwright__"
-NAMES = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant"}
+NAMES = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant",
+         "job-searcher", "job-reader", "packet-builder", "board-hunter"}
 
 
 class Levels(unittest.TestCase):
@@ -87,7 +88,7 @@ class AgentFiles(unittest.TestCase):
         front = text.split("---\n")[1]
         return dict(line.split(": ", 1) for line in front.strip().splitlines())
 
-    def test_seven_agents_with_valid_frontmatter(self):
+    def test_agents_with_valid_frontmatter(self):
         files = {p.stem: p for p in AGENTS.glob("*.md")}
         self.assertEqual(set(files), NAMES)
         for name, p in files.items():

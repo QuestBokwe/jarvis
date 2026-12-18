@@ -80,7 +80,7 @@ Skip one with `jarvis skip <id>` and it won't come back.
 
 ## How `jarvis find` works
 1. Free scripts read every job board on your list and drop what can never fit.
-2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.75 GB each, after keeping 1 GB free) and asks how many to use. It checks again right before the agents start and uses fewer if memory dropped. Prefer it automatic? `jarvis find --auto`.
+2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.75 GB each, after keeping 1 GB free) and asks how many to use. It checks again right before the agents start and uses fewer if memory dropped. If a scan is cut off, the next one that day skips the searches that already finished (`--fresh` repeats them). Prefer it automatic? `jarvis find --auto`.
 3. Every job at 70+ gets its packet built automatically.
 4. You read the packet, apply on the employer's site, then `jarvis applied <company>`.
 

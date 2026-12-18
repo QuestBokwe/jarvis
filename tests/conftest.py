@@ -59,4 +59,5 @@ def _no_real_files(tmp_path_factory, monkeypatch):
     monkeypatch.setattr(run_task, "STAGE", d / "run_stage.json")
     monkeypatch.setattr(run_task, "SCAN_LOCK", d / "scan.lock")
     monkeypatch.setattr(run_task, "MEMORY_LOG", d / "memory.log")
+    monkeypatch.setattr(run_task, "PROGRESS", d / "scan_progress.json")
     monkeypatch.setattr(taskq, "LOCK", d / "taskq.lock")
