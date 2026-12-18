@@ -173,6 +173,10 @@ def c_find(a):
     if "--check" in a:  # what memory can handle, nothing runs (used by /jarvis find inside Claude)
         out(rt.memory_advice(rt.agents()))
         return 0
+    left = lib("field").sample_left(ROOT / "data")
+    if left:  # a long scan for someone else's jobs, with someone else's name on the resumes
+        out("Not started. Fix this first:\n" + "\n".join(f"- {x}" for x in left))
+        return 1
     if rt.auto_agents():
         out(f"Memory auto mode: up to {rt.agents()} agents, more or fewer as free memory changes.")
     else:

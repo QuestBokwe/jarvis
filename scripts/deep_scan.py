@@ -68,12 +68,18 @@ def why_not(c, today_age=None):
 def collect(workday=False):
     """-> (jobs worth reading, {step: dropped})"""
     emps = [e for e in json.loads(wl.FILE.read_text(encoding="utf-8"))["employers"] if (e["ats"] == "workday") == workday]
-    counts, keep = {"boards": len(emps), "jobs": 0}, []
+    counts, keep, health = {"boards": len(emps), "jobs": 0}, [], []
+    import source_health
 
     def one(e):
+        log = {"source": f"board:{e['ats']}", "name": e["company"], "count": 0, "error": ""}
+        health.append(log)
         try:
-            return wl.fetch(e | {"search": ["security intern 2027", "information technology intern", "security analyst"]} if workday else e, None)
-        except Exception:
+            got = wl.fetch(e | {"search": ["security intern 2027", "information technology intern", "security analyst"]} if workday else e, None)
+            log["count"] = len(got)
+            return got
+        except Exception as ex:
+            log["error"] = source_health.why(ex)
             counts["boards down"] = counts.get("boards down", 0) + 1
             return []
     with ThreadPoolExecutor(1 if workday else 10) as ex:
@@ -84,6 +90,7 @@ def collect(workday=False):
                 counts[w or "kept"] = counts.get(w or "kept", 0) + 1
                 if not w:
                     keep.append({k: v for k, v in c.items() if not k.startswith("_")})
+    source_health.record(health)
     rows, known = tracker.load(), rejects.load()
     out, seen = [], set()
     for c in keep:

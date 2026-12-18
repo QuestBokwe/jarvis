@@ -87,7 +87,7 @@
   "credentials": [
     "CompTIA Security+ (example)"
   ],
-  "_agents_note": "How many AI agents `jarvis find` uses in parallel (1 to 20). More finds more and uses more of your Claude plan and memory (about 0.5 GB each); 1 = one Claude does everything. auto_agents true: the team grows and shrinks with free memory during the run.",
+  "_agents_note": "How many AI agents `jarvis find` uses in parallel (1 to 20). More finds more and uses more of your Claude plan and memory (about 0.75 GB each, after keeping 1 GB free); 1 = one Claude does everything. auto_agents true: the team grows and shrinks with free memory during the run.",
   "agents": 3,
   "auto_agents": false,
   "scoring": {

@@ -221,12 +221,14 @@ def _one(scrape, sites, term, loc, remote, hours, results, **extra):
     return [to_candidate(r) for r in df.to_dict("records")]
 
 
-def search(terms, sites, hours, location, results, pause, scrape=None, li_terms=None):
+def search(terms, sites, hours, location, results, pause, scrape=None, li_terms=None, failed=None):
     """li_terms: the LinkedIn terms (default: the first LI_TERM_CAP of terms). scan() passes its own
-    daily rotation over every title, so LinkedIn covers the whole list over the week (2026-12-08)."""
+    daily rotation over every title, so LinkedIn covers the whole list over the week (2026-12-08).
+    failed: a set that gets the name of every site with a search that raised an error."""
     if scrape is None:
         from jobspy import scrape_jobs as scrape  # imported here so tests need no network or install
     found = []
+    failed = set() if failed is None else failed
     others = [s for s in sites if s != "linkedin"]
     li_list = list((terms if li_terms is None else li_terms)[:LI_TERM_CAP]) if "linkedin" in sites else []
     board_terms, li_terms = set(terms), set(li_list)
@@ -244,12 +246,14 @@ def search(terms, sites, hours, location, results, pause, scrape=None, li_terms=
                         found += _one(scrape, others, term, loc, remote, hours, results)
                     except Exception as e:  # one failed board must not stop the run
                         print(f"WARN: '{term}' ({loc}): {type(e).__name__}: {e}", file=sys.stderr)
+                        failed.update(others)
                 if term in li_terms and not flag.hit:  # its own call, so a LinkedIn block never stops the rest
                     try:
                         found += _one(scrape, ["linkedin"], term, loc, remote, hours, results)
                     except Exception as e:
                         print(f"WARN: linkedin '{term}' ({loc}): {type(e).__name__}: {e}", file=sys.stderr)
                         flag.hit = flag.hit or "429" in str(e)
+                        failed.add("linkedin")
                     if flag.hit:  # rate limited: stop asking LinkedIn for the rest of this run
                         print("WARN: LinkedIn rate limit (429), skipped for the rest of this run", file=sys.stderr)
                         li_terms = set()
@@ -277,10 +281,12 @@ def scan(terms=None, jobs=False, sites=DEFAULT_SITES, hours=72, results=10, paus
         # A daily slice of TERM_CAP names keeps one run under the scout's 10-minute command limit;
         # the slice moves each day, so every name is searched every few days.
         terms = titles.rotate(roles, term_cap) + [f"{s} {'intern' if not jobs else ''}".strip() for s in skill_q]
-    raw = search(terms, list(sites), hours, loc, results, pause, li_terms=li_terms)
+    failed = set()
+    raw = search(terms, list(sites), hours, loc, results, pause, li_terms=li_terms, failed=failed)
     import source_health
     by_site = {s: sum(1 for c in raw if c.get("source") == s) for s in sites}
-    source_health.record([{"source": f"jobspy:{s}", "name": s.title(), "count": n, "error": ""} for s, n in by_site.items()])
+    source_health.record([{"source": f"jobspy:{s}", "name": s.title(), "count": n,
+                           "error": "search failed" if s in failed and not n else ""} for s, n in by_site.items()])
     words = field_words(roles + (terms or []))
     skills = resume_terms((ROOT / "data" / "master_resume.md").read_text(encoding="utf-8"))
     cands = [c for c in raw if c["role"] and fit(c["role"], c.get("_text", ""), skills, words)]

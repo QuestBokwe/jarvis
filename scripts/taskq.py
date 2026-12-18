@@ -203,6 +203,7 @@ def main(a):
                     print("Nothing started: another task worker is already running.")
                     return 0
                 n = mark_stale()
+                runlog.mark_stale("task:")  # the same runs in the run log
                 if n:
                     print(f"{n} task(s) cut off by a crash or restart: marked interrupted.")
                 _work("--all" in a)

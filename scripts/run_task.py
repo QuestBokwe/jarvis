@@ -75,7 +75,9 @@ def running_stage():
 
 
 def prefetch():
+    """Run the long searches. -> names of the ones that failed or ran out of time."""
     import subprocess
+    bad = []
     for n, (name, args, limit) in enumerate(PREFETCH, 1):
         stage("scout", f"Searching, part {n} of {len(PREFETCH)}: "
                        + ("company job boards" if name in ("workday", "deep") else f"Indeed, Glassdoor, LinkedIn ({name.split()[-1]})"))
@@ -84,8 +86,26 @@ def prefetch():
                                capture_output=True, text=True, timeout=limit, cwd=ROOT,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             print(f"{name} prefetch:", (p.stdout or p.stderr).strip().splitlines()[:1])
+            if p.returncode:
+                bad.append(name)
         except Exception as e:
             print(f"{name} prefetch failed: {type(e).__name__}")
+            bad.append(name)
+    return bad
+
+
+def search_problems(since, failed):
+    """Lines for the top of the report when the searches went wrong, else '' (2026-12-18: every board was down and
+    the scan still looked fine). Never raises."""
+    out = []
+    if failed:
+        out.append(f"SEARCH STOPPED EARLY: {', '.join(failed)}. Its jobs may be missing.")
+    try:
+        import source_health
+        out.append(source_health.outage(since))
+    except Exception as e:
+        print(f"board check failed: {type(e).__name__}: {e}")
+    return "".join(f"{ln}\n\n" for ln in out if ln)
 
 
 HUNT_DAYS = (0, 3)  # Monday and Thursday: AI agents look for employers nobody scans yet (The user 2026-12-14)
@@ -337,8 +357,11 @@ def _main(task):
         print(memory_advice(agents()), flush=True)
     runlog.mark_stale(f"scheduled:{task}")
     turns, secs = LIMITS.get(task, (60, None))
+    problems = ""
     if task == "scout":
-        prefetch()
+        began = datetime.now()
+        problems = search_problems(began, prefetch())
+        print(problems, end="", flush=True)
         prompt = f"{prompt} {team_now('scan')[1]}"  # after the long searches, so the number is current
     stage(task, "Claude is scoring jobs and writing the report" if task == "scout" else "Claude is working on it")
     res = run_with_retry(prompt, secs, source=f"scheduled:{task}", max_turns=turns)
@@ -368,12 +391,13 @@ def _main(task):
             print(f"relevel: {old.name} -> {new.name}")
     (ROOT / "logs").mkdir(exist_ok=True)
     log = ROOT / "logs" / f"{task}-{datetime.now():%Y-%m-%d_%H%M}.log"
-    log.write_text(f"status: {res['status']}  duration: {res['duration_s']:.0f}s\n\n{res['text']}\n",
+    log.write_text(f"status: {res['status']}  duration: {res['duration_s']:.0f}s\n\n{problems}{res['text']}\n",
                    encoding="utf-8")
     try:
         f = ROOT / out_file
         if res["status"] == "ok" and f.exists():
-            note = f"NOT SEARCHED: web batches {', '.join(left)}\n\n" if left else ""
+            note = problems
+            note += f"NOT SEARCHED: web batches {', '.join(left)}\n\n" if left else ""
             if task == "scout":
                 import discover
                 new = [e["company"] for e in discover.added(0)]
@@ -381,7 +405,7 @@ def _main(task):
             note += f"NO PACKET YET (70+): {', '.join(bare)}\n\n" if bare else ""
             notify.send(note + f.read_text(encoding="utf-8"))
         else:
-            notify.send(f"Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
+            notify.send(f"{problems}Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
                         f"{res['text'][:300]}")
     except SystemExit as e:  # .env not set up yet
         print(f"notify skipped: {e}")

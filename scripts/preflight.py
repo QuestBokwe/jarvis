@@ -99,6 +99,10 @@ def run_checks():
             r.append(("WARN", "profile.json", f"{nulls} answers still null. Packets will mark those questions OWNER TO ANSWER."))
     except Exception:
         r.append(("WARN", "profile.json", "missing"))
+    import field
+    left = field.sample_left(ROOT / "data")
+    if left:
+        r.append(("WARN", "profile.json", f"not yours yet: {'; '.join(left)}"))
     try:
         todo = (ROOT / "data" / "master_resume.md").read_text().count("TODO")
         if todo:

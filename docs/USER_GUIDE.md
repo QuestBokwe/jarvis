@@ -425,6 +425,8 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 | `ZoneInfoNotFoundError` | `pip install tzdata` |
 | Resume intake finds no text | The PDF is a scanned image: export a text PDF or .docx |
 | Onboarding found almost nothing | Check `data/onboard/proposal.md`; rerun `onboard me`, or add titles to `profile.json` by hand |
+| The scan report says JOB BOARDS DOWN | Many job sites did not answer. Check your internet connection and run `jarvis find` again; `python scripts/source_health.py` names them |
+| `jarvis find` says "Not started" | Your profile still has example details. The message names each one and how to fix it |
 | No jobs found | `jarvis settings` to check your field words and area; widen `field_terms` in `data/field.json`; run `jarvis find --free` |
 | Too many wrong jobs | Add words to `wrong_terms` in `data/field.json`; reject one with `rejects.py add` |
 | A good job was rejected | `python scripts/rejects.py list`, then `python scripts/rejects.py restore <link>` |

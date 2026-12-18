@@ -78,6 +78,30 @@ def summary():
     return sorted(out, key=lambda s: (rank[s["state"]], -s["days"], s["name"].lower()))
 
 
+def outage(since, share=0.2):
+    """One line when many job boards did not answer since this time, else ''. A few are always down, so it speaks
+    up from 1 in 5. A board that answered once counts as fine."""
+    ok = {}
+    for day in sorted({f"{since:%Y-%m-%d}", f"{datetime.now():%Y-%m-%d}"}):
+        try:
+            lines = (RUNS / f"{day}-sources.jsonl").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for ln in lines:
+            try:
+                e = json.loads(ln)
+                if e["time"] >= since.isoformat(timespec="seconds"):
+                    key = (e["source"], e["name"])
+                    ok[key] = ok.get(key, False) or not e["error"]
+            except (ValueError, KeyError):
+                continue
+    down = sum(not v for v in ok.values())
+    if not down or down < share * len(ok):
+        return ""
+    return (f"JOB BOARDS DOWN: {down} of {len(ok)} did not answer, so this scan missed jobs. "
+            + ("Check your internet connection, then run it again." if down == len(ok) else "See: python scripts/source_health.py"))
+
+
 def said(s):
     return {"broken": f"failing {s['days']} days ({s['error']}), last worked {s['last_ok'] or 'never since logging began'}",
             "error": f"failed last time ({s['error']})", "silent": f"no jobs for {s['days']} days",
