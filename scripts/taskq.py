@@ -13,6 +13,8 @@ Rules:
 - cancel works on a queued task (it never starts) and on a running one (it is stopped).
 - A task's level can only be 1 (read only) or 2 (reversible prep). Nothing queued here
   can send, submit, or delete: the hook still blocks those.
+- A task cut off by a crash or power cut is marked interrupted the next time the worker starts. It is not
+  run again by itself: add it again if you still want it.
 - A Jarvis run cannot start the worker (recursion guard), it can only add, list, cancel.
 """
 import os
@@ -21,11 +23,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lock  # noqa: E402
 import runlog  # noqa: E402
 
 AGENTS = ("research", "programming", "cybersecurity", "career", "data-science", "system",
           "personal-assistant")
 OPEN = ("queued", "running")
+LOCK = runlog.ROOT / "logs" / "taskq.lock"
 SCHEMA = """CREATE TABLE IF NOT EXISTS tasks (
   id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, source TEXT, prompt TEXT, agent TEXT,
   level INTEGER, timeout_s INTEGER, status TEXT, pid INTEGER, run_id INTEGER,
@@ -110,7 +114,7 @@ def _claim():
 
 
 def mark_stale():
-    """Tasks left 'running' by a crash or restart. Call at startup only."""
+    """Tasks left 'running' by a crash or restart. Only call while holding LOCK: then no other worker is alive."""
     with _conn() as c:
         return c.execute("UPDATE tasks SET status='interrupted', finished=? WHERE status='running'",
                          (runlog._now(),)).rowcount
@@ -148,6 +152,22 @@ def work_one(runner=None):
     return get(tid)
 
 
+def _work(every):
+    ran = 0
+    while True:
+        t = work_one()
+        if not t:
+            break
+        ran += 1
+        print(f"#{t['id']} {t['status']}: {(t['result'] or '')[:200]}")
+        import notify
+        notify.send(f"Task #{t['id']} {t['status']}.\n{t['result'] or ''}")
+        if not every:
+            break
+    if not ran:
+        print("Nothing to run (queue empty).")
+
+
 def _opt(args, name, default):
     if name in args:
         i = args.index(name)
@@ -178,19 +198,14 @@ def main(a):
             if os.environ.get("JARVIS_CHILD"):
                 print("Refused: a Jarvis run cannot start the task worker.")
                 return 1
-            ran = 0
-            while True:
-                t = work_one()
-                if not t:
-                    break
-                ran += 1
-                print(f"#{t['id']} {t['status']}: {(t['result'] or '')[:200]}")
-                import notify
-                notify.send(f"Task #{t['id']} {t['status']}.\n{t['result'] or ''}")
-                if "--all" not in a:
-                    break
-            if not ran:
-                print("Nothing to run (queue empty, or a task is already running).")
+            with lock.hold(LOCK) as mine:
+                if not mine:
+                    print("Nothing started: another task worker is already running.")
+                    return 0
+                n = mark_stale()
+                if n:
+                    print(f"{n} task(s) cut off by a crash or restart: marked interrupted.")
+                _work("--all" in a)
         else:
             print(__doc__)
             return 1

@@ -36,7 +36,7 @@ class HeadlessRules(unittest.TestCase):
 
     def test_rule_matches_settings_allow_list(self):
         allow = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"]["allow"]
-        self.assertIn("Bash(python scripts/*)", allow)
+        self.assertIn("Bash(python scripts/tracker.py *)", allow)
         self.assertIn("`python scripts/`", jarvis_run.HEADLESS_RULES)
         for word in ("&&", "PowerShell", "Read"):
             self.assertIn(word, jarvis_run.HEADLESS_RULES)

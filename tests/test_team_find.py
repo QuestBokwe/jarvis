@@ -38,10 +38,10 @@ def test_auto_mode_is_off_unless_turned_on(monkeypatch, tmp_path):
 
 
 def test_memory_advice_says_what_fits():
-    assert run_task.capacity(free_gb=2.1) == 4 and run_task.capacity(free_gb=0.2) == 1 and run_task.capacity(free_gb=None) is None
-    low = run_task.memory_advice(10, free_gb=2.1)
-    assert "2.1 GB" in low and "about 4" in low and "Team set to 10" in low and "may be stopped" in low
-    assert "up to 16" in run_task.memory_advice(3, free_gb=8)
+    assert run_task.capacity(free_gb=2.7) == 2 and run_task.capacity(free_gb=0.2) == 1 and run_task.capacity(free_gb=None) is None
+    low = run_task.memory_advice(10, free_gb=2.7)
+    assert "2.7 GB" in low and "about 2" in low and "Team set to 10" in low and "checks again" in low
+    assert "up to 9" in run_task.memory_advice(3, free_gb=8)
     assert "can't be read" in run_task.memory_advice(3, free_gb=None)
 
 
@@ -57,9 +57,9 @@ def test_find_asks_how_many_agents(monkeypatch):
 
 
 def test_team_shrinks_when_memory_is_low():
-    assert run_task.fit_to_memory(10, free_gb=8) == (10, "")
-    n, note = run_task.fit_to_memory(10, free_gb=1.1)
-    assert n == 2 and "1.1 GB" in note and "instead of 10" in note
+    assert run_task.fit_to_memory(10, free_gb=9) == (10, "")
+    n, note = run_task.fit_to_memory(10, free_gb=2.7)
+    assert n == 2 and "2.7 GB" in note and "instead of 10" in note
     assert run_task.fit_to_memory(10, free_gb=0.2)[0] == 1  # never zero
     assert run_task.fit_to_memory(10, free_gb=None) == (10, "")  # unknown: no limit
     assert run_task.fit_to_memory(1, free_gb=0.1) == (1, "")
@@ -69,9 +69,9 @@ def test_team_shrinks_when_memory_is_low():
 
 def test_room_follows_free_memory():
     assert team.room(10, 0, free_gb=8)[0] == 10      # plenty: whole team
-    assert team.room(10, 0, free_gb=1.6)[0] == 3     # tight: 3 start
+    assert team.room(10, 0, free_gb=1.6)[0] == 1     # tight: 1 starts, the rest wait
     assert team.room(10, 3, free_gb=0.3)[0] == 0     # memory dropped: none added, running ones finish
-    assert team.room(10, 3, free_gb=4.0)[0] == 7     # memory freed: more join, never past the team
+    assert team.room(10, 3, free_gb=6.0)[0] == 7     # memory freed: more join, never past the team
     assert team.room(10, 0, free_gb=0.1)[0] == 1     # nothing running: always one, so work goes on
     assert team.room(10, 10, free_gb=9)[0] == 0
     assert team.room(4, 1, free_gb=None)[0] == 3     # unknown memory: fill the team
