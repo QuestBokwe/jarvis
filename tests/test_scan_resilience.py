@@ -233,6 +233,8 @@ def test_agent_files_match_the_hook_and_the_briefs():
         if agent in briefs:  # every script its brief asks for must be allowed
             asked = set(re.findall(r"scripts/([a-z_]+\.py)", (ROOT / ".claude/skills" / briefs[agent]).read_text(encoding="utf-8")))
             assert asked <= scripts, (agent, asked - scripts)
+    reader = (ROOT / ".claude/agents/job-reader.md").read_text(encoding="utf-8")
+    assert "\nmodel: opus\n" in reader  # the user 2026-12-18: accuracy first, its facts decide the score
     assert "unattended.json" in (ROOT / "scripts/jarvis_run.py").read_text(encoding="utf-8")
 
 

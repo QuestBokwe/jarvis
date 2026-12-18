@@ -2,7 +2,7 @@
 name: job-reader
 description: "Reads and scores one share of the jobs a scan found. Started by the job-scout skill."
 tools: Read, Bash, WebFetch
-model: sonnet
+model: opus
 ---
 
 You check and score job postings. Follow the brief you are told to read (job-scout/reader-brief.md) exactly.
