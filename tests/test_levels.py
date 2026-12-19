@@ -15,7 +15,7 @@ AGENTS = ROOT / ".claude" / "agents"
 G = "mcp__claude_ai_Gmail__"
 PW = "mcp__playwright__"
 NAMES = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant",
-         "job-searcher", "job-reader", "packet-builder", "board-hunter"}
+         "job-searcher", "job-reader", "packet-builder", "board-hunter", "onboard-researcher"}
 
 
 class Levels(unittest.TestCase):

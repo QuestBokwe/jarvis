@@ -110,6 +110,7 @@ JOB_AGENTS = {
     "packet-builder": ({"tracker.py", "posting_facts.py", "field.py", "applied.py", "answers.py", "make_pdf.py",
                         "resume_check.py", "pdf_text_check.py"}, "data/applications"),
     "board-hunter": ({"field.py"}, "data/scout_runs"),
+    "onboard-researcher": (set(), "data/onboard/lanes"),
 }
 ENTER = re.compile(r"(^|\+)(enter|return|numpadenter)$")
 

@@ -7,7 +7,7 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 | Rules | `CLAUDE.md` | Hard rules, autonomy, memory protocol |
 | Procedures | `.claude/skills/*/SKILL.md` | Steps for each task |
 | Brakes | `.claude/settings.json`, `.claude/hooks/`, `.claude/unattended.json` | Allow and deny lists, fixed blocks, upload lock. Unattended runs may only run Jarvis scripts and write in `data/` |
-| Scan agents | `.claude/agents/job-*.md`, `packet-builder.md`, `board-hunter.md` | Each has only the tools its job needs; the hook limits its scripts (`JOB_AGENTS`) |
+| Scan agents | `.claude/agents/job-*.md`, `packet-builder.md`, `board-hunter.md`, `onboard-researcher.md` | Each has only the tools its job needs; the hook limits its scripts (`JOB_AGENTS`) |
 | Front doors | Terminal, Claude Remote Control, scheduled tasks | How work arrives |
 | Runner | `jarvis_run.py`, `run_task.py`, `taskq.py`, `runlog.py` | Every headless run: logged, time limited, one retry on network errors |
 | Notifications | `notify.py`, `daily.py`, `remind.py`, `drill.py`, `health.py` | Alerts to data/notifications.md without Claude |

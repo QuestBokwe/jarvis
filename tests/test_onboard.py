@@ -130,3 +130,13 @@ def test_bullet_symbols_become_list_items(tmp_path):
     for line in ("- Balanced the register daily", "- Tracked inventory", "- Trained new staff", "- Already a dash"):
         assert line in text.splitlines()
     assert "\x7f" not in text and "" not in text
+
+
+def test_onboarding_agents_cannot_save_web_pages():
+    """2026-12-19: an agent saved 40 unknown sites with curl and one set off Windows Defender. Its agent type has no shell."""
+    root = Path(__file__).resolve().parent.parent / ".claude"
+    agent = (root / "agents" / "onboard-researcher.md").read_text(encoding="utf-8")
+    tools = next(x for x in agent.splitlines() if x.startswith("tools: "))[7:].split(", ")
+    assert set(tools) == {"Read", "Write", "WebSearch", "WebFetch"}
+    assert "subagent_type onboard-researcher" in (root / "skills/onboard/SKILL.md").read_text(encoding="utf-8")
+    assert "Never save a web page" in (root / "skills/onboard/lane-brief.md").read_text(encoding="utf-8")

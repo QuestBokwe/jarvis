@@ -76,7 +76,7 @@ def run_checks():
     r.append(("FAIL" if bad else "PASS", "safety hook", f"failed: {bad}" if bad else "4/4 self-tests pass"))
 
     want = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant",
-            "job-searcher", "job-reader", "packet-builder", "board-hunter"}
+            "job-searcher", "job-reader", "packet-builder", "board-hunter", "onboard-researcher"}
     have = {f.stem for f in (ROOT / ".claude" / "agents").glob("*.md")}
     r.append(("PASS", "agents", f"{len(want)} agent files present") if want <= have else
              ("WARN", "agents", f"missing: {sorted(want - have)}"))
