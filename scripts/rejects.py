@@ -6,6 +6,7 @@ Not the tracker: rejects never become tracker rows (job-scout rule).
   python scripts/rejects.py add '{...}' "reason" "the sentence in the posting that proves it"
   python scripts/rejects.py list                 with the matched words, to catch a wrong reject
   python scripts/rejects.py restore <job link>   undo a wrong reject
+  python scripts/rejects.py ban example.com      ban a whole site (only when the user asks); "banned" lists them
 
 Also the dealbreaker text scan used by jobspy_scout and watchlist, run on the posting text
 BEFORE anyone opens the employer page. A hit is a reject. No hit proves nothing: the employer
@@ -17,6 +18,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -24,6 +26,7 @@ import field  # noqa: E402
 import jobkey  # noqa: E402
 
 FILE = ROOT / "data" / "scout_rejects.json"
+BANNED = ROOT / "data" / "banned_sites.json"  # domains the user banned (2026-12-19): never a source, board or employer
 
 # Always rejected: a job that charges you to start. Too many years is checked below against your level (data/field.json).
 # Citizenship, clearance, U.S. Person, commission-only and the kind of employer (defense included) are not rejected here: whether they rule a job out
@@ -75,6 +78,36 @@ def evidence(text):
     return "", ""
 
 
+def ban_domain(s):
+    """'https://www.Example.com/jobs' -> 'example.com', or '' when it is not a domain."""
+    s = re.sub(r"^[a-z][a-z0-9+.-]*://", "", str(s or "").strip().lower())
+    s = re.sub(r"^www\.", "", re.split(r"[/?#:]", s)[0]).strip(".")
+    return s if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", s) else ""
+
+
+def banned_sites():
+    if not BANNED.exists():
+        return []
+    # A broken file raises: silently allowing a banned site would be worse than a loud stop.
+    return [d for d in map(ban_domain, json.loads(BANNED.read_text(encoding="utf-8"))) if d]
+
+
+def banned(company="", *links, sites=None):
+    """The banned domain this company or any of its links belongs to, or ''. Subdomains and links that
+    redirect through another site count. A company matches by domain or by the domain's name ("Hire A Hacker")."""
+    text = [unquote(unquote(str(x or ""))).lower() for x in (company, *links)]
+    name = re.sub(r"[^a-z0-9]", "", text[0])
+    for d in banned_sites() if sites is None else sites:
+        pat = re.compile(rf"(?<![a-z0-9-]){re.escape(d)}(?![a-z0-9-]|\.[a-z0-9])")
+        if any(pat.search(t) for t in text) or name == re.sub(r"[^a-z0-9]", "", d.rsplit(".", 1)[0]):
+            return d
+    return ""
+
+
+def banned_job(c, sites=None):
+    return banned(c.get("company"), c.get("url"), c.get("employer_url"), sites=sites)
+
+
 def load():
     try:
         return json.loads(FILE.read_text(encoding="utf-8"))
@@ -83,6 +116,8 @@ def load():
 
 
 def is_rejected(cand, rejects=None):
+    if site := banned_job(cand):
+        return {"reason": f"banned site: {site}"}
     for r in rejects if rejects is not None else load():
         if jobkey.same_job(r, cand):
             return r
@@ -117,6 +152,11 @@ def main(argv):
     elif argv[:1] == ["restore"] and len(argv) == 2:
         r = restore(argv[1])
         print(f"restored {r['company']} | {r['role']}" if r else "no single reject has that link")
+    elif argv[:1] == ["ban"] and len(argv) == 2 and ban_domain(argv[1]):
+        BANNED.write_text(json.dumps(sorted({*banned_sites(), ban_domain(argv[1])}), indent=1), encoding="utf-8")
+        print(f"banned: {ban_domain(argv[1])}")
+    elif argv == ["banned"]:
+        print("\n".join(banned_sites()) or "no banned sites")
     elif argv[:1] == ["list"]:
         for r in load():
             print(f"{r['date']} {r['company']} | {r['role']}: {r['reason']}" + (f'\n    "{r["quote"]}"' if r.get("quote") else ""))

@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import field  # noqa: E402
+import rejects  # noqa: E402
 
 DATA = ROOT / "data"
 ONBOARD = DATA / "onboard"
@@ -97,10 +98,10 @@ def merge(lanes, lvl=None):
                 if x:
                     terms[k][x.lower() if k != "discovery_areas" else x] += 1
         for e in d.get("employers") or []:
-            if isinstance(e, dict) and clean(e.get("company")) and url(e.get("url")):
+            if isinstance(e, dict) and clean(e.get("company")) and url(e.get("url")) and not rejects.banned(e["company"], e["url"]):
                 employers.setdefault(url(e["url"]), clean(e["company"]))
         for b in d.get("boards") or []:
-            if isinstance(b, dict) and clean(b.get("name")) and url(b.get("url")):
+            if isinstance(b, dict) and clean(b.get("name")) and url(b.get("url")) and not rejects.banned(b["name"], b["url"]):
                 boards.setdefault(url(b["url"]), {"name": clean(b["name"]), "why": clean(b.get("why"), 160)})
         for s in d.get("skills") or []:  # a string, or {"skill": ..., "why": ..., "source": ...}
             s = clean(s.get("skill") or s.get("name") if isinstance(s, dict) else s, 80)
