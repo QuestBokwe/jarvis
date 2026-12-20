@@ -51,8 +51,12 @@ def _no_real_files(tmp_path_factory, monkeypatch):
     import backup
     import run_task
     import source_health
+    import taskq
     d = tmp_path_factory.mktemp("state")
     monkeypatch.setattr(source_health, "RUNS", d / "scout_runs")
     monkeypatch.setattr(answers, "FILE", d / "answers.json")
     monkeypatch.setattr(backup, "STATUS", d / "backup_status.json")
     monkeypatch.setattr(run_task, "STAGE", d / "run_stage.json")
+    monkeypatch.setattr(run_task, "SCAN_LOCK", d / "scan.lock")
+    monkeypatch.setattr(run_task, "MEMORY_LOG", d / "memory.log")
+    monkeypatch.setattr(taskq, "LOCK", d / "taskq.lock")

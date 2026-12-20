@@ -225,5 +225,27 @@ def main(argv):
     return 0
 
 
+def sample_left(data=None):
+    """What in data/profile.json is still the made-up example, and how to fix it. [] when it is the user's own.
+    Onboarding sets the job titles only, so the name and contact details are fixed by hand."""
+    data = Path(data or ROOT / "data")
+    try:
+        p = json.loads((data / "profile.json").read_text(encoding="utf-8"))
+        s = json.loads((ROOT / "examples" / "data" / "profile.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    if p.get("name") == s["name"]:
+        out.append(f"the name is the example, {s['name']} (put yours in data/profile.json)")
+    elif "_setup_note" in p and p.get("name") in ("", None, "OWNER TO ANSWER"):
+        out.append("your name is missing (add it in data/profile.json)")
+    mine = p.get("contact") or {}
+    if any(mine.get(k) == s["contact"][k] for k in ("email", "phone", "linkedin", "github")):
+        out.append("the contact details are the example's (put yours in data/profile.json)")
+    if "_setup_note" in p and all(p.get(k) == s[k] for k in ("target_roles", "target_jobs")):
+        out.append("the job titles are the examples (run: jarvis onboard)")
+    return out
+
+
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

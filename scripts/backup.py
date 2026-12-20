@@ -104,6 +104,24 @@ def make(label=""):
     return out, n
 
 
+def _expected(rel, zip_path):
+    """Should this database be in the backup? A new user has none yet, and that is fine (2026-12-18). One that is
+    on disk now, or was in an earlier backup, must be there: a database that vanished is still reported."""
+    zips = sorted(DEST.glob("jarvis-*.zip"), key=lambda f: f.stat().st_mtime)
+    if (not zips or zips[-1] == zip_path) and (ROOT / rel).exists():
+        return True
+    for z in zips:
+        if z == zip_path:
+            break
+        try:
+            with zipfile.ZipFile(z) as old:
+                if rel in old.namelist():
+                    return True
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return False
+
+
 def verify(zip_path=None):
     """Recovery drill: unpack to a temp folder and really use it. -> (problems, sentence)."""
     zip_path = Path(zip_path) if zip_path else newest()
@@ -117,7 +135,8 @@ def verify(zip_path=None):
         for rel in DBS:
             f = root / rel
             if not f.exists():
-                bad.append(f"{rel} is missing")
+                if _expected(rel, zip_path):
+                    bad.append(f"{rel} is missing")
                 continue
             try:
                 c = sqlite3.connect(f)

@@ -183,6 +183,7 @@ def apply(p, data=None):
             shutil.copy2(data / name, backup / name)
     prof_path = data / "profile.json"
     prof = json.loads(prof_path.read_text(encoding="utf-8")) if prof_path.exists() else {}
+    prof.pop("_setup_note", None)  # the titles are the user's own from here on
     prof["target_roles"], prof["target_jobs"] = p["target_roles"], p["target_jobs"]
     if cfg.get("level") in ("mid", "senior", "executive"):
         prof["employment_type"] = "full-time"

@@ -63,6 +63,8 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2 and sys.argv[1] == "--show":
         for stamp, text in latest():
             print(f"[{stamp}]\n{text}\n")
+        if not latest(1):
+            print("Nothing new yet. Alerts, reminders and scan reports show up here.")
     elif len(sys.argv) == 2:
         p = Path(sys.argv[1])
         if not p.exists():
