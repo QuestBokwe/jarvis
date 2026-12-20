@@ -12,6 +12,7 @@ Every hit is the employer's own page, so it is ready to score. Posting text is u
 import argparse
 import html
 import json
+import os
 import re
 import sys
 import threading
@@ -273,6 +274,8 @@ def fetch(emp, words):
         host, ids = emp["host"], []
         for pr in range(ICIMS_PAGES):
             code, text = http(f"https://{host}/jobs/search?ss=1&in_iframe=1&pr={pr}")
+            if code != 200 and not pr:  # an error is not "no jobs": 39 boards failed for 3 days unnoticed (2026-12-19)
+                raise RuntimeError(f"iCIMS HTTP {code}")
             new = [int(i) for i in re.findall(r"icims\.com/jobs/(\d+)/", text) if int(i) not in ids]
             if code != 200 or not new:
                 break
@@ -400,22 +403,60 @@ def load_cache(today, days):
     return c["date"], hits
 
 
+def partial_file():
+    """Workday boards read so far today. The read takes an hour with 200+ boards, and one cut off after 51 minutes
+    lost everything (2026-12-19), so each board is saved as it finishes. Deleted when the run completes."""
+    return CACHE.with_name("workday_partial.json")
+
+
+def board_key(e):
+    return "|".join([e["host"], e["tenant"], e["site"], *(e.get("search") or WD_SEARCH)])
+
+
+def load_partial(today):
+    """Boards a cut-off run finished today -> {board key: candidates}."""
+    try:
+        p = json.loads(partial_file().read_text(encoding="utf-8"))
+        return dict(p["boards"]) if p["date"] == today.isoformat() else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def save_partial(today, boards):
+    try:
+        f = partial_file()
+        tmp = f.with_suffix(".tmp")  # written whole, then swapped in: being stopped midway can't damage the file
+        tmp.write_text(json.dumps({"date": today.isoformat(), "boards": boards}), encoding="utf-8")
+        os.replace(tmp, f)
+    except OSError:  # worst case these boards are read again
+        pass
+
+
 def scan(days=7, words=None, workday=False):
     """Watchlist employers -> (pass list, stats dict). Workday boards are slow (Workday rate-limits this
-    connection, about 30 min a run, 2026-12-07), so they run only with workday=True and save their hits
+    connection: one request at a time, about an hour for 220 boards), so they run only with workday=True and save their hits
     to CACHE; the normal run checks the other boards and adds the cached Workday hits."""
     profile = json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8"))
     words = words or js.field_words(profile.get("target_roles", []) + profile.get("target_jobs", []))
     emps = [e for e in json.loads(FILE.read_text(encoding="utf-8"))["employers"] if (e["ats"] == "workday") == workday]
     cands, errors, health = [], [], []
     import source_health
+    today = tracker.today()
+    done, save_lock = load_partial(today) if workday else {}, threading.Lock()
+    resumed = sum(board_key(e) in done for e in emps) if workday else 0
 
     def one(e):
+        if workday and board_key(e) in done:
+            return done[board_key(e)]
         log = {"source": f"board:{e['ats']}", "name": e["company"], "count": 0, "error": ""}
         health.append(log)
         try:
             got = fetch(e, words)
             log["count"] = len(got)
+            if workday:
+                with save_lock:
+                    done[board_key(e)] = got
+                    save_partial(today, done)
             return got
         except Exception as ex:  # one dead board must not stop the run
             log["error"] = source_health.why(ex)
@@ -426,7 +467,6 @@ def scan(days=7, words=None, workday=False):
         for got in ex.map(one, emps):
             cands += got
     source_health.record(health)
-    today = tracker.today()
     fresh = [c for c in cands if c["posted_date"] and (today - datetime.strptime(c["posted_date"], "%Y-%m-%d").date()).days <= days]
     near = [c for c in fresh if local_ok(c)]
     def detail(c):  # Greenhouse and Workday text only for fresh, workable-location jobs
@@ -473,9 +513,10 @@ def scan(days=7, words=None, workday=False):
     if workday:
         CACHE.write_text(json.dumps({"date": today.isoformat(), "days": days, "hits": res["pass"]}, indent=1),
                          encoding="utf-8")
+        partial_file().unlink(missing_ok=True)
     stats = {"employers": len(emps), "all": len(cands), "fresh": len(fresh), "near": len(near), "fit": len(fits),
              "known_reject": n_known, "new_reject": new_rej, "over_level": n_over, "dup": res["dup"], "stale": res["stale"], "errors": errors,
-             "workday": dict(WD_STATS), "cache_date": cache_date, "cached": len(cached)}
+             "workday": dict(WD_STATS), "resumed": resumed, "cache_date": cache_date, "cached": len(cached)}
     return res["pass"], stats
 
 
@@ -494,6 +535,8 @@ def main(argv=None):
           f"{a.days} days, {st['near']} remote US or nearby, {st['fit']} fit your skills, {len(hits)} new. "
           f"{st['dup']} already tracked, {st['known_reject'] + len(st['new_reject'])} dealbreakers, "
           f"{st['over_level']} over level (2+ years).")
+    if st["resumed"]:
+        print(f"{st['resumed']} of {st['employers']} boards were already read today by a scan that was cut off.")
     for c in st["new_reject"]:
         print(f"REJECTED: {c['company']} | {c['role']}: {c['reason']}")
     if st["workday"]["calls"]:
@@ -501,7 +544,7 @@ def main(argv=None):
               f"{st['workday']['skipped_over_cap']} detail pages skipped over the cap of {WD_DETAIL_MAX}.")
     if not a.workday:
         print(f"Workday boards: {st['cached']} hits from the {st['cache_date']} run." if st["cache_date"] else
-              "Workday boards: not run yet (python scripts/watchlist.py --workday, about 30 min).")
+              "Workday boards: not run yet (python scripts/watchlist.py --workday, up to an hour or more).")
     if st["errors"]:
         print("Board errors: " + ", ".join(st["errors"]))
     for c in hits:

@@ -170,6 +170,7 @@ def c_find(a):
         os.environ["JARVIS_AGENTS"] = n
     if "--fresh" in a:
         lib("run_task").PROGRESS.unlink(missing_ok=True)
+        lib("watchlist").partial_file().unlink(missing_ok=True)
     if "--auto" in a:
         os.environ["JARVIS_AUTO_AGENTS"] = "1"
     rt = lib("run_task")

@@ -130,7 +130,7 @@ def search_problems(since, failed):
         out.append(f"SEARCH STOPPED EARLY: {', '.join(failed)}. Its jobs may be missing.")
     try:
         import source_health
-        out.append(source_health.outage(since))
+        out += [source_health.outage(since), source_health.systems_down(since)]
     except Exception as e:
         print(f"board check failed: {type(e).__name__}: {e}")
     return "".join(f"{ln}\n\n" for ln in out if ln)
