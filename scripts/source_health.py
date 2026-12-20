@@ -78,9 +78,8 @@ def summary():
     return sorted(out, key=lambda s: (rank[s["state"]], -s["days"], s["name"].lower()))
 
 
-def outage(since, share=0.2):
-    """One line when many job boards did not answer since this time, else ''. A few are always down, so it speaks
-    up from 1 in 5. A board that answered once counts as fine."""
+def answered(since):
+    """{(source, name): did it answer at least once since this time}"""
     ok = {}
     for day in sorted({f"{since:%Y-%m-%d}", f"{datetime.now():%Y-%m-%d}"}):
         try:
@@ -95,6 +94,27 @@ def outage(since, share=0.2):
                     ok[key] = ok.get(key, False) or not e["error"]
             except (ValueError, KeyError):
                 continue
+    return ok
+
+
+SYSTEM_MIN = 5  # fewer boards than this all failing can be chance
+
+
+def systems_down(since):
+    """One line naming each job system where every board failed, else ''. One system is too small a share for outage():
+    iCIMS was 39 of 740 boards."""
+    by = {}
+    for (source, _), good in answered(since).items():
+        by.setdefault(source, []).append(good)
+    down = [f"{s.removeprefix('board:')} (all {len(v)} boards)" for s, v in sorted(by.items())
+            if len(v) >= SYSTEM_MIN and not any(v)]
+    return f"NOT ANSWERING: {', '.join(down)}. Their jobs are missing from this scan." if down else ""
+
+
+def outage(since, share=0.2):
+    """One line when many job boards did not answer since this time, else ''. A few are always down, so it speaks
+    up from 1 in 5. A board that answered once counts as fine."""
+    ok = answered(since)
     down = sum(not v for v in ok.values())
     if not down or down < share * len(ok):
         return ""

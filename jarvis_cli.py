@@ -33,7 +33,8 @@ GROUPS = [
          "Every job scoring 70+ gets a packet.\n"
          "  --agents N   use N agents, no question (1 to 20)\n"
          "  --auto       the team grows and shrinks with free memory\n"
-         "  --check      only show what memory can handle\n"
+         "  --check      only show what memory can handle, and what the last scan used\n"
+         "  --fresh      search everything again, even what a cut-off scan finished today\n"
          "  --free       read and score only: no Claude, no packets"),
         ("add-board <link>", "Add a company's job board", "jarvis add-board <link> [company name]: tests the board and adds it if it has jobs that fit."),
     ]),
@@ -167,15 +168,21 @@ def c_find(a):
             out("--agents takes a number from 1 to 20. Example: jarvis find --agents 5")
             return 2
         os.environ["JARVIS_AGENTS"] = n
+    if "--fresh" in a:
+        lib("run_task").PROGRESS.unlink(missing_ok=True)
+        lib("watchlist").partial_file().unlink(missing_ok=True)
     if "--auto" in a:
         os.environ["JARVIS_AUTO_AGENTS"] = "1"
     rt = lib("run_task")
     if "--check" in a:  # what memory can handle, nothing runs (used by /jarvis find inside Claude)
         out(rt.memory_advice(rt.agents()))
+        last = lib("memwatch").last_scan()
+        if last:
+            out(last)
         return 0
     left = lib("field").sample_left(ROOT / "data")
     if left:  # a long scan for someone else's jobs, with someone else's name on the resumes
-        out("Not started. Fix this first:\n" + "\n".join(f"- {x}" for x in left))
+        lib("notify").tell("jarvis find did not start. Fix this first:\n" + "\n".join(f"- {x}" for x in left))
         return 1
     if rt.auto_agents():
         out(f"Memory auto mode: up to {rt.agents()} agents, more or fewer as free memory changes.")
@@ -192,7 +199,7 @@ def ask_agents(rt, ask=input, tty=None):
     keyboard (a scheduled run), keep the set number. -> agents to use, or None when the user cancels."""
     n = rt.agents()
     out(rt.memory_advice(n))
-    if not (sys.stdin.isatty() if tty is None else tty) or "JARVIS_AGENTS" in os.environ:
+    if not (lib("notify").interactive() if tty is None else tty) or "JARVIS_AGENTS" in os.environ:
         return n
     while True:
         try:

@@ -80,7 +80,7 @@ Skip one with `jarvis skip <id>` and it won't come back.
 
 ## How `jarvis find` works
 1. Free scripts read every job board on your list and drop what can never fit.
-2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.75 GB each, after keeping 1 GB free) and asks how many to use. It checks again right before the agents start and uses fewer if memory dropped. Prefer it automatic? `jarvis find --auto`.
+2. A team of Claude agents (3 by default) searches the web and reads and scores the rest. Before it starts, Jarvis shows how many agents your free memory can handle (about 0.75 GB each, after keeping 1 GB free) and asks how many to use. It checks again right before the agents start and uses fewer if memory dropped. If a scan is cut off, the next one that day skips the searches that already finished (`--fresh` repeats them). Prefer it automatic? `jarvis find --auto`.
 3. Every job at 70+ gets its packet built automatically.
 4. You read the packet, apply on the employer's site, then `jarvis applied <company>`.
 
@@ -113,7 +113,7 @@ Jarvis runs on your Claude plan. Heaviest: `jarvis onboard` (once) and `jarvis f
 | Settings or scheduled runs are blocked | Open `claude` in the jarvis folder once and accept the trust prompt |
 | Resume shows almost no text | The PDF is a scanned image: export a text PDF or .docx |
 | No jobs found | `jarvis settings` to check your field words and area, then `jarvis find --free` |
-| `jarvis find` stopped for low memory | Close apps and browser tabs, make sure a scheduled scan isn't running, and pick fewer agents (`jarvis find --check` shows how many fit) |
+| `jarvis find` stopped for low memory | Close apps and browser tabs, make sure a scheduled scan isn't running, and pick fewer agents (`jarvis find --check` shows how many fit). Run it in its own terminal, not inside Claude, which stops background commands when memory is low. Start it again the same day and it continues where it stopped |
 | A nearby town scores as "relocation" | Add it to your area with `jarvis settings` |
 
 More in the [user guide](docs/USER_GUIDE.md) and, for developers, [ARCHITECTURE.md](docs/ARCHITECTURE.md). `jarvis test` runs the test suite on a clean copy, so it never touches your `data/`.

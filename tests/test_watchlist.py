@@ -98,6 +98,36 @@ class Workday(unittest.TestCase):
         self.assertEqual(saved["date"], "2026-12-07")
         self.assertEqual(len(saved["hits"]), len(hits))
 
+    def test_cut_off_workday_run_keeps_the_boards_it_read(self):  # 2026-12-19: 51 minutes lost
+        emps = [dict(EMP, company=c, tenant=c, search=["it"]) for c in ("a", "b", "c")]
+        job = {"company": "x", "role": "IT Analyst", "posted_date": "2026-12-07", "location": "Remote",
+               "work_mode": "remote", "url": "u", "employer_url": "u", "_text": ""}
+        asked = []
+
+        def fetch(stop):
+            def f(e, w):
+                asked.append(e["company"])
+                if e["company"] == stop:
+                    raise KeyboardInterrupt  # the run is stopped here
+                return [dict(job, company=e["company"])]
+            return f
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(wl, "CACHE", Path(d) / "wd.json"), \
+             mock.patch.object(wl, "FILE", mock.MagicMock(read_text=lambda **k: json.dumps({"employers": emps}))), \
+             mock.patch.object(wl.js, "fit", lambda *a: True), \
+             mock.patch.object(wl.js, "screen", lambda f: (f, 0, [])), \
+             mock.patch.object(wl.js, "classify", lambda t, k: {"pass": k, "dup": 0, "stale": 0}):
+            with mock.patch.object(wl, "fetch", fetch("c")), self.assertRaises(KeyboardInterrupt):
+                wl.scan(words=[], workday=True)
+            self.assertEqual(len(wl.load_partial(date(2026, 12, 7))), 2)
+            self.assertEqual(wl.load_partial(date(2026, 12, 8)), {})  # yesterday's read is not reused
+            asked.clear()
+            with mock.patch.object(wl, "fetch", fetch(None)):
+                hits, st = wl.scan(words=[], workday=True)
+            self.assertEqual((asked, st["resumed"]), (["c"], 2))
+            self.assertEqual(sorted(h["company"] for h in hits), ["a", "b", "c"])
+            self.assertFalse(wl.partial_file().exists())  # a finished run leaves nothing behind
+
     def _normal_run(self, cache):
         """Default run (no Workday calls) with a given cache file content."""
         emps = {"employers": [EMP, {"company": "Okta", "ats": "greenhouse", "slug": "okta"}]}
@@ -147,6 +177,26 @@ class Workday(unittest.TestCase):
             out = wl.fetch({"company": "W", "ats": "workable", "slug": "w"}, set())
         self.assertEqual((out[0]["posted_date"], out[0]["work_mode"], out[0]["_text"].strip()),
                          ("2026-12-06", "remote", "Use Splunk"))
+
+    def test_icims_error_is_not_no_jobs(self):  # 2026-12-19: 39 boards answered 504 for 3 days and nothing said so
+        emp = {"company": "I", "ats": "icims", "host": "h.icims.com"}
+        with mock.patch.object(wl, "http", return_value=(504, "")), self.assertRaisesRegex(RuntimeError, "HTTP 504"):
+            wl.fetch(emp, set())
+        with mock.patch.object(wl, "http", return_value=(200, "no openings")):
+            self.assertEqual(wl.fetch(emp, set()), [])
+
+    def test_a_whole_system_down_is_named(self):
+        import source_health as sh
+        from datetime import datetime
+        now = datetime.now()
+        rows = [{"source": "board:icims", "name": f"i{n}", "count": 0, "error": "HTTP 504"} for n in range(6)]
+        rows += [{"source": "board:lever", "name": f"l{n}", "count": 1, "error": ""} for n in range(60)]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sh, "RUNS", Path(d)):
+            sh.record(rows, now)
+            self.assertEqual(sh.outage(now), "")  # 6 of 66 is under its 1 in 5
+            self.assertIn("icims (all 6 boards)", sh.systems_down(now))
+            sh.record([{"source": "board:icims", "name": "i0", "count": 2, "error": ""}], now)
+            self.assertEqual(sh.systems_down(now), "")
 
     def test_ukg_and_icims_map_to_candidates(self):  # added 2026-12-08
         ukg = {"opportunities": [{"Id": "ab", "Title": "Cybersecurity Intern", "PostedDate": "2026-12-07T19:08:43Z",

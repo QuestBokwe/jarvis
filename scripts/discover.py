@@ -200,7 +200,7 @@ def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None):
     found, out = {}, {"added": [], "seen": 0, "known": 0, "waiting": 0, "tested": 0, "left out": {}}
     for company, url in links:
         e = parse(url)
-        if not e:
+        if not e or rejects.banned(company or e.get("slug"), url):
             continue
         k = key(e)
         hit = found.setdefault(k, {"e": e, "names": {}, "n": 0})

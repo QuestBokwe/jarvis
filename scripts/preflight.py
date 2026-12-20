@@ -75,9 +75,10 @@ def run_checks():
     bad = [n for n, pl, want in tests if _hook(pl) != want]
     r.append(("FAIL" if bad else "PASS", "safety hook", f"failed: {bad}" if bad else "4/4 self-tests pass"))
 
-    want = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant"}
+    want = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant",
+            "job-searcher", "job-reader", "packet-builder", "board-hunter", "onboard-researcher"}
     have = {f.stem for f in (ROOT / ".claude" / "agents").glob("*.md")}
-    r.append(("PASS", "agents", "7 agent files present") if want <= have else
+    r.append(("PASS", "agents", f"{len(want)} agent files present") if want <= have else
              ("WARN", "agents", f"missing: {sorted(want - have)}"))
     lvl = os.environ.get("JARVIS_MAX_LEVEL", "")
     if lvl not in ("", "1", "2"):

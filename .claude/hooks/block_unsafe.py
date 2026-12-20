@@ -37,6 +37,11 @@ password (CJ MCP create_order, add_to_cart, verify_credentials, ...) are level 4
 File uploads: only .pdf, .docx and .txt files inside data/applications/ or data/resumes/ may be
 attached to a page, so a web page can never trick a run into uploading .env or profile.json (2026-12-14).
 
+Shell commands and file writes (2026-12-18), in unattended runs only (JARVIS_CHILD, .claude/unattended.json):
+  - A command is one Jarvis script and nothing else: no second command, pipe, redirect or substitution.
+  - Files are written only inside data/, never the resume, the profile or a database.
+  - The job-scan agents get only the scripts and the folder their job needs (JOB_AGENTS).
+
 Every decision is appended to logs/hook_decisions.jsonl (time, tool, element label,
 decision, reason). Typed text and field values are never logged.
 Fails closed on unreadable input.
@@ -94,6 +99,19 @@ BROWSER_L1 = {"browser_navigate", "browser_snapshot", "browser_take_screenshot",
 APP_UI = {"mcp__ccd_turn__update_plan", "mcp__ccd_turn__wrap_up", "mcp__ccd_session__mark_chapter",
           "mcp__ccd_view__show_pane", "mcp__ccd_view__close_pane", "mcp__ccd_view__get_layout",
           "mcp__ccd_view__set_transcript_view", "mcp__visualize__read_me", "mcp__visualize__show_widget"}
+LOCAL_TOOLS = {"Bash", "PowerShell", "Write", "Edit", "NotebookEdit"}
+ONE_SCRIPT = re.compile(r"python3? (?:scripts/([a-z_]+\.py)|(jarvis_cli\.py))(?:\s|$)")
+# Only the user, setup and onboarding change these, or a script that checks what it writes.
+KEEP_FILES = {"data/master_resume.md", "data/profile.json", "data/tracker.csv"}
+# agent -> (scripts it may run, folder it may write to)
+JOB_AGENTS = {
+    "job-searcher": ({"team.py", "field.py", "scout_queries.py"}, None),
+    "job-reader": ({"field.py", "posting_facts.py", "rejects.py", "tracker.py", "job_score.py"}, None),
+    "packet-builder": ({"tracker.py", "posting_facts.py", "field.py", "applied.py", "answers.py", "make_pdf.py",
+                        "resume_check.py", "pdf_text_check.py"}, "data/applications"),
+    "board-hunter": ({"field.py"}, "data/scout_runs"),
+    "onboard-researcher": (set(), "data/onboard/lanes"),
+}
 ENTER = re.compile(r"(^|\+)(enter|return|numpadenter)$")
 
 
@@ -224,6 +242,66 @@ def bad_upload(inp):
     return ""
 
 
+def more_than_one(cmd):
+    """What makes this more than one plain command, or ''. Quoted text is data: 'A&B; C' is fine."""
+    quote, i = "", 0
+    while i < len(cmd):
+        ch = cmd[i]
+        if quote == "'":
+            quote = "" if ch == "'" else quote
+        elif ch == "\\":
+            i += 1  # the next character is plain text
+        elif ch == "`" or cmd[i:i + 2] == "$(":
+            return "a command inside the command"
+        elif quote:
+            quote = "" if ch == '"' else quote
+        elif ch in "'\"":
+            quote = ch
+        elif ch in ";&|<>\n":
+            return f"{ch!r}"
+        i += 1
+    return "an open quote" if quote else ""
+
+
+def local_rules(name, inp, agent):
+    """Shell commands and file writes in an unattended run."""
+    scripts, folder = JOB_AGENTS.get(agent, (None, "data"))
+
+    def no(why, shown):
+        log(name, "block", why, shown)
+        print(f"Blocked by Jarvis: {why}", file=sys.stderr)  # no "stop": Claude can do it the allowed way
+        return 2
+
+    if name in ("Bash", "PowerShell"):
+        cmd = str(inp.get("command", "")).strip()
+        m = ONE_SCRIPT.match(cmd)
+        shown = " ".join(cmd.split()[:2])  # never the arguments: they can hold personal text
+        if name == "PowerShell" or not m:
+            return no("in an unattended run, run a Jarvis script (python scripts/<name>.py ...). "
+                      "Use Read, Glob and Grep to look at files.", shown)
+        extra = more_than_one(cmd)
+        if extra:
+            return no(f"one script per call. This command has {extra}. Run each script in its own call.", shown)
+        if scripts is not None and m[1] not in scripts:
+            return no(f"the {agent} agent may only run {', '.join(sorted(scripts))}.", shown)
+        log(name, "allow", element=shown)
+        return 0
+    raw = str(inp.get("file_path") or inp.get("notebook_path") or "")
+    try:
+        rel = (ROOT / raw).resolve().relative_to(ROOT.resolve()).as_posix()  # links and '..' resolved
+    except (ValueError, OSError):
+        return no("files may only be written inside the jarvis data/ folder.", Path(raw).name)
+    low = rel.lower()  # Windows ignores case
+    if ceiling(False) < 2:
+        return no("this run is read-only (level 1).", rel)
+    if not folder or not low.startswith(folder + "/"):
+        return no(f"files may only be written in {folder}/." if folder else f"the {agent} agent writes no files.", rel)
+    if low in KEEP_FILES or low.endswith((".db", ".sqlite", ".py")) or ":" in rel:
+        return no(f"{rel} is not changed by hand in an unattended run. Tell the user what should change.", rel)
+    log(name, "allow", element=rel)
+    return 0
+
+
 def browser_rules(tool, inp, optin):
     dirty = read_dirty()
 
@@ -311,6 +389,11 @@ def main():
         print("Blocked by Jarvis: could not parse the tool call. Failing closed.", file=sys.stderr)
         return 2
     name = str(payload.get("tool_name", ""))
+    if name in LOCAL_TOOLS:
+        inp = payload.get("tool_input")
+        if os.environ.get("JARVIS_CHILD") != "1":
+            return 0  # a chat: the user approves these
+        return local_rules(name, inp if isinstance(inp, dict) else {}, str(payload.get("agent_type") or ""))
     if not name.startswith("mcp__"):
         return 0
     if name in APP_UI:

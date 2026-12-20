@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jobkey  # noqa: E402
+import rejects  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 FILE = DATA / "tracker.csv"
@@ -205,6 +206,8 @@ def needs_packet(rows):
 def gate(rows, cand):
     """Fixed order: duplicate, then freshness, then source. Returns (exit_code, lines)."""
     cand = enrich({c: "" for c in COLS} | cand)
+    if site := rejects.banned_job(cand):
+        return 4, [f"BANNED: {site} is on the user's banned list. Do not score or show it."]
     dup = find_dup(rows, cand)
     if dup:
         return 3, [f"DUPLICATE of {dup['id']} (status {dup['status']}). Do not score or tailor."]
@@ -314,6 +317,9 @@ def _main(argv):
             if bad_value(k, v):
                 print(bad_value(k, v))
                 return 1
+        if site := rejects.banned_job(new):
+            print(f"{site} is banned, not added")
+            return 1
         dup = find_dup(rows, new)
         if dup:
             print(f"duplicate of {dup['id']}, not added")

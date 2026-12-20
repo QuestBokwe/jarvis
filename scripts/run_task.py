@@ -16,6 +16,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import jarvis_run  # noqa: E402
 import lock  # noqa: E402
+import memwatch  # noqa: E402
 import notify  # noqa: E402
 import runlog  # noqa: E402
 
@@ -46,7 +47,8 @@ PREFETCH = (
 
 STAGE = ROOT / "logs" / "run_stage.json"
 SCAN_LOCK = ROOT / "logs" / "scan.lock"
-MEMORY_LOG = ROOT / "logs" / "memory.log"
+MEMORY_LOG = memwatch.LOG
+PROGRESS = ROOT / "data" / "scan_progress.json"
 
 
 def stage(task, text):
@@ -74,11 +76,35 @@ def running_stage():
         return None
 
 
+def progress():
+    """Searches that already finished today in a scan that was cut off. Empty after a scan that ended well."""
+    try:
+        p = json.loads(PROGRESS.read_text(encoding="utf-8"))
+        return list(p["done"]) if p["date"] == date.today().isoformat() else []
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def finished(name):
+    try:
+        PROGRESS.parent.mkdir(exist_ok=True)
+        PROGRESS.write_text(json.dumps({"date": date.today().isoformat(), "done": sorted({*progress(), name})}), encoding="utf-8")
+    except OSError:  # worst case the search runs again
+        pass
+
+
 def prefetch():
-    """Run the long searches. -> names of the ones that failed or ran out of time."""
+    """Run the long searches, except those a scan that was cut off finished today. -> names of the ones that failed
+    or ran out of time."""
+    import source_health
     import subprocess
+    done = progress()
     bad = []
     for n, (name, args, limit) in enumerate(PREFETCH, 1):
+        if name in done:
+            print(f"{name} prefetch: already finished today, skipped (jarvis find --fresh searches again)", flush=True)
+            continue
+        began = datetime.now()
         stage("scout", f"Searching, part {n} of {len(PREFETCH)}: "
                        + ("company job boards" if name in ("workday", "deep") else f"Indeed, Glassdoor, LinkedIn ({name.split()[-1]})"))
         try:
@@ -88,6 +114,8 @@ def prefetch():
             print(f"{name} prefetch:", (p.stdout or p.stderr).strip().splitlines()[:1])
             if p.returncode:
                 bad.append(name)
+            elif not source_health.outage(began):  # a search that reached nothing is worth repeating
+                finished(name)
         except Exception as e:
             print(f"{name} prefetch failed: {type(e).__name__}")
             bad.append(name)
@@ -102,7 +130,7 @@ def search_problems(since, failed):
         out.append(f"SEARCH STOPPED EARLY: {', '.join(failed)}. Its jobs may be missing.")
     try:
         import source_health
-        out.append(source_health.outage(since))
+        out += [source_health.outage(since), source_health.systems_down(since)]
     except Exception as e:
         print(f"board check failed: {type(e).__name__}: {e}")
     return "".join(f"{ln}\n\n" for ln in out if ln)
@@ -336,22 +364,53 @@ def main(task):
         print(__doc__)
         return 2
     if task != "scout":
-        return _run(task)
-    with lock.hold(SCAN_LOCK) as mine:
+        return _run(task) if wait_for_scan(task) else 4
+    with lock.hold(SCAN_LOCK, wait=3) as mine:  # a waiting brief touches the lock for a moment
         if not mine:
-            print("A job scan is already running. Two at once can run out of memory, so this one did not start.")
+            notify.tell("A job scan is already running. Two at once can run out of memory, so this one did not start.")
             return 3
-        return _run(task)
+        cut = memwatch.cut_off(MEMORY_LOG)
+        if cut:
+            notify.tell(f"The last job scan was cut off before it finished. Last memory reading: {cut}")
+        with memwatch.Watch(free_memory_gb, lambda: (running_stage() or {}).get("stage", ""), MEMORY_LOG) as watch:
+            return _run(task, watch)
 
 
-def _run(task):
+SHARE_GB = 2.5  # with this much free, a brief may run next to a scan
+SCAN_WAIT = 4 * 3600
+
+
+def scan_running():
+    with lock.hold(SCAN_LOCK) as nobody:
+        return not nobody
+
+
+def wait_for_scan(task, sleep=time.sleep):
+    """Hold other Claude tasks back while a scan runs and memory is short (2026-12-18: find at 06:30 and brief at
+    08:00 could overlap). -> False when the scan was still going after SCAN_WAIT."""
+    waited = 0
+    while scan_running():
+        free = free_memory_gb()
+        if free is not None and free >= SHARE_GB:
+            break
+        if waited >= SCAN_WAIT:
+            notify.tell(f"Jarvis {task} did not run: a job scan was still going after {SCAN_WAIT // 3600} hours. Run it later.")
+            return False
+        if not waited:
+            print(f"A job scan is running and memory is short. {task} starts when the scan ends.", flush=True)
+        sleep(60)
+        waited += 60
+    return True
+
+
+def _run(task, watch=None):
     try:
-        return _main(task)
+        return _main(task, watch)
     finally:
         stage(task, "")
 
 
-def _main(task):
+def _main(task, watch=None):
     prompt, out_file = TASKS[task]
     if task == "scout":
         print(memory_advice(agents()), flush=True)
@@ -359,10 +418,14 @@ def _main(task):
     turns, secs = LIMITS.get(task, (60, None))
     problems = ""
     if task == "scout":
+        resumed = bool(progress())
         began = datetime.now()
         problems = search_problems(began, prefetch())
         print(problems, end="", flush=True)
         prompt = f"{prompt} {team_now('scan')[1]}"  # after the long searches, so the number is current
+        if resumed:
+            prompt += (" An earlier scan today was cut off. Keep what it finished: search only what "
+                       "`python scripts/scout_queries.py --pending` lists, and skip jobs the tracker already has.")
     stage(task, "Claude is scoring jobs and writing the report" if task == "scout" else "Claude is working on it")
     res = run_with_retry(prompt, secs, source=f"scheduled:{task}", max_turns=turns)
     left, bare = [], []
@@ -384,6 +447,11 @@ def _main(task):
             print(discover.report(discover.run(list(discover.saved_links()) + list(discover.list_links()), "found by a job scan")))
         except Exception as e:
             print(f"new employer check failed: {type(e).__name__}: {e}")
+    if task == "scout" and res["status"] == "ok":
+        PROGRESS.unlink(missing_ok=True)  # the next scan starts fresh
+    if watch and res["status"] != "ok":
+        watch.now()  # what it looks like right after the failure
+        problems += f"MEMORY: {watch.summary()}.\n\n" if watch.summary() else ""
     if task in ("scout", "weekly"):  # freshness levels age daily even when no new packet is built
         import applied
         import tracker
