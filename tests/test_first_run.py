@@ -95,6 +95,23 @@ def test_find_and_check_stop_on_the_sample_person(tmp_path, monkeypatch, capsys)
     assert any(lv == "WARN" and "not yours yet" in d for lv, _, d in preflight.run_checks())
 
 
+def test_check_before_setup_says_what_to_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(preflight, "ROOT", tmp_path)
+    monkeypatch.setattr(preflight, "_hook", lambda payload: 0)
+    rows = [(lv, d) for lv, name, d in preflight.run_checks() if name == "data folder"]
+    assert rows == [("FAIL", "not created yet. Put your resume in my-resume/ and run: jarvis setup")]
+    assert not (tmp_path / "data").exists()
+
+
+def test_check_counts_open_answers_in_plain_english(tmp_path, monkeypatch):
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr(preflight, "ROOT", tmp_path)
+    monkeypatch.setattr(preflight, "_hook", lambda payload: 0)
+    for answers, want in (({"a": None}, "1 answer still null."), ({"a": None, "b": None}, "2 answers still null.")):
+        (tmp_path / "data" / "profile.json").write_text(json.dumps(answers), encoding="utf-8")
+        assert any(d.startswith(want) for _, name, d in preflight.run_checks() if name == "profile.json"), want
+
+
 # ---------- boards down ----------
 def test_outage_speaks_up_only_for_many_boards():
     t = datetime.now()
