@@ -1,5 +1,6 @@
 """The `jarvis` command: every command is listed in help, and the simple ones work without Claude."""
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +54,28 @@ def test_schedule_prints_runnable_commands(capsys):
 def test_claude_missing(monkeypatch, capsys):
     monkeypatch.setattr(cli.shutil, "which", lambda name: None)
     assert cli.main(["chat"]) == 1 and "code.claude.com" in capsys.readouterr().out
+
+
+def test_practice_stats_shows_stats_not_a_question(monkeypatch, capsys):
+    drill = cli.lib("drill")
+    monkeypatch.setattr(drill, "stats", lambda: "3/30 questions seen")
+    monkeypatch.setattr(drill, "next_question", lambda: "a new question")
+    assert cli.main(["practice", "stats"]) == 0
+    assert capsys.readouterr().out == "3/30 questions seen\n"
+    assert cli.main(["help", "practice"]) == 0 and "stats" in capsys.readouterr().out
+
+
+def test_backup_leaves_the_cleanup_to_the_weekly_backup(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "script", lambda name, *a: calls.append((name, a)) or 0)
+    assert cli.main(["backup"]) == 0
+    assert calls == [("backup", ("weekly",))]  # backup.py weekly runs tidy itself
+
+
+def test_license_uses_the_current_format():
+    conf = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert conf["project"]["license"] == "MIT" and conf["build-system"]["requires"] == ["setuptools>=77"]
+    assert conf["project"]["license-files"] == ["LICENSE"] and (ROOT / "LICENSE").is_file()
 
 
 def test_find_free_runs_only_the_board_scan(monkeypatch, tmp_path):

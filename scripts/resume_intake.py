@@ -92,11 +92,13 @@ def seed(examples=None, data=None):
 
 
 def to_markdown(text):
-    """A first master_resume.md: the resume text as is, with short all-caps lines as headings."""
+    """A first master_resume.md: the resume text as is, with short all-caps lines as headings. Lines that are
+    headings already, or hold a colon ("GPA: 3.4/4.0"), stay as they are."""
     out = []
     for line in text.splitlines():
         s = line.strip()
-        if s and len(s) <= 40 and s.upper() == s and re.search(r"[A-Z]{3}", s):
+        if (s and len(s) <= 40 and s.upper() == s and re.search(r"[A-Z]{3}", s)
+                and not s.startswith("#") and ":" not in s):
             out.append(f"\n# {s}")
         else:
             out.append(s)
@@ -149,7 +151,9 @@ def intake(path, force=False, data=None):
     if force and master.exists():
         shutil.copy2(master, data / "master_resume.bak.md")
     if force or not master.exists():
-        master.write_text(to_markdown(text), encoding="utf-8")
+        # A Markdown resume keeps its own headings. One without any is plain text in a .md file.
+        has_headings = Path(path).suffix.lower() == ".md" and re.search(r"(?m)^\s*#{1,6} ", text)
+        master.write_text(text.strip() + "\n" if has_headings else to_markdown(text), encoding="utf-8")
         wrote = True
     profile = data / "profile.json"
     if not profile.exists():

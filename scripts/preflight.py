@@ -88,19 +88,22 @@ def run_checks():
         r.append(("WARN", "permission level", f"JARVIS_MAX_LEVEL={lvl!r} is set in your environment. Unset it. "
                                               "The default ceiling is 2."))
 
-    try:
-        t = ROOT / "data" / ".write_test"
-        t.write_text("x")
-        t.unlink()
-        r.append(("PASS", "data folder", "writable"))
-    except Exception as e:
-        r.append(("FAIL", "data folder", repr(e)))
+    if not (ROOT / "data").exists():
+        r.append(("FAIL", "data folder", "not created yet. Put your resume in my-resume/ and run: jarvis setup"))
+    else:
+        try:
+            t = ROOT / "data" / ".write_test"
+            t.write_text("x")
+            t.unlink()
+            r.append(("PASS", "data folder", "writable"))
+        except Exception as e:
+            r.append(("FAIL", "data folder", repr(e)))
 
     try:
         prof = (ROOT / "data" / "profile.json").read_text()
         nulls = len(re.findall(r'": null', prof))
         if nulls:
-            r.append(("WARN", "profile.json", f"{nulls} answers still null. Packets will mark those questions OWNER TO ANSWER."))
+            r.append(("WARN", "profile.json", f"{nulls} answer{'s' if nulls != 1 else ''} still null. Packets will mark those questions OWNER TO ANSWER."))
     except Exception:
         r.append(("WARN", "profile.json", "missing"))
     import field

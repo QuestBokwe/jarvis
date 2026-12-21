@@ -59,7 +59,7 @@ GROUPS = [
         ("reminders", "List your reminders", "All reminders not yet delivered."),
         ("todo [text]", "Add a task, or list them", "End the text with: due 2026-12-20 to set a date. No text lists open tasks."),
         ("note <text>", "Save a note", "Goes to data/notes/inbox.md."),
-        ("practice", "Interview practice", "jarvis practice: a question. Then: jarvis practice answer, then got or miss."),
+        ("practice", "Interview practice", "jarvis practice: a question. Then: answer, got, miss, or stats."),
     ]),
     ("Upkeep", [
         ("chat [message]", "Open Claude in the jarvis folder", "Optionally with a first message."),
@@ -365,6 +365,8 @@ def c_practice(a):
         out(drill.grade("ok" if sub == "got" else "miss"))
     elif sub == "answer":
         out(drill.answer())
+    elif sub == "stats":
+        out(drill.stats())
     else:
         out(drill.next_question())
     return 0
@@ -399,7 +401,7 @@ def c_schedule(a):
 def c_backup(a):
     if a:
         return script("backup", a[0])
-    return script("backup", "weekly") or script("tidy")
+    return script("backup", "weekly")  # weekly also runs tidy
 
 
 # Never copied into the test copy: your data and anything big or private.

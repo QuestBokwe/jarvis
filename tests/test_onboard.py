@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import field  # noqa: E402
 import onboard_merge as om  # noqa: E402
+import resume_check  # noqa: E402
 import resume_intake as ri  # noqa: E402
 
 RESUME = ("JANE DOE\nAustin, TX | jane@example.com\n\nEXPERIENCE\nStaff accounting intern at Example LLP. "
@@ -49,6 +50,24 @@ def test_intake_keeps_an_existing_master(tmp_path, monkeypatch):
     assert ri.intake(src, force=True, data=data)["master_written"]
     assert (data / "master_resume.bak.md").read_text(encoding="utf-8") == "mine"
     assert "# EXPERIENCE" in (data / "master_resume.md").read_text(encoding="utf-8")
+
+
+def test_markdown_resume_keeps_its_headings(tmp_path):
+    text = ("# Jane Doe\nAustin, TX | jane@example.com\n\n## EDUCATION\nB.B.A. Accounting\nGPA: 3.4/4.0\n\n## EXPERIENCE\n"
+            "- Reconciled accounts and prepared journal entries at Example LLP for the month end close\n"
+            "- Tracked supplier invoices in QuickBooks and answered questions from the audit team\n\n## SKILLS\nExcel, QuickBooks")
+    src, data = tmp_path / "r.MD", tmp_path / "data"
+    src.write_text(text, encoding="utf-8")
+    ri.intake(src, data=data)
+    master = data / "master_resume.md"
+    assert master.read_text(encoding="utf-8") == text + "\n"
+    fails = resume_check.check(master, master.read_text(encoding="utf-8"))[0]
+    assert fails == []
+
+
+def test_to_markdown_promotes_only_plain_headings():
+    lines = ri.to_markdown("# ALREADY HEADING\n## EDUCATION\nGPA: 3.4/4.0\nEXPERIENCE\nBuilt things").splitlines()
+    assert [ln for ln in lines if ln] == ["# ALREADY HEADING", "## EDUCATION", "GPA: 3.4/4.0", "# EXPERIENCE", "Built things"]
 
 
 def test_field_defaults_and_overrides():

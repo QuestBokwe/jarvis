@@ -151,6 +151,14 @@ def test_backup_leaves_out_every_env_file_but_the_example(small):
     assert [n for n in names if ".env" in n.lower()] == [".env.example"]
 
 
+def test_backup_leaves_out_virtualenvs_and_build_output(small):
+    before = set(zipfile.ZipFile(backup.make("before")[0]).namelist())
+    for name in (".venv/Lib/site.py", "venv/bin/python", "build/lib/x.py", "dist/x.whl"):
+        (small / name).parent.mkdir(parents=True)
+        (small / name).write_text("x")
+    assert set(zipfile.ZipFile(backup.make("after")[0]).namelist()) == before
+
+
 def test_restore_test_catches_a_bad_backup(small):
     (small / "data" / "memory" / "memory.db").write_bytes(b"not a database at all" * 99)
     (small / "scripts" / "packet_audit.py").write_text("raise SystemExit('boom')")
