@@ -97,6 +97,14 @@ class WrongLevelOrField(unittest.TestCase):
         for title in ["Information Security Officer", "IT Security Analyst", "Help Desk Agent I", "SOC Analyst"]:
             self.assertTrue(js.fit(title, self.TEXT, self.TERMS), title)
 
+    def test_information_system_security_officer_passes(self):
+        """2026-12-20: ISSO titles were dropped as guard jobs."""
+        for title in ["Information System Security Officer", "Junior Information Systems Security Officer (ISSO)",
+                      "Cybersecurity Officer"]:
+            self.assertFalse(js.wrong_level_or_field(" " + title.lower() + " "), title)
+        for title in ["Security Officer", "Hospital System Security Officer"]:
+            self.assertTrue(js.wrong_level_or_field(" " + title.lower() + " "), title)
+
 
 class FakeDF:
     def __init__(self, rows):
