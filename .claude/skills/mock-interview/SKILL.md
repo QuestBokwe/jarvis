@@ -36,6 +36,11 @@ Write a compact `<app folder>/mock_debrief.md` (one page max, no em dashes):
 - Weakest 2 gaps and exact study/drill items (never invent resume claims)
 - Overall calibration: `No Hire` / `Borderline` / `Lean Hire` / `Strong Hire` (explicitly explain why in 2 lines)
 
+Then ask once: "Add your 1-2 weakest gaps to the daily practice queue?" Only on yes (or when the user already asked), run this per gap:
+`python scripts/drill.py add <slug> "<question>" "<grounded answer>" "mock-gap,<topic>"`
+- `<slug>`: 2 to 64 lowercase letters, digits or hyphens. If it says `Already exists`, that gap is already queued: tell the user, don't add a copy.
+- `<grounded answer>`: only `master_resume.md` facts, or honest learning-plan framing. Never an invented claim.
+
 ## Rules
 - Stay grounded in `data/master_resume.md`: never coach the user to lie or exaggerate metrics.
 - No em dashes. Do not modify `resume.md`, `master_resume.md`, or tracker status without being asked.

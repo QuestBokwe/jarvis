@@ -6,11 +6,14 @@ Bank: data/drill/questions.json (edit freely). State: data/drill/state.json.
   python scripts/drill.py answer    model answer for the current question
   python scripts/drill.py grade ok|miss
   python scripts/drill.py stats
+  python scripts/drill.py add <id> <question> <answer> [comma,separated,tags]
+                                    add a weak spot (always tagged "gap"; an id already in the bank is refused)
 
 daily.py writes one question to data/notifications.md each morning.
 Box intervals in days: 1, 3, 7, 21. A miss sends the question back to box 1.
 """
 import json
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -19,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "data" / "drill"
 BANK, STATE = DIR / "questions.json", DIR / "state.json"
 INTERVAL = {1: 1, 2: 3, 3: 7, 4: 21}
+QID = re.compile(r"[a-z0-9][a-z0-9_-]{1,63}")
 
 
 def today():
@@ -58,7 +62,8 @@ def next_question():
     st["current"], st["asked"] = qid, today().isoformat()
     save(st)
     q = bank[qid]
-    return f"Interview question ({', '.join(t for t in q['tags'] if t != 'gap')}):\n{q['q']}\n\nAnswer it out loud, then: jarvis practice answer"
+    topics = ", ".join(t for t in q["tags"] if t != "gap")
+    return f"Interview question{f' ({topics})' if topics else ''}:\n{q['q']}\n\nAnswer it out loud, then: jarvis practice answer"
 
 
 def answer():
@@ -91,6 +96,31 @@ def stats():
             + "Most missed: " + (", ".join(f"{i} ({x['missed']})" for i, x in worst if x.get("missed")) or "none"))
 
 
+def add_question(qid, q, a, tags=None):
+    """Add one gap question to the bank. ValueError (bank unchanged) on bad input, a known id or a damaged bank."""
+    if not isinstance(qid, str) or not QID.fullmatch(qid):
+        raise ValueError(f"Bad id: {qid!r}. Use 2 to 64 lowercase letters, digits, - or _, starting with a letter or digit.")
+    if not all(isinstance(s, str) and s.strip() for s in (q, a)):
+        raise ValueError("The question and the answer can't be blank.")
+    try:
+        bank = json.loads(BANK.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        bank = []
+    except ValueError as e:
+        raise ValueError(f"{BANK.name} is damaged, nothing added: {e}") from e
+    if not isinstance(bank, list):
+        raise ValueError(f"{BANK.name} is not a list, nothing added.")
+    if any(card["id"] == qid for card in bank):
+        raise ValueError(f"Already exists: {qid}")
+    tags = [t.strip() for t in tags or [] if t.strip()]
+    bank.append({"id": qid, "tags": list(dict.fromkeys([*tags, "gap"])), "q": q.strip(), "a": a.strip()})
+    DIR.mkdir(parents=True, exist_ok=True)
+    tmp = BANK.with_suffix(".tmp")
+    tmp.write_text(json.dumps(bank, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(BANK)
+    return f"Added to the practice queue: {qid}"
+
+
 def main(argv):
     cmd = argv[0] if argv else ""
     if cmd == "next":
@@ -101,6 +131,12 @@ def main(argv):
         print(grade(argv[1]))
     elif cmd == "stats":
         print(stats())
+    elif cmd == "add" and len(argv) in (4, 5):
+        try:
+            print(add_question(*argv[1:4], argv[4].split(",") if len(argv) == 5 else None))
+        except ValueError as e:
+            print(e)
+            return 1
     else:
         print(__doc__)
         return 1

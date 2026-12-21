@@ -84,6 +84,16 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 
 All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside Claude, the same commands are in the `/` menu as `/jarvis find`, `/jarvis today` and so on.
 
+## Skills
+Ask in plain English and Claude picks the right one, or call it with a slash, like `/interview-prep`.
+
+| Phase | Skills |
+|---|---|
+| **Setup & Discover** | `onboard`, `skill-finder`, `job-scout`, `team-scan`, `board-hunt`, `add-job-board`, `research` |
+| **Apply** | `tailor-application`, `batch-apply`, `networking`, `recruiter-vetting`, `follow-ups` |
+| **Interview** | `interview-prep`, `mock-interview` |
+| **Daily Ops** | `jarvis`, `brief`, `daily-digest`, `inbox-triage`, `capture`, `weekly-review`, `school-watch` |
+
 ## What Jarvis leaves to you
 Some requirements rule a job out for one person and not another, so Jarvis never drops a job for them. These jobs are found and scored like any other: read the posting and decide.
 - US citizenship required

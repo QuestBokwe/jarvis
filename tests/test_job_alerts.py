@@ -1,6 +1,8 @@
 """Dealbreaker scan, reject list, watchlist filters, fresh alert, daily schedule, drill, funnel.
 No network. Run: python -m pytest -q
 """
+import contextlib
+import io
 import json
 import os
 import sys
@@ -114,7 +116,68 @@ class Daily(Temp):
 class Drill(Temp):
     def setUp(self):
         super().setUp()
+        self.saved_bank = (drill.DIR, drill.BANK)
         drill.STATE = self.dir / "state.json"
+
+    def tearDown(self):
+        drill.DIR, drill.BANK = self.saved_bank
+        super().tearDown()
+
+    def temp_bank(self, cards=None):
+        """Point the drill at a temp folder. cards=None leaves the bank file missing."""
+        drill.DIR = self.dir / "drill"
+        drill.BANK = drill.DIR / "questions.json"
+        if cards is not None:
+            drill.DIR.mkdir()
+            drill.BANK.write_text(json.dumps(cards), encoding="utf-8")
+
+    def cli(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = drill.main(list(argv))
+        return code, out.getvalue()
+
+    def test_add_gap_question_is_picked_first(self):
+        old = {"id": "intro", "q": "Tell me about yourself.", "a": "Present, past, future.", "tags": ["intro"]}
+        self.temp_bank([old])
+        code, text = self.cli("add", "saml-flow", "How does SAML work?", "The IdP signs an assertion.", "mock-gap, iam,gap,iam")
+        self.assertEqual(code, 0, text)
+        self.assertIn("saml-flow", text)
+        saved = json.loads(drill.BANK.read_text(encoding="utf-8"))
+        self.assertEqual(saved, [old, {"id": "saml-flow", "tags": ["mock-gap", "iam", "gap"],
+                                       "q": "How does SAML work?", "a": "The IdP signs an assertion."}])
+        self.assertEqual(drill.pick(*drill.load()), "saml-flow")
+        self.assertEqual([p.name for p in drill.DIR.iterdir()], ["questions.json"])  # no temp file left behind
+
+    def test_add_without_a_bank_starts_one(self):
+        self.temp_bank()
+        self.assertEqual(self.cli("add", "first", "Q?", "A.")[0], 0)
+        self.assertEqual(json.loads(drill.BANK.read_text(encoding="utf-8")), [{"id": "first", "tags": ["gap"], "q": "Q?", "a": "A."}])
+        self.assertTrue(drill.next_question().startswith("Interview question:\nQ?"))  # only "gap": no empty brackets
+
+    def test_add_duplicate_leaves_the_bank_alone(self):
+        self.temp_bank([{"id": "intro", "q": "Old?", "a": "Old.", "tags": ["intro"]}])
+        before = drill.BANK.read_bytes()
+        code, text = self.cli("add", "intro", "New?", "New.")
+        self.assertEqual((code, text.strip()), (1, "Already exists: intro"))
+        self.assertEqual(drill.BANK.read_bytes(), before)
+
+    def test_add_rejects_bad_input(self):
+        self.temp_bank()
+        for args in [("../bad", "Q?", "A."), ("has space", "Q?", "A."), ("Upper", "Q?", "A."), ("x", "Q?", "A."),
+                     ("a" * 65, "Q?", "A."), ("ok-id\n", "Q?", "A."), ("", "Q?", "A."),
+                     ("ok-id", "  ", "A."), ("ok-id", "Q?", ""), ("ok-id", "Q?")]:
+            with self.subTest(args=args):
+                self.assertEqual(self.cli("add", *args)[0], 1)
+                self.assertFalse(drill.BANK.exists())
+
+    def test_add_never_replaces_a_damaged_bank(self):
+        self.temp_bank([])
+        for damaged in ("[{broken", '{"id": "not-a-list"}'):
+            with self.subTest(bank=damaged):
+                drill.BANK.write_text(damaged, encoding="utf-8")
+                self.assertEqual(self.cli("add", "ok-id", "Q?", "A.")[0], 1)
+                self.assertEqual(drill.BANK.read_text(encoding="utf-8"), damaged)
 
     def test_bank_is_valid(self):
         bank = json.loads(drill.BANK.read_text(encoding="utf-8"))
