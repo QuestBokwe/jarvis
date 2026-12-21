@@ -95,6 +95,13 @@ class HookCase(unittest.TestCase):
     def test_fails_closed_on_garbage(self):
         self.assertEqual(self.call("", raw="not json"), 2)
 
+    def test_job_agents_cannot_run_the_cli(self):
+        env = {**os.environ, "JARVIS_HOOK_DIR": str(self.logs), "JARVIS_CHILD": "1"}
+        for agent, want in (("job-reader", 2), ("onboard-researcher", 2), ("", 0)):
+            data = json.dumps({"tool_name": "Bash", "agent_type": agent, "tool_input": {"command": "python jarvis_cli.py today"}})
+            r = subprocess.run([sys.executable, str(HOOK)], input=data, env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, want, agent)
+
     def test_non_mcp_tools_ignored(self):
         self.assertEqual(self.call("Bash", {"command": "ls"}), 0)
 

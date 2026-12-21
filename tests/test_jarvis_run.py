@@ -70,10 +70,11 @@ class SettingsFiles(unittest.TestCase):
 
     def test_unattended_covers_mcp_tools_on_its_own(self):
         """Claude Code merges --settings with settings.json (seen 2026-12-21). If that ever became "replace",
-        MCP tools would still be checked."""
-        (matcher, command), = self.matchers("unattended.json")
-        self.assertEqual(set(matcher.split("|")), {"mcp__.*", "Bash", "PowerShell", "Write", "Edit", "NotebookEdit"})
-        self.assertEqual(self.matchers("settings.json"), [("mcp__.*", command)])
+        MCP tools would still be checked; keeping mcp__.* separate preserves exact matching for local tools."""
+        matchers = dict(self.matchers("unattended.json"))
+        self.assertEqual(set(matchers), {"mcp__.*", "Bash|PowerShell|Write|Edit|NotebookEdit"})
+        for command in matchers.values():
+            self.assertEqual(self.matchers("settings.json"), [("mcp__.*", command)])
 
     def test_secrets_are_denied(self):
         deny = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"]["deny"]

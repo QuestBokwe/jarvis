@@ -144,6 +144,13 @@ def test_backup_of_an_open_database_restores(small):
     assert ".env" not in names and ".env.local" not in names and ".env.example" in names
 
 
+def test_backup_leaves_out_every_env_file_but_the_example(small):
+    for name in (".env.local", ".ENV.PROD", "data/.env.local", ".env.example"):
+        (small / name).write_text("TOKEN=secret")
+    names = zipfile.ZipFile(backup.make()[0]).namelist()
+    assert [n for n in names if ".env" in n.lower()] == [".env.example"]
+
+
 def test_restore_test_catches_a_bad_backup(small):
     (small / "data" / "memory" / "memory.db").write_bytes(b"not a database at all" * 99)
     (small / "scripts" / "packet_audit.py").write_text("raise SystemExit('boom')")

@@ -2,7 +2,16 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*|Bash|PowerShell|Write|Edit|NotebookEdit",
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/hook_launcher.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
