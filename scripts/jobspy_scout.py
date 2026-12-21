@@ -61,7 +61,7 @@ SENIOR = field.above_regex()
 JUNIOR = field.below_regex()
 # Physical security jobs (guards, patrol) are not the user's field (2026-12-05: armed patrol passed).
 PHYSICAL = re.compile(r"\b(guard|patrol|armed|unarmed|loss prevention|bodyguard|custody)\b"
-                      r"|(?<!information )(?<!cyber )(?<!it )\bsecurity officer\b")
+                      r"|(?<!information )(?<!information system )(?<!information systems )(?<!cyber )(?<!it )\bsecurity officer\b")
 
 
 def wrong_level_or_field(t):
