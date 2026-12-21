@@ -61,6 +61,15 @@ class Launcher(unittest.TestCase):
         cmds = [h["command"] for g in cfg["hooks"]["PreToolUse"] for h in g["hooks"]]
         self.assertIn("python .claude/hooks/hook_launcher.py", cmds)
 
+    def test_unattended_settings_cover_connectors_and_local_tools(self):
+        """Unattended runs keep connector rules even if --settings hooks ever replace settings.json hooks."""
+        def load(name):
+            return json.loads((ROOT / ".claude" / name).read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
+        groups = {g["matcher"]: g["hooks"] for g in load("unattended.json")}
+        self.assertEqual(set(groups), {"mcp__.*", "Bash|PowerShell|Write|Edit|NotebookEdit"})
+        for hooks in groups.values():
+            self.assertEqual(hooks, load("settings.json")[0]["hooks"])
+
 
 if __name__ == "__main__":
     unittest.main()

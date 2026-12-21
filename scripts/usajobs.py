@@ -42,7 +42,7 @@ def creds():
 
 def get(url, key, email):
     req = urllib.request.Request(url, headers={"Host": "data.usajobs.gov", "User-Agent": email, "Authorization-Key": key})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=30) as r:  # fixed https addresses  # nosec B310
         return json.load(r)
 
 

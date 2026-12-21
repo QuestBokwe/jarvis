@@ -19,8 +19,21 @@ dependencies = [
   "pytest>=8",  # for `jarvis test`: setup checks should work out of the box
 ]
 
+[project.urls]
+Homepage = "https://github.com/QuestBokwe/jarvis"
+Repository = "https://github.com/QuestBokwe/jarvis"
+Issues = "https://github.com/QuestBokwe/jarvis/issues"
+
 [project.scripts]
 jarvis = "jarvis_cli:main"
 
+# Editable installs only (pip install -e .): Jarvis works on the folder you cloned (scripts/, .claude/, data/),
+# so a wheel would not be enough. jarvis_cli.py says so when it is run from anywhere else.
 [tool.setuptools]
 py-modules = ["jarvis_cli"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F"]  # real mistakes (syntax, unused or undefined names), not style

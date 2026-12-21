@@ -80,7 +80,10 @@ def make(label=""):
             rel = p.relative_to(ROOT)
             if any(part in SKIP_DIRS for part in rel.parts) or not p.is_file():
                 continue
-            if rel.name == ".env" or rel.name.startswith("bridge.log") or rel.name.endswith((".db-wal", ".db-shm", ".lock")):
+            low = rel.name.lower()  # Windows ignores case
+            if low == ".env" or (low.startswith(".env.") and low != ".env.example"):
+                continue  # .env.local and the like hold keys too; .env.example is only the template
+            if rel.name.startswith("bridge.log") or rel.name.endswith((".db-wal", ".db-shm", ".lock")):
                 continue  # secrets never go into backups (bridge.log held the bot token until 2026-12-01)
             try:
                 if p.suffix == ".db":

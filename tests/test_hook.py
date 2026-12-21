@@ -62,20 +62,20 @@ class HookCase(unittest.TestCase):
 
     def test_money_and_order_tools_blocked_even_at_level_3_with_optin(self):
         for t in ("create_order", "add_to_cart", "merge_orders", "create_dispute", "cancel_dispute",
-                  "verify_credentials", "create_service_order", "resubmit_service_order", "apply_service_product",
-                  "update_service_product_inventory_cost", "cancel_service_order",
+                  "verify_credentials", "create_service_order", "resubmit_service_order", "cancel_service_order",
+                  "cancel_subscription", "place_order", "confirm_order", "create_invoice",
                   "checkout_cart", "pay_order", "purchase_label", "issue_refund", "create_campaign",
                   "update_budget", "set_bid", "transfer_funds"):
-            self.assertEqual(self.call_at("mcp__CJMCP__" + t), 2, t)
+            self.assertEqual(self.call_at("mcp__store__" + t), 2, t)
 
     def test_payment_buttons_blocked_even_with_optin(self):
         for label in ("Place order", "Buy now", "Pay now", "Checkout", "Complete purchase", "Pay $24.99"):
             self.assertEqual(self.click(label, optin=True), 2, label)
 
-    def test_cj_reads_allowed(self):
+    def test_store_reads_allowed(self):
         for t in ("search_products", "query_sku_details", "get_order_list", "get_pay_order_list",
-                  "calculate_freight", "get_logistics_timeliness", "check_login_status", "list_billing_history"):
-            self.assertEqual(self.call_at("mcp__CJMCP__" + t, level="2", optin=False), 0, t)
+                  "calculate_freight", "check_order_status", "check_login_status", "list_billing_history"):
+            self.assertEqual(self.call_at("mcp__store__" + t, level="2", optin=False), 0, t)
 
     # ---- email and JS ----
     def test_email_send_family_blocked(self):
@@ -94,6 +94,13 @@ class HookCase(unittest.TestCase):
 
     def test_fails_closed_on_garbage(self):
         self.assertEqual(self.call("", raw="not json"), 2)
+
+    def test_job_agents_cannot_run_the_cli(self):
+        env = {**os.environ, "JARVIS_HOOK_DIR": str(self.logs), "JARVIS_CHILD": "1"}
+        for agent, want in (("job-reader", 2), ("onboard-researcher", 2), ("", 0)):
+            data = json.dumps({"tool_name": "Bash", "agent_type": agent, "tool_input": {"command": "python jarvis_cli.py today"}})
+            r = subprocess.run([sys.executable, str(HOOK)], input=data, env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, want, agent)
 
     def test_non_mcp_tools_ignored(self):
         self.assertEqual(self.call("Bash", {"command": "ls"}), 0)

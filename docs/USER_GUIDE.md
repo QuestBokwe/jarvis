@@ -75,7 +75,7 @@ git clone https://github.com/QuestBokwe/jarvis.git
 cd jarvis
 pip install -e .
 ```
-This installs Jarvis's Python packages and a `jarvis` command you can run from any folder. Check it with `jarvis help`. On macOS and Linux use `pip3` if `pip` is not found. A virtual environment (`python -m venv .venv`) is a good idea but not required. If `jarvis` is not found after installing, run `python jarvis_cli.py help` from the jarvis folder instead: every `jarvis ...` command in this guide also works as `python jarvis_cli.py ...`.
+This installs Jarvis's Python packages and a `jarvis` command you can run from any folder. Check it with `jarvis help`. On macOS and Linux use `pip3` if `pip` is not found. On macOS and Linux, use a virtual environment (`python3 -m venv .venv`, then `source .venv/bin/activate`) and start `claude` from it: the safety hook needs a command named `python`. On Windows it is optional. If `jarvis` is not found after installing, run `python jarvis_cli.py help` from the jarvis folder instead: every `jarvis ...` command in this guide also works as `python jarvis_cli.py ...`.
 
 **Step 3: log in to Claude Code**
 
@@ -408,7 +408,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 ## 18. Backups, updates, uninstall
 
-**Backups:** `jarvis backup` zips the project (without `.env`) into `backups/` and keeps the newest 10. `jarvis backup verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `jarvis backup setup` once; write the passphrase on paper, because nobody can open the copy without it.
+**Backups:** `jarvis backup` zips the project (without `.env` files) into `backups/` and keeps the newest 10. `jarvis backup verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `jarvis backup setup` once; write the passphrase on paper, because nobody can open the copy without it.
 
 **Updates:** `git pull` then `pip install -e .`. Your `data/` folder is never touched by updates. Run `jarvis test` afterwards.
 
@@ -420,7 +420,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 |---|---|
 | Saving skills, or scheduled runs, are blocked | Run `claude` in the jarvis folder once and accept the "trust this folder" prompt |
 | "A Python package is missing" | `pip install -e .` in the jarvis folder |
-| `python` not found | Reinstall Python with "Add to PATH" (Windows), or use `python3` (macOS/Linux) |
+| `python` not found | Reinstall Python with "Add to PATH" (Windows), or activate the virtual environment (macOS/Linux). Do not skip this: without `python` the safety hook cannot start |
 | `claude` not found in scheduled runs | Put `claude` on the scheduler's PATH (see section 12) |
 | `ZoneInfoNotFoundError` | `pip install tzdata` |
 | Resume intake finds no text | The PDF is a scanned image: export a text PDF or .docx |

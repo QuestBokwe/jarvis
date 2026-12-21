@@ -1,4 +1,4 @@
-# Jarvis architecture (updated 2026-12-14)
+# Jarvis architecture (updated 2026-12-21)
 
 Claude Code is the brain, skills are the procedures, Python scripts do everything that must be exact, files under `data/` are the state, and a hook plus permission rules are the brakes.
 
@@ -6,7 +6,7 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 |---|---|---|
 | Rules | `CLAUDE.md` | Hard rules, autonomy, memory protocol |
 | Procedures | `.claude/skills/*/SKILL.md` | Steps for each task |
-| Brakes | `.claude/settings.json`, `.claude/hooks/`, `.claude/unattended.json` | Allow and deny lists, fixed blocks, upload lock. Unattended runs may only run Jarvis scripts and write in `data/` |
+| Brakes ([SECURITY.md](../SECURITY.md)) | `.claude/settings.json`, `.claude/hooks/`, `.claude/unattended.json` | Allow and deny lists, fixed blocks, upload lock. Unattended runs may only run Jarvis scripts and write in `data/` |
 | Scan agents | `.claude/agents/job-*.md`, `packet-builder.md`, `board-hunter.md`, `onboard-researcher.md` | Each has only the tools its job needs; the hook limits its scripts (`JOB_AGENTS`) |
 | Front doors | Terminal, Claude Remote Control, scheduled tasks | How work arrives |
 | Runner | `jarvis_run.py`, `run_task.py`, `taskq.py`, `runlog.py` | Every headless run: logged, time limited, one retry on network errors |
@@ -18,9 +18,10 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
    `discover.py` grows the list: it takes employers from every job link seen, tests their public feed, and adds those with a fitting US job. The board-hunt skill sends agents to find more.
 2. Filter: `rejects.py` (fees, too many years for your level), `posting_facts.py` (reads the employer page, location, graduation, state-limited remote), `tracker.py match` (duplicates, age).
 3. Score: `job_score.py`. The same facts always give the same score.
-4. Build: 70+ gets a packet. `resume_check.py` traces each claim to the master resume, `make_pdf.py` builds it, `pdf_text_check.py` reads it back.
+4. Build: 70+ gets a packet. `resume_check.py` traces each claim to the master resume, `make_pdf.py` builds it, `pdf_text_check.py` reads it back. The tailor-application skill lists hard requirements first in `gaps.md`, and a reviewer agent checks the packet and writes 3 interview questions to `review.md`.
 5. Review: `python scripts/packet_audit.py` lists packets ready to submit. The user submits.
 6. Track: `tracker.py` moves the packet to `applied/` or `archived/`. `liveness.py` finds closed jobs, `funnel.py` shows reply rates, `skill_gaps.py` shows what to learn.
+7. Interview: the interview-prep skill writes `prep.md` from the packet and `review.md`. The mock-interview skill asks one question at a time and scores answers from 1 to 4.
 
 `fresh_alert.py` repeats steps 1 and 2 twice a day for the notifications file. `packet_audit.py` checks that the tracker and folders agree. `source_health.py` logs how each board answered, so a broken one is noticed. `answers.py` keeps form answers the user confirmed (forms only, never resume claims).
 
@@ -29,6 +30,7 @@ Claude Code is the brain, skills are the procedures, Python scripts do everythin
 ## Trust
 - Trusted: what the user types in the terminal or Remote Control, and the files they edit.
 - Untrusted: emails, postings, web pages, anything a tool returns.
+- Unattended runs start only after `jarvis_run.py` proves the safety hook starts and blocks.
 - Never stored: passwords, card numbers, ID numbers.
 
 ## Rules that keep it working

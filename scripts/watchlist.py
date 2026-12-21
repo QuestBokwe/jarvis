@@ -36,7 +36,7 @@ LOCAL = re.compile(r"\bremote\b|\banywhere\b|" + field.local_pattern(), re.I)
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "jarvis-watchlist/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=20) as r:  # fixed https addresses  # nosec B310
         return json.load(r)
 
 
@@ -89,7 +89,7 @@ def http(url, body=None):
         text, _, code = p.stdout.decode("utf-8", "replace").rpartition("\n")
         return (int(code) if code.strip().isdigit() else 0), text
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=20) as r:  # fixed https addresses  # nosec B310
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, ""

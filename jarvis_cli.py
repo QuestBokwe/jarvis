@@ -404,7 +404,7 @@ def c_backup(a):
 
 # Never copied into the test copy: your data and anything big or private.
 TEST_SKIP = {"data", "my-resume", ".venv", "venv", ".git", "backups", "logs", "__pycache__", ".pytest_cache",
-             ".playwright-mcp", "node_modules", ".env", "build"}
+             ".playwright-mcp", "node_modules", ".env", ".browser-profile", "build"}
 
 
 def c_test(a):
@@ -437,6 +437,9 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if not SCRIPTS.is_dir():
+        out("Jarvis works from its own folder, so only an editable install works. In the cloned jarvis folder run: pip install -e .")
+        return 1
     if not argv or argv[0] in ("-h", "--help"):
         return usage()
     cmd, rest = argv[0].lower(), argv[1:]

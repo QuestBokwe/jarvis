@@ -1,10 +1,25 @@
 # Jarvis
 
+[![tests](https://github.com/QuestBokwe/jarvis/actions/workflows/tests.yml/badge.svg)](https://github.com/QuestBokwe/jarvis/actions/workflows/tests.yml)
+
 **Your job-search assistant.** Give Jarvis your resume. It finds jobs that fit you on employers' own job boards, scores each one, and builds a tailored resume, cover letter and form answers for the best ones. You read the packet and apply yourself.
 
 It runs in your terminal on [Claude Code](https://code.claude.com/docs/en/overview) and works for any field (accounting, nursing, marketing, operations, software...) and any level, from student to executive.
 
-**It prepares, you decide.** Jarvis never sends email, submits applications, pays, signs, creates accounts or trades. A safety hook blocks these even if Claude tries.
+**It prepares, you decide.** Jarvis never sends email, submits applications, pays, signs or creates accounts. A safety hook blocks these even if Claude tries.
+
+## Security architecture
+Jarvis reads untrusted job posts and emails, so the limits live in code outside the model:
+
+| Risk | Control |
+|---|---|
+| Prompt injection | A hook checks every connector and browser action. Sending, submitting, paying, deleting and page scripts are blocked, whatever the page says |
+| The hook fails | Any crash blocks the action, and unattended runs refuse to start without a working hook |
+| Spoofed buttons | The real click target is read from the page, not from its description |
+| Unattended runs | One Jarvis script per command, writes only in `data/`, and a short script list for each scan agent |
+| Secrets and personal data | Kept out of git, read rules on `.env`, browser logins and backups, optional AES-256 off-PC backups |
+
+Threat model, evidence and known limits: [SECURITY.md](SECURITY.md).
 
 ## What a run looks like
 From a test run on 2026-12-15 (a made-up entry-level operations profile in the Chicago area):
@@ -28,9 +43,9 @@ One job scored 70+, so its packet was built on its own. A suburb was scored as "
 | **Find skills you forgot** | "Balanced the register" proves *cash handling*. It shows what your work already proves and adds only what you approve. |
 | **Find jobs** | 663 employer job boards to start (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS and more), plus Indeed, Glassdoor, LinkedIn's public search and community lists. It also catches jobs like yours under other names. |
 | **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Only jobs that can't work for anyone at your level are dropped: too many years required, a fee to start, or abroad. |
-| **Build packets** | For every job scoring 70+: a one-page resume chosen from your real experience, a short cover letter, form answers and a list of gaps. Every claim must trace back to your resume, or the build stops. |
+| **Build packets** | For every job scoring 70+: a one-page resume chosen from your real experience, a short cover letter, form answers and a list of gaps. Hard requirements (license, clearance, graduation date, years) are flagged first. The PDF is read back the way applicant tracking software reads it, and a second agent checks the first 6 seconds of reading and asks 3 tough questions about your bullets. Every claim must trace back to your resume, or the build stops. |
 | **Keep you on track** | Tracker, deadlines, reminders, tasks, notes, response rates and one screen for the day (`jarvis today`). |
-| **Help you get the job** | Interview practice, interview prep, email reply drafts (never sent), recruiter checks, and who to message at a company. |
+| **Help you get the job** | One-page interview prep, a mock interview that scores each answer from 1 to 4, daily practice questions, email reply drafts (never sent), recruiter checks, and who to message at a company. |
 
 ## Get started
 You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12 or newer, and Git.
@@ -42,6 +57,7 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
    cd jarvis
    pip install -e .
    ```
+   On macOS and Linux, make a virtual environment first and start Claude from it: `python3 -m venv .venv && source .venv/bin/activate`. The safety hook needs a command named `python`, which it provides. Only this editable install (`-e`) works.
 3. **Open Claude once in the jarvis folder**, accept "trust this folder" (log in if asked), then type `/exit`:
    ```
    claude
@@ -64,7 +80,7 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 | Answer a form question once for every packet | `jarvis questions`, then `jarvis answer <topic> <text>` |
 | Set a reminder | `jarvis remind 2h call Acme` |
 | Practice interviews | `jarvis practice` |
-| Ask anything | `jarvis chat`, then type: "tailor the Acme job", "prep me for the Acme interview", "check my job email", "is this recruiter legit?" |
+| Ask anything | `jarvis chat`, then type: "tailor the Acme job", "prep me for the Acme interview", "mock interview for Acme", "check my job email", "is this recruiter legit?" |
 
 All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside Claude, the same commands are in the `/` menu as `/jarvis find`, `/jarvis today` and so on.
 
