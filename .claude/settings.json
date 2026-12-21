@@ -135,7 +135,13 @@
       "mcp__playwright__browser_run_code_unsafe",
       "mcp__playwright__browser_evaluate",
       "Read(.env)",
-      "Read(**/.env)"
+      "Read(**/.env)",
+      "Read(.env.*)",
+      "Read(**/.env.*)",
+      "Read(.browser-profile/**)",
+      "Read(**/.browser-profile/**)",
+      "Read(backups/**)",
+      "Read(**/backups/**)"
     ]
   },
   "hooks": {

@@ -45,7 +45,7 @@ def test_job_packet_goes_to_jobs_applied(tmp_path, monkeypatch):
 
 
 def test_unknown_id_and_folders_are_not_packets(tmp_path, monkeypatch):
-    apps = setup(tmp_path, monkeypatch)
+    setup(tmp_path, monkeypatch)
     assert applied.file_packet("nope-261128") is None
     applied.file_packet(ID)
     names = {d.name for d in applied.packet_dirs()}

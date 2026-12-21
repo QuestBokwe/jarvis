@@ -3,7 +3,6 @@ Uses a fixed fake profile and resume text, never real data.
 Run: python -m pytest -q
 """
 import json
-import os
 import sys
 import unittest
 from pathlib import Path

@@ -20,19 +20,19 @@ Browser (Playwright), state-aware
   - What a click really targets is read from the newest Playwright snapshot by ref,
     so a misleading element description cannot hide a Submit button.
 
-Permission levels (Stage B). Every tool call has a level; the run has a ceiling.
+Permission levels. Every tool call has a level; the run has a ceiling.
   1 read only    2 reversible local prep (drafts, typing into forms, labels)
   3 external action (send, submit, calendar write, any unknown tool)
   4 sensitive or destructive (delete, share, account creation, consent, page JS)
 JARVIS_MAX_LEVEL sets the ceiling for the run (default 2, so level 3 and 4 are blocked).
 Level 4 is never allowed by this hook. Email send/reply/forward stay blocked at every
-ceiling until the approval flow exists (Stage D).
+ceiling.
 
 JARVIS_ALLOW_SUBMIT=1 lifts ONLY the submit, Enter, and Apply-after-typing blocks, for
 one supervised session. Account creation, consent, email send, and page JS stay blocked.
 
 Money and credentials: tools that order, pay, refund, spend ad budget, or log in with a
-password (CJ MCP create_order, add_to_cart, verify_credentials, ...) are level 4: always blocked.
+password (create_order, add_to_cart, verify_credentials, ...) are level 4: always blocked.
 
 File uploads: only .pdf, .docx and .txt files inside data/applications/ or data/resumes/ may be
 attached to a page, so a web page can never trick a run into uploading .env or profile.json (2026-12-14).
@@ -79,13 +79,12 @@ APPLY = r"\bapply\b"
 ACCOUNT = (r"\bcreate\s+(an\s+|your\s+|new\s+)*account\b", r"\bsign[\s-]*up\b", r"\bregister\b")
 CONSENT = (r"\b(i\s+)?(agree|accept|consent)\b",)
 READ_VERB = re.compile(r"^(get|list|search|read|find|fetch|query|view|check(_|$)|calculate|lookup|connection_status|status)")
-# Money, orders, ad spend, and credential tools (CJ MCP, Shopify, ads servers). Level 4 = never by the hook,
+# Money, orders, ad spend, and credential tools, on any MCP server. Level 4 = never by the hook,
 # at any ceiling, even with JARVIS_ALLOW_SUBMIT. The user does these themselves.
-MONEY_NAMES = {"create_order", "add_to_cart", "merge_orders", "create_dispute", "cancel_dispute",
-               "verify_credentials", "create_service_order", "resubmit_service_order", "apply_service_product",
-               "update_service_product_inventory_cost", "cancel_service_order", "add_service_order_tracking_numbers"}
 MONEY_RE = re.compile(r"(^|_)(pay|payment|purchase|checkout|buy|refund|transfer|charge|payout)(_|$)"
-                      r"|^(create|update|set|edit|pause|enable|launch)_(campaign|budget|bid|ad|adset|ad_set|ad_group)s?(_|$)")
+                      r"|^(create|update|set|edit|pause|enable|launch)_(campaign|budget|bid|ad|adset|ad_set|ad_group)s?(_|$)"
+                      r"|^(create|add|place|submit|resubmit|confirm|update|merge|cancel|verify)_(\w+_)?"
+                      r"(order|cart|dispute|invoice|subscription|credential)s?(_|$)")
 READ_ONLY_PREFIX = re.compile(r"^(get|list|search|query|view|fetch|find|read)_")
 LABEL_VERB = re.compile(r"^(create_label|update_label|label|unlabel|apply_sensitive)")
 BROWSER_L1 = {"browser_navigate", "browser_snapshot", "browser_take_screenshot", "browser_wait_for",
@@ -282,7 +281,7 @@ def local_rules(name, inp, agent):
         extra = more_than_one(cmd)
         if extra:
             return no(f"one script per call. This command has {extra}. Run each script in its own call.", shown)
-        if scripts is not None and m[1] not in scripts:
+        if scripts is not None and (m[1] or m[2]) not in scripts:
             return no(f"the {agent} agent may only run {', '.join(sorted(scripts))}.", shown)
         log(name, "allow", element=shown)
         return 0
@@ -408,7 +407,7 @@ def main():
         return deny(tool, "page JavaScript can submit a form directly.")
     if tool.startswith("browser_"):
         return browser_rules(tool, inp, optin)
-    if tool in MONEY_NAMES or (MONEY_RE.search(tool) and not READ_ONLY_PREFIX.search(tool)):
+    if MONEY_RE.search(tool) and not READ_ONLY_PREFIX.search(tool):
         return deny(tool, f"'{tool}' orders, pays, spends ad money, or takes a password. The user does this themselves.", level=4)
     lvl = level_of(tool)
     if tool in EMAIL_OK:

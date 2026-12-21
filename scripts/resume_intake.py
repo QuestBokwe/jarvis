@@ -48,7 +48,7 @@ def read_pdf(path):
 def read_docx(path):
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     with zipfile.ZipFile(path) as z:
-        root = ElementTree.fromstring(z.read("word/document.xml"))
+        root = ElementTree.fromstring(z.read("word/document.xml"))  # the user's own resume  # nosec B314
     lines = []
     for para in root.iter(ns + "p"):
         lines.append("".join(t.text or "" for t in para.iter(ns + "t")))

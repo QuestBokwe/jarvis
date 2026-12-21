@@ -15,9 +15,11 @@ Safe-launch rules enforced here:
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -66,6 +68,27 @@ def kill_tree(pid):
         pass
 
 
+def hook_problem():
+    """'' when the safety hook starts and blocks, else what is wrong. Claude Code lets a call through when a hook
+    cannot start at all (no `python` on PATH, as on a plain macOS or Ubuntu), so this runs the exact command."""
+    try:
+        cfg = json.loads((ROOT / ".claude" / "unattended.json").read_text(encoding="utf-8"))
+        cmd = shlex.split(cfg["hooks"]["PreToolUse"][0]["hooks"][0]["command"])
+        exe = shutil.which(cmd[0])
+        if not exe:
+            return f"`{cmd[0]}` is not on PATH, so the safety hook cannot start. Activate a virtual environment (python3 -m venv .venv)."
+        env = {k: v for k, v in os.environ.items() if not k.startswith("JARVIS_")}
+        env["JARVIS_HOOK_DIR"] = str(Path(tempfile.gettempdir()) / "jarvis-preflight")
+        for tool, want in (("mcp__x__send_message", 2), ("mcp__x__create_draft", 0)):
+            p = subprocess.run([exe, *cmd[1:]], input=json.dumps({"tool_name": tool}), cwd=ROOT, env=env, text=True,
+                               capture_output=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if p.returncode != want:
+                return f"the safety hook answered {p.returncode} instead of {want} for {tool}."
+    except Exception as e:
+        return f"the safety hook could not be tested ({type(e).__name__}: {e})."
+    return ""
+
+
 class _Done:
     def __init__(self, returncode, stdout, stderr):
         self.returncode, self.stdout, self.stderr = returncode, stdout or "", stderr or ""
@@ -110,6 +133,9 @@ def run(prompt, source, resume=False, display_prompt=None, max_turns=None, timeo
     if os.environ.get("JARVIS_CHILD"):
         return {"text": "Refused: a Jarvis run cannot launch another Jarvis run.",
                 "status": "refused", "rid": None, "duration_s": 0}
+    problem = hook_problem()
+    if problem:  # never run unattended without the brakes
+        return {"text": f"Refused: {problem}", "status": "refused", "rid": None, "duration_s": 0}
     max_turns = max_turns or os.environ.get("JARVIS_MAX_TURNS", "30")
     timeout = timeout or int(os.environ.get("JARVIS_TIMEOUT_SEC", "600"))
     rid = runlog.start(source, display_prompt or prompt)

@@ -1,10 +1,9 @@
 """Reject quotes, answer bank, source health, restore test, encrypted copy, run stage (2026-12-14)."""
 import json
-import os
 import sqlite3
 import sys
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -126,7 +125,8 @@ def small(tmp_path, monkeypatch):
         (root / rel).write_text("x = 1")
     (root / "scripts" / "packet_audit.py").write_text("print('3 packets ready to submit: a')")
     (root / "scripts" / "memory.py").write_text("print('ok')")
-    (root / ".env").write_text("TOKEN=secret")
+    for name in (".env", ".env.local", ".env.example"):
+        (root / name).write_text("TOKEN=secret")
     monkeypatch.setattr(backup, "ROOT", root)
     monkeypatch.setattr(backup, "DEST", root / "backups")
     monkeypatch.setattr(backup, "ENV", root / ".env")
@@ -140,7 +140,8 @@ def test_backup_of_an_open_database_restores(small):
     writer.close()
     bad, said = backup.verify(out)
     assert bad == [] and "1 jobs" in said and "3 packets" in said and backup.status()["problems"] == []
-    assert ".env" not in zipfile.ZipFile(out).namelist()
+    names = zipfile.ZipFile(out).namelist()
+    assert ".env" not in names and ".env.local" not in names and ".env.example" in names
 
 
 def test_restore_test_catches_a_bad_backup(small):

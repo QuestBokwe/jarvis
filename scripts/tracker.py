@@ -94,7 +94,7 @@ def _read_csv(path):
 def _write_db(rows):
     with _conn() as c:
         c.execute("DELETE FROM jobs")
-        q = f'INSERT INTO jobs ({", ".join(chr(34) + x + chr(34) for x in COLS)}) VALUES ({", ".join("?" * len(COLS))})'
+        q = f'INSERT INTO jobs ({", ".join(chr(34) + x + chr(34) for x in COLS)}) VALUES ({", ".join("?" * len(COLS))})'  # fixed column names, values are bound  # nosec B608
         c.executemany(q, [[r.get(x, "") or "" for x in COLS] for r in rows])
 
 
@@ -115,7 +115,7 @@ def export(path=None):
 
 def _read_db():
     with _conn() as c:
-        cur = c.execute(f'SELECT {", ".join(chr(34) + x + chr(34) for x in COLS)} FROM jobs ORDER BY seq')
+        cur = c.execute(f'SELECT {", ".join(chr(34) + x + chr(34) for x in COLS)} FROM jobs ORDER BY seq')  # fixed column names, values are bound  # nosec B608
         return [dict(zip(COLS, r)) for r in cur.fetchall()]
 
 
@@ -151,7 +151,7 @@ def bad_value(k, v):
     if k in DATE_COLS and v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
         return f"{k} must be YYYY-MM-DD, got '{v}'"
     if k == "work_mode" and v not in WORK_MODES:
-        return f"work_mode must be remote, hybrid, or onsite"
+        return "work_mode must be remote, hybrid, or onsite"
     if k == "status" and v not in STATUSES:
         return f"bad status {v}"
     return ""

@@ -189,12 +189,12 @@ def search(query, n=8):
         rows = []
         if _has_fts(c):
             q = " OR ".join(f'"{w}"*' for w in words)
-            rows = c.execute(f"SELECT {', '.join('m.' + x for x in COLS.split(', '))} FROM mem_fts f "
+            rows = c.execute(f"SELECT {', '.join('m.' + x for x in COLS.split(', '))} FROM mem_fts f "  # fixed column names, values are bound  # nosec B608
                              "JOIN mem m ON m.id = f.rowid WHERE mem_fts MATCH ? ORDER BY rank LIMIT ?",
                              (q, n)).fetchall()
         if not rows:
             like = " OR ".join("norm LIKE ?" for _ in words)
-            rows = c.execute(f"SELECT {COLS} FROM mem WHERE {like} ORDER BY updated DESC LIMIT ?",
+            rows = c.execute(f"SELECT {COLS} FROM mem WHERE {like} ORDER BY updated DESC LIMIT ?",  # fixed column names, values are bound  # nosec B608
                              [f"%{w.lower()}%" for w in words] + [n]).fetchall()
     return rows
 
@@ -202,8 +202,8 @@ def search(query, n=8):
 def listing(kind=None):
     with _conn() as c:
         if kind:
-            return c.execute(f"SELECT {COLS} FROM mem WHERE kind=? ORDER BY id", (kind,)).fetchall()
-        return c.execute(f"SELECT {COLS} FROM mem ORDER BY kind, id").fetchall()
+            return c.execute(f"SELECT {COLS} FROM mem WHERE kind=? ORDER BY id", (kind,)).fetchall()  # fixed column names, values are bound  # nosec B608
+        return c.execute(f"SELECT {COLS} FROM mem ORDER BY kind, id").fetchall()  # fixed column names, values are bound  # nosec B608
 
 
 def context(max_chars=3000):

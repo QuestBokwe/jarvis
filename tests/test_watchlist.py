@@ -1,13 +1,11 @@
 """watchlist: Workday boards (health systems, added 2026-12-07). No network.
 Run: python -m pytest -q
 """
-import io
 import json
 import os
 import sys
 import tempfile
 import unittest
-import urllib.error
 from datetime import date
 from pathlib import Path
 from unittest import mock

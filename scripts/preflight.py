@@ -62,7 +62,7 @@ def run_checks():
     try:
         s = json.loads((ROOT / ".claude" / "settings.json").read_text())
         deny = " ".join(s.get("permissions", {}).get("deny", []))
-        ok = "send_message" in deny and "run_code_unsafe" in deny
+        ok = all(x in deny for x in ("send_message", "run_code_unsafe", "Read(.env)", "Read(.env.*)", "Read(.browser-profile/**)"))
         r.append(("PASS" if ok else "WARN", "settings.json", "valid, deny rules present" if ok else "valid but deny rules look incomplete"))
     except Exception as e:
         r.append(("FAIL", "settings.json", f"unreadable: {e}"))
@@ -74,6 +74,9 @@ def run_checks():
              ("JS blocked", {"tool_name": "mcp__playwright__browser_evaluate"}, 2)]
     bad = [n for n, pl, want in tests if _hook(pl) != want]
     r.append(("FAIL" if bad else "PASS", "safety hook", f"failed: {bad}" if bad else "4/4 self-tests pass"))
+    import jarvis_run
+    problem = jarvis_run.hook_problem()
+    r.append(("FAIL" if problem else "PASS", "safety hook command", problem or "starts the way Claude Code starts it"))
 
     want = {"research", "programming", "cybersecurity", "career", "data-science", "system", "personal-assistant",
             "job-searcher", "job-reader", "packet-builder", "board-hunter", "onboard-researcher"}

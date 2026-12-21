@@ -66,7 +66,7 @@ STATES = re.compile(r"\b(alabama|alaska|arizona|arkansas|california|colorado|con
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "jarvis-watchlist/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:  # fixed https addresses  # nosec B310
         return r.read().decode("utf-8", "replace")
 
 

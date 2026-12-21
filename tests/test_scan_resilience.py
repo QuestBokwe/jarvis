@@ -203,6 +203,19 @@ def test_unattended_writes(path, ok, tmp_path):
         assert hook("Write", {"file_path": p, "content": "x"}, tmp=tmp_path) == (0 if ok else 2), p
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows file names")
+def test_other_spellings_of_a_kept_file_are_refused(tmp_path):
+    kept = ROOT / "data" / "master_resume.md"
+    assert kept.exists()
+    names = [f"{kept}.", f"{kept} ", f"{kept}::$DATA"]
+    import ctypes
+    buf = ctypes.create_unicode_buffer(500)
+    if ctypes.windll.kernel32.GetShortPathNameW(str(kept), buf, 500):
+        names.append(buf.value)  # MASTER~1.MD, where the disk keeps short names
+    for p in names:
+        assert hook("Write", {"file_path": p, "content": "x"}, tmp=tmp_path) == 2, p
+
+
 def test_hook_limits_each_job_agent(tmp_path):
     run = lambda a, s: hook("Bash", {"command": f"python scripts/{s}"}, a, tmp=tmp_path)  # noqa: E731
     write = lambda a, p: hook("Write", {"file_path": p}, a, tmp=tmp_path)  # noqa: E731

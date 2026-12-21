@@ -80,7 +80,7 @@ def mark_stale(source="") -> int:
     as interrupted."""
     own = "source LIKE ?" if source else "source NOT LIKE ?"
     with _conn() as c:
-        return c.execute("UPDATE runs SET status='interrupted', error='process ended before run finished' "
+        return c.execute("UPDATE runs SET status='interrupted', error='process ended before run finished' "  # fixed column names, values are bound  # nosec B608
                          f"WHERE status='running' AND {own}", (f"{source or 'scheduled:'}%",)).rowcount
 
 

@@ -20,7 +20,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import discover  # noqa: E402
 import jobspy_scout as js  # noqa: E402
 import posting_facts as pf  # noqa: E402
 import rejects  # noqa: E402
