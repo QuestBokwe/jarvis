@@ -185,7 +185,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `research: is a PMP worth it for me?` | One-page answer with sources |
 | `weekly review` | Funnel numbers, what worked, next week's plan |
 
-**Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
+**Skills** live in `.claude/skills/`. You can call one directly with a slash, for example `/interview-prep`. The main ones: onboard, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, mock-interview, recruiter-vetting, networking, inbox-triage, daily-digest, brief, capture, weekly-review, research, board-hunt, add-job-board, team-scan.
 
 `school-watch` is for students: it tracks your school's deadlines from its official site (set `school` in `data/profile.json`).
 

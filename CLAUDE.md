@@ -37,7 +37,7 @@ When the user types a `jarvis` command here ("jarvis find", "/jarvis today"), us
 
 * Setup: onboard (new user: resume in, 13 agents tune titles, field words and employers; run it when data/profile.json still has sample values)
 
-* Job search: inbox-triage, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, recruiter-vetting, daily-digest, networking (outreach drafts, never sent), board-hunt (AI agents find new employers), skill-finder (skills the resume proves or the user forgot; adds only what they approve), add-job-board (any job board or careers link you come across: test it and add it, or save it to data/job-boards.md), team-scan (up to 20 agents on one job hunt, only when the user asks)
+* Job search: inbox-triage, job-scout, tailor-application, batch-apply, follow-ups, interview-prep, mock-interview, recruiter-vetting, daily-digest, networking (outreach drafts, never sent), board-hunt (AI agents find new employers), skill-finder (skills the resume proves or the user forgot; adds only what they approve), add-job-board (any job board or careers link you come across: test it and add it, or save it to data/job-boards.md), team-scan (up to 20 agents on one job hunt, only when the user asks)
 * Daily: brief (morning), capture (tasks, notes, reminders, ideas), weekly-review
 * School: school-watch (enrollment, deadlines, advisors)
 * Research: research (any question that needs sources, one page)
