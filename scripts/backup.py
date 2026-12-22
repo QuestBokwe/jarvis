@@ -8,7 +8,8 @@
 
 The zips hold personal data: keep the folder private. The off-PC copy is locked with AES-256 (GnuPG)
 before it leaves backups/. Without the passphrase nobody can open it, the user included, so it must also be
-written down somewhere that is not this PC.
+written down somewhere that is not this PC. Setup keeps it in the system keyring when the optional `keyring`
+package is there (pip install -e ".[keyring]"), else as plain text in .env.
 """
 import getpass
 import json
@@ -33,6 +34,8 @@ KEEP = 10
 KEEP_OFF = 4  # encrypted copies kept in the cloud or USB folder
 DBS = ("data/tracker.db", "data/runs.db", "data/memory/memory.db")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+KEYRING_SERVICE = "jarvis-job-assistant"
+KEYRING_USER = "backup_passphrase"
 
 
 def newest():
@@ -187,10 +190,47 @@ def _env():
     return out
 
 
+def _keyring_get():
+    """The passphrase in the system keyring, or None (not stored, `keyring` not installed, or it does not answer)."""
+    try:
+        import keyring
+        return keyring.get_password(KEYRING_SERVICE, KEYRING_USER) or None
+    except Exception:  # every system has its own keyring errors, and .env is the way out of all of them
+        return None
+
+
+def _keyring_set(phrase):
+    """True only when the keyring gives the same passphrase back: some backends accept it and keep nothing."""
+    try:
+        import keyring
+        keyring.set_password(KEYRING_SERVICE, KEYRING_USER, phrase)
+    except Exception:
+        return False
+    return _keyring_get() == phrase
+
+
+def _keyring_clear():
+    """Remove an older passphrase. -> True: none left, False: it is still there, None: the keyring could not be read."""
+    try:
+        import keyring
+    except Exception:
+        return True
+    try:
+        keyring.delete_password(KEYRING_SERVICE, KEYRING_USER)
+    except Exception:  # also raised when there was nothing to delete, so look below
+        pass
+    try:
+        return not keyring.get_password(KEYRING_SERVICE, KEYRING_USER)
+    except Exception:
+        return None
+
+
 def offsite():
-    """-> (folder, passphrase), or (None, '') until the user has run setup."""
+    """-> (folder, passphrase), or (None, '') until the user has run setup. The keyring wins over .env."""
     e = _env()
-    return (Path(e["BACKUP_COPY_DIR"]), e["BACKUP_PASSPHRASE"]) if e.get("BACKUP_COPY_DIR") and e.get("BACKUP_PASSPHRASE") else (None, "")
+    folder = e.get("BACKUP_COPY_DIR")
+    phrase = (_keyring_get() or e.get("BACKUP_PASSPHRASE", "")) if folder else ""
+    return (Path(folder), phrase) if phrase else (None, "")
 
 
 def _gpg():
@@ -261,9 +301,23 @@ def setup():
     if len(one) < 12 or one != one.strip() or one != getpass.getpass("Again: "):
         sys.exit("Too short, starts or ends with a space, or the two do not match. Nothing saved.")
     keep = [ln for ln in (ENV.read_text(encoding="utf-8").splitlines() if ENV.exists() else [])
-            if not ln.startswith(("BACKUP_PASSPHRASE=", "BACKUP_COPY_DIR="))]
-    ENV.write_text("\n".join(keep + [f"BACKUP_COPY_DIR={folder}", f"BACKUP_PASSPHRASE={one}"]) + "\n", encoding="utf-8")
-    print("Saved. Now write the passphrase on paper or in your password manager. If this PC dies, "
+            if ln.split("=", 1)[0].strip() not in ("BACKUP_PASSPHRASE", "BACKUP_COPY_DIR")]
+    new = [f"BACKUP_COPY_DIR={folder}"]
+    if _keyring_set(one):
+        where = "The passphrase is in your system keyring, not in .env."
+    else:
+        left = _keyring_clear()  # an older passphrase in the keyring would win over the new one in .env
+        if left is False:
+            sys.exit(f"Your system keyring did not take the new passphrase and still holds an older one, which would be used "
+                     f"instead. Delete the entry '{KEYRING_SERVICE}' there, then run setup again. Nothing saved.")
+        new.append(f"BACKUP_PASSPHRASE={one}")
+        where = ("WARNING: the system keyring is not available, so the passphrase is in .env as plain text. "
+                 "To use the keyring: pip install -e \".[keyring]\", then run setup again.")
+        if left is None:
+            where += (f"\nThe keyring could not be read. If it holds an older '{KEYRING_SERVICE}' entry, delete it, "
+                      "or that one is used once the keyring works again.")
+    ENV.write_text("\n".join(keep + new) + "\n", encoding="utf-8")
+    print(f"Saved. {where}\nNow write the passphrase on paper or in your password manager. If this PC dies, "
           "that note is the only way back in.")
     return main("offsite")
 
@@ -283,6 +337,11 @@ def main(label=""):
             _note(copy_error=f"{type(e).__name__}: {e}"[:200])
             print(f"ENCRYPTED COPY FAILED: {e}")
             rc = 1
+    elif _env().get("BACKUP_COPY_DIR"):  # set up, but a locked or missing keyring must not look like "never set up"
+        why = "no passphrase in the system keyring or .env. Run: python scripts/backup.py setup"
+        _note(copy_error=why)
+        print(f"ENCRYPTED COPY FAILED: {why}")
+        rc = 1
     else:
         print("No copy outside this PC yet. The user can set one up: python scripts/backup.py setup")
     if label == "weekly":  # the Windows task: clean up right after a good backup

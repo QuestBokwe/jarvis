@@ -52,6 +52,7 @@ def _no_real_files(tmp_path_factory, monkeypatch):
     import run_task
     import source_health
     import taskq
+    monkeypatch.setitem(sys.modules, "keyring", None)  # never the real password store, even where it is installed
     d = tmp_path_factory.mktemp("state")
     monkeypatch.setattr(source_health, "RUNS", d / "scout_runs")
     monkeypatch.setattr(answers, "FILE", d / "answers.json")

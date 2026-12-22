@@ -1,6 +1,6 @@
 ---
 name: jarvis
-description: Runs a jarvis command from inside Claude, the same as typing it in a terminal. Use when the user types /jarvis <command> or says "jarvis find", "jarvis today", "jarvis ready" and so on. Commands - find, today, ready, jobs, job, due, applied, skip, outcome, undo, questions, answer, stats, news, brief, remind, reminders, todo, note, practice, setup, onboard, skills, check, settings, add-board, schedule, backup, test, help.
+description: Runs a jarvis command from inside Claude, the same as typing it in a terminal. Use when the user types /jarvis <command> or says "jarvis find", "jarvis today", "jarvis ready" and so on. Commands - find, today, ready, jobs, search, job, due, applied, skip, outcome, undo, questions, answer, stats, news, brief, remind, reminders, todo, note, practice, setup, onboard, skills, check, settings, add-board, schedule, backup, test, help.
 argument-hint: <command> [options], e.g. find, today, ready, applied <company>
 ---
 

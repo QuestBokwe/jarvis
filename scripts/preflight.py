@@ -2,8 +2,10 @@
 """Startup checks. Catches a broken setup before it fails silently at 8am.
 
   python scripts/preflight.py
+  python scripts/preflight.py --snapshot [file]   also write logs/readiness.json: yes/no answers only
 Exit code 1 if any FAIL. WARN means it works but you should look.
 """
+import importlib.util
 import json
 import os
 import re
@@ -123,7 +125,50 @@ def format_report(results) -> str:
     return "\n".join(f"{lv:4} {name}: {detail}" for lv, name, detail in results)
 
 
-if __name__ == "__main__":
+def _installed(name) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def snapshot(results) -> dict:
+    """Readiness as fixed words and yes/no only. The details of a check can hold paths or names, so none are copied."""
+    level = {}
+    for lv, name, _ in results:  # a name can come up twice: keep the worst
+        level[name] = max(level.get(name, "PASS"), lv, key=("PASS", "WARN", "FAIL").index)
+
+    def ok(name):
+        return level.get(name) == "PASS"
+    worst = max(level.values(), default="FAIL", key=("PASS", "WARN", "FAIL").index)
+    return {"status": {"PASS": "ready", "WARN": "needs_attention", "FAIL": "not_ready"}[worst],
+            "python_ok": sys.version_info >= (3, 12), "claude_cli_ok": ok("claude CLI"),
+            "hook_ok": ok("safety hook") and ok("safety hook command"), "settings_ok": ok("settings.json"),
+            "data_dir_present": (ROOT / "data").is_dir(), "data_dir_writable": ok("data folder"),
+            "keyring_available": _installed("keyring"), "rapidfuzz_available": _installed("rapidfuzz")}
+
+
+def write_snapshot(results, path=None):
+    p = Path(path) if path else ROOT / "logs" / "readiness.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(snapshot(results), indent=2) + "\n", encoding="utf-8")
+
+
+def main(argv) -> int:
+    if argv and (argv[0] != "--snapshot" or len(argv) > 2):
+        print("Usage: python scripts/preflight.py [--snapshot [file]]", file=sys.stderr)
+        return 2
     res = run_checks()
     print(format_report(res))
-    sys.exit(1 if any(lv == "FAIL" for lv, _, _ in res) else 0)
+    code = 1 if any(lv == "FAIL" for lv, _, _ in res) else 0
+    if argv:
+        try:
+            write_snapshot(res, argv[1] if len(argv) > 1 else None)
+        except OSError as e:
+            print(f"Snapshot not written: {type(e).__name__}", file=sys.stderr)
+            return 1
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

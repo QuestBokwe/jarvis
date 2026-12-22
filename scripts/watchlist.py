@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Daily check of target employers' own job boards (data/watchlist.json). Added 2026-12-01.
 Uses the public Greenhouse, Lever and Ashby job-board APIs: read only, no login, no scraping.
+Seven more systems (Workable, SmartRecruiters, BambooHR and others) are read by ats_adapters.py.
 
   python scripts/watchlist.py                 new on-target jobs posted in the last 7 days
   python scripts/watchlist.py --days 2 --json one JSON candidate per line
@@ -26,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import ats_adapters  # noqa: E402
 import jobspy_scout as js  # noqa: E402
 import tracker  # noqa: E402
 import field  # noqa: E402
@@ -206,29 +208,9 @@ def fetch(emp, words):
                         "employer_url": j["jobUrl"], "location": j.get("location", ""),
                         "posted_date": _date(j.get("publishedAt")),
                         "work_mode": "remote" if ashby_remote(j) else "", "_text": j.get("descriptionPlain", "")})
-    elif ats == "smartrecruiters":  # added 2026-12-08. US postings only; big employers list thousands abroad
-        base = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings"
-        for off in range(0, SR_MAX, 100):
-            page = get(f"{base}?country=us&limit=100&offset={off}")
-            for j in page.get("content") or []:
-                if js.SENIOR.search(" " + j.get("name", "").lower() + " "):
-                    continue
-                loc = j.get("location") or {}
-                url = f"https://jobs.smartrecruiters.com/{slug}/{j['id']}"
-                out.append({"company": co, "role": j["name"], "source": "watchlist", "url": url, "employer_url": url,
-                            "location": loc.get("fullLocation", ""), "posted_date": _date(j.get("releasedDate")),
-                            "work_mode": "remote" if loc.get("remote") else "", "_sr_detail": f"{base}/{j['id']}"})
-            if off + 100 >= (page.get("totalFound") or 0):
-                break
-    elif ats == "workable":  # added 2026-12-08. The public widget feed, with descriptions
-        for j in get(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true").get("jobs", []):
-            if js.SENIOR.search(" " + j.get("title", "").lower() + " "):
-                continue
-            loc = ", ".join(x for x in (j.get("city"), j.get("state"), j.get("country")) if x)
-            url = f"https://apply.workable.com/{slug}/j/{j['shortcode']}/" if j.get("shortcode") else j["url"]
-            out.append({"company": co, "role": j["title"], "source": "watchlist", "url": url,
-                        "employer_url": url, "location": loc, "posted_date": _date(j.get("published_on")),
-                        "work_mode": "remote" if j.get("telecommuting") else "", "_text": _plain(j.get("description", ""))})
+    elif ats in ats_adapters.ADAPTERS:  # Workable, SmartRecruiters, BambooHR, Recruitee, Rippling, Pinpoint, Breezy
+        out = ats_adapters.fetch(emp, get, page_date=page_date, likely=wd_title_ok,
+                                 skip=lambda title: bool(js.SENIOR.search(" " + title.lower() + " ")))
     elif ats == "ukg":  # UKG / UltiPro (added 2026-12-08): the JSON search the job board page itself calls
         host, base = emp.get("host", "recruiting.ultipro.com"), f"{emp['tenant']}/JobBoard/{emp['board']}"
         body = {"opportunitySearch": {"Top": 100, "Skip": 0, "QueryString": "", "Filters": [],
@@ -299,7 +281,6 @@ def oracle_detail(host, site, job_id):
                                                            "ExternalResponsibilitiesStr"))) if items else ""
 
 
-SR_MAX = 500  # SmartRecruiters postings read per employer per run
 ICIMS_PAGES, ICIMS_MAX = 10, 30  # search pages read, newest job pages opened per employer per run
 
 
@@ -314,6 +295,14 @@ def ld_posting(page):
             if isinstance(x, dict) and x.get("@type") == "JobPosting":
                 return x
     return {}
+
+
+def page_date(url):
+    """The posting date in a job page's JobPosting data, or '' when it has none. Used for feeds that list no dates."""
+    code, page = http(url)
+    if code != 200:
+        raise RuntimeError(f"job page HTTP {code}")
+    return ld_posting(page).get("datePosted") or ""
 
 
 def icims_job(co, host, job_id):
