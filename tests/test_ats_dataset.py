@@ -213,6 +213,255 @@ def test_bad_arguments(args):
         ds.main(args)
 
 
+# ---------- --filter ----------
+FHEAD = "company,title,location,url,posted_at,is_remote,ats_type,description\n"
+GOOD_TEXT = "Watch Splunk alerts and manage Okta accounts."
+
+
+def frow(n, company="Acme", title="SOC Analyst", location="Remote", posted="2026-12-20", remote="True", text=GOOD_TEXT):
+    return f'{company},"{title}","{location}",https://jobs.example.com/{n},{posted},{remote},bamboohr,"{text}"\n'
+
+
+def noise(count):
+    return "".join(frow(f"n{i}", f"Shop {i}", "Pastry Chef", text="Bake bread.") for i in range(count))
+
+
+@pytest.fixture
+def mine(tmp_path, monkeypatch):
+    """A made-up user in a temp folder: nothing here can read or change the real data/."""
+    import rejects
+    import tracker
+    d = tmp_path / "data"
+    d.mkdir()
+    (d / "profile.json").write_text(json.dumps({"target_roles": ["SOC Analyst Intern"], "target_jobs": ["SOC Analyst"]}), encoding="utf-8")
+    (d / "master_resume.md").write_text("# SKILLS\nSplunk, Okta, Wireshark\n", encoding="utf-8")
+    monkeypatch.setattr(ds, "DATA", d)
+    monkeypatch.setattr(tracker, "FILE", d / "tracker.csv")
+    monkeypatch.setattr(tracker, "DB", d / "tracker.db")
+    monkeypatch.setattr(rejects, "FILE", d / "scout_rejects.json")
+    monkeypatch.setattr(rejects, "BANNED", d / "banned_sites.json")
+    monkeypatch.setenv("JARVIS_TODAY", "2026-12-22")
+    return d
+
+
+@pytest.fixture
+def run(mine, tmp_path, capsys):
+    """run(csv rows or JSON value, *options) -> (exit code, hits, stderr), through the real command line."""
+    def go(data, *more):
+        f = tmp_path / ("in.csv" if isinstance(data, str) else "in.json")
+        f.write_text(FHEAD + data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+        code = ds.main(["--input-file", str(f), "--filter", "--json", *more])
+        got = capsys.readouterr()
+        return code, [json.loads(ln) for ln in got.out.splitlines()], got.err
+    return go
+
+
+@pytest.mark.parametrize("bad", [
+    pytest.param({"posted": "2026-11-20"}, id="stale"),
+    pytest.param({"posted": ""}, id="no-date"),
+    pytest.param({"location": "Denver, CO", "remote": "False"}, id="far-away"),
+    pytest.param({"location": "Remote, Germany"}, id="abroad"),
+    pytest.param({"title": "Pastry Chef", "text": "Bake bread."}, id="other-field"),
+    pytest.param({"title": "Senior SOC Analyst"}, id="senior"),
+    pytest.param({"text": GOOD_TEXT + " Requires 5+ years of experience."}, id="dealbreaker"),
+    pytest.param({"text": GOOD_TEXT + " Requires 2+ years of experience."}, id="over-level")])
+def test_filter_drops_what_does_not_fit(bad, run):
+    code, hits, _ = run(frow(1, "Bad Co", **bad) + frow(2))
+    assert code == 0 and [h["company"] for h in hits] == ["Acme"]
+
+
+def test_filter_keeps_local_and_summer_intern_jobs(run):
+    _, hits, _ = run(frow(1, "A", location="Dayton, OH", remote="False")
+                     + frow(2, "B", "Security Intern, Summer 2027", "Denver, CO", remote="False"))
+    assert [h["company"] for h in hits] == ["A", "B"]
+
+
+def test_filter_hit_is_a_candidate_with_no_verified_page(run):
+    _, [hit], _ = run(frow(1))
+    gate = hit.pop("gate")
+    assert gate.startswith(("PASS", "WARN"))
+    assert hit == {"company": "Acme", "role": "SOC Analyst", "source": "stapply", "url": "https://jobs.example.com/1", "employer_url": "",
+                   "posted_date": "2026-12-20", "location": "Remote", "work_mode": "remote"}
+
+
+def test_filter_drops_tracked_jobs(mine, run):
+    import tracker
+    row = {c: "" for c in tracker.COLS} | {"id": "x", "company": "Acme", "role": "SOC Analyst", "status": "applied"}
+    tracker.save([row])
+    before = tracker.DB.read_bytes()
+    _, hits, _ = run(frow(1) + frow(2, "Beta"))
+    assert [h["company"] for h in hits] == ["Beta"]
+    assert tracker.DB.read_bytes() == before
+
+
+def test_filter_reads_an_unmigrated_csv_tracker_without_migrating_it(mine, run):
+    import csv
+    import tracker
+    with tracker.FILE.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, tracker.COLS, restval="")
+        w.writeheader()
+        w.writerow({"id": "x", "company": "Acme", "role": "SOC Analyst", "status": "applied"})
+    assert run(frow(1))[1] == []
+    assert not tracker.DB.exists()
+
+
+def test_filter_saves_nothing(mine, run):
+    before = {p.name: p.read_bytes() for p in mine.iterdir()}
+    run(frow(1) + frow(2, "Bad Co", text=GOOD_TEXT + " Requires 5+ years of experience."))
+    assert {p.name: p.read_bytes() for p in mine.iterdir()} == before
+
+
+def test_filter_stops_cleanly_when_the_tracker_was_hand_edited(mine, run):
+    import tracker
+    tracker.save([])
+    tracker.FILE.write_text("changed", encoding="utf-8")
+    code, hits, err = run(frow(1))
+    assert code == 1 and hits == [] and err.startswith("ERROR") and "import-csv" in err
+
+
+def test_filter_without_a_profile_says_what_to_run(mine, run):
+    (mine / "profile.json").unlink()
+    code, _, err = run(frow(1))
+    assert code == 1 and "jarvis onboard" in err
+
+
+def test_filter_lists_a_repeated_job_once(run):
+    _, hits, _ = run(frow(1, location="Denver, CO", remote="False") + frow(2) + frow(3, "ACME", "soc analyst"))
+    assert [h["url"] for h in hits] == ["https://jobs.example.com/2"]  # the far-away copy does not hide the remote one
+    _, hits, err = run(frow(1) + frow(2, "Acme Inc"))  # same employer, spelled differently
+    assert len(hits) == 1 and "1 tracked or repeated" in err
+
+
+def test_days_zero_leaves_age_to_the_tracker_gate(run):
+    old, ancient = frow(1, posted="2026-11-20"), frow(2, "Beta", posted="2026-01-01")
+    assert run(old + ancient)[1] == []
+    assert [h["company"] for h in run(old + ancient, "--days", "0")[1]] == ["Acme"]
+
+
+def test_filter_streams_past_unrelated_rows_and_stops_at_the_limit(mine, web, capsys):
+    body = Reply((FHEAD + noise(300) + "".join(frow(i, f"Co {i}") for i in range(5)) + noise(20000)).encode())
+    web({ds.SOURCES["stapply"][0]: {"by_ats": {"bamboohr": {"csv": f"{S}/b.csv"}}}, f"{S}/b.csv": body})
+    assert ds.main(["--source", "stapply", "--filter", "--json", "--limit", "3"]) == 0
+    hits = [json.loads(ln) for ln in capsys.readouterr().out.splitlines()]
+    assert [h["company"] for h in hits] == ["Co 0", "Co 1", "Co 2"] and body.taken <= 65536
+
+
+def test_filter_keeps_hits_when_the_download_breaks_off(mine, web, capsys):
+    class Broken(Reply):
+        def read(self, n=-1):
+            b = super().read(n)
+            if not b:
+                raise OSError("gone")
+            return b
+    web({ds.SOURCES["stapply"][0]: {"by_ats": {"bamboohr": {"csv": f"{S}/b.csv"}}}, f"{S}/b.csv": Broken((FHEAD + frow(1) + noise(3)).encode())})
+    assert ds.main(["--source", "stapply", "--filter", "--json"]) == 0
+    got = capsys.readouterr()
+    assert json.loads(got.out)["company"] == "Acme" and "broke off" in got.err
+
+
+def test_filter_fails_when_no_file_could_be_read(mine, web, capsys):
+    web({ds.SOURCES["stapply"][0]: {"by_ats": {"bamboohr": {"csv": f"{S}/b.csv"}}}})
+    assert ds.main(["--source", "stapply", "--filter"]) == 1
+    assert "HTTP 404" in capsys.readouterr().err
+
+
+def test_max_mb_bounds_what_is_read(mine, web, capsys):
+    def go(mb):
+        body = Reply((FHEAD + noise(20000) + frow(1)).encode())  # the match is after the first MB
+        web({ds.SOURCES["stapply"][0]: {"by_ats": {"bamboohr": {"csv": f"{S}/b.csv"}}}, f"{S}/b.csv": body})
+        assert ds.main(["--source", "stapply", "--filter", "--json", "--max-mb", mb]) == 0
+        return capsys.readouterr(), body.taken
+    got, taken = go("1")
+    assert got.out == "" and "--max-mb" in got.err and taken == 1024 * 1024 + 1
+    got, taken = go("5")
+    assert json.loads(got.out)["company"] == "Acme" and "--max-mb" not in got.err
+
+
+def test_one_huge_description_does_not_end_the_scan(run):
+    import csv
+    before = csv.field_size_limit()
+    _, hits, err = run(frow(1, "Long Co", "Pastry Chef", text="x" * 200000) + frow(2) + noise(3), "--limit", "1")
+    assert [h["company"] for h in hits] == ["Acme"] and "NOTE" not in err
+    assert csv.field_size_limit() == before  # the limit is shared by every script in the process
+
+
+def test_filter_json_file(run):
+    row = {"company": "Acme", "title": "Systems Associate", "url": "https://jobs.example.com/1", "posted_at": "2026-12-20", "is_remote": True}
+    text = "<p>Splunk, Okta and Wireshark</p>"  # the title alone does not match: the text must be read
+    assert run([row])[1] == []
+    assert len(run([row | {"description": text}])[1]) == len(run({"jobs": [row | {"body": text}]})[1]) == 1
+    for not_jobs in (["10up", "acme"], LISTING, MANIFEST):
+        code, hits, err = run(not_jobs)
+        assert code == 1 and hits == [] and "not jobs" in err
+
+
+def test_filter_text_output_and_summary(mine, tmp_path, capsys):
+    f = tmp_path / "x.csv"
+    f.write_text(FHEAD + frow(1) + noise(2), encoding="utf-8")
+    assert ds.main(["--input-file", str(f), "--filter"]) == 0
+    got = capsys.readouterr()
+    assert got.out == "- Acme | SOC Analyst | 2026-12-20 | Remote | FIND IT | https://jobs.example.com/1\n"
+    assert "3 jobs read" in got.err and "1 match" in got.err
+
+
+@pytest.fixture
+def live(monkeypatch):
+    import liveness
+    asked = []
+
+    def setup(answers):
+        def check(url):
+            asked.append(url)
+            a = answers[url.rsplit("/", 1)[1]]
+            if isinstance(a, Exception):
+                raise a
+            return a, "test"
+        monkeypatch.setattr(liveness, "check", check)
+        monkeypatch.setattr(liveness, "GAP", 0)
+        return asked
+    return setup
+
+
+def test_check_live_drops_only_closed(run, live):
+    asked = live({"1": "open", "2": "closed", "3": "unknown", "4": AttributeError("odd answer")})
+    _, hits, err = run("".join(frow(i, f"Co {i}") for i in range(1, 5)) + noise(3), "--check-live")
+    assert [(h["company"], h["live"]) for h in hits] == [("Co 1", "open"), ("Co 3", "unknown"), ("Co 4", "unknown")]
+    assert all(h["employer_url"] == "" for h in hits) and "1 closed" in err
+    assert len(asked) == 4  # matches only, never the unrelated rows
+
+
+def test_check_live_never_sends_a_link_curl_would_expand(run, live):
+    asked = live({})
+    _, [hit], _ = run(frow("[1-9999]"), "--check-live")
+    assert hit["live"] == "unknown" and asked == []
+
+
+def test_no_live_check_unless_asked(run, live):
+    asked = live({})
+    _, [hit], _ = run(frow(1))
+    assert asked == [] and "live" not in hit
+
+
+@pytest.mark.parametrize("args, why", [
+    (["--source", "aggregator", "--filter"], "board names, not jobs"),
+    (["--source", "stapply", "--filter", "--max-mb", "0"], "1 to 50"), (["--source", "stapply", "--filter", "--max-mb", "51"], "1 to 50"),
+    (["--source", "stapply", "--filter", "--days", "-1"], "--days"), (["--source", "stapply", "--filter", "--dry-run"], "--dry-run"),
+    (["--source", "stapply", "--check-live"], "--filter"), (["--source", "stapply", "--days", "3"], "--filter")])
+def test_bad_filter_arguments(args, why, monkeypatch, capsys):
+    monkeypatch.setattr(ds, "_open", lambda url: pytest.fail("went online"))
+    with pytest.raises(SystemExit):
+        ds.main(args)
+    assert why in capsys.readouterr().err.splitlines()[-1]
+
+
+def test_screen_can_leave_the_reject_list_alone(mine):
+    import jobspy_scout as js
+    import rejects
+    c = {"company": "Bad Co", "role": "SOC Analyst", "url": "https://jobs.example.com/1", "_text": "Requires 5+ years of experience."}
+    assert len(js.screen([c], known=[], save=False)[2]) == 1 and not rejects.FILE.exists()
+    assert len(js.screen([c], known=[])[2]) == 1 and rejects.FILE.exists()
+
+
 def test_nothing_runs_it_by_itself():
     for f in (ROOT / "scripts").glob("*.py"):
         if f.name != "ats_dataset.py":

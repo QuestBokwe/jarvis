@@ -157,9 +157,9 @@ def to_candidate(row, site=""):
             "location": _s(row.get("location")), "work_mode": mode, "_text": _s(row.get("description"))}
 
 
-def screen(cands, known=None):
+def screen(cands, known=None, save=True):
     """Drop known rejects, and reject new dealbreaker hits found in the posting text (saved to
-    data/scout_rejects.json so they never come back). Returns (kept, known_count, new_rejects)."""
+    data/scout_rejects.json so they never come back, unless save=False). Returns (kept, known_count, new_rejects)."""
     known = rejects.load() if known is None else known
     kept, n_known, new = [], 0, []
     for c in cands:
@@ -168,7 +168,8 @@ def screen(cands, known=None):
             continue
         why, quote = rejects.evidence(c.get("role", "") + " " + c.get("_text", ""))
         if why:
-            rejects.add(c, f"auto: {why} (posting text)" if quote else f"auto: {why}", quote)
+            if save:
+                rejects.add(c, f"auto: {why} (posting text)" if quote else f"auto: {why}", quote)
             known = known + [c]
             new.append(c | {"reason": why})
             continue
