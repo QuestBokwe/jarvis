@@ -15,9 +15,10 @@ Jarvis reads untrusted job posts and emails, so the limits live in code outside 
 |---|---|
 | Prompt injection | A hook checks every connector and browser action. Sending, submitting, paying, deleting and page scripts are blocked, whatever the page says |
 | The hook fails | Any crash blocks the action, and unattended runs refuse to start without a working hook |
-| Spoofed buttons | The real click target is read from the page, not from its description |
-| Unattended runs | One Jarvis script per command, writes only in `data/`, and a short script list for each scan agent |
-| Secrets and personal data | Kept out of git, read rules on `.env`, browser logins and backups, optional AES-256 off-PC backups |
+| Spoofed or disguised buttons | The real click target is read from the page snapshot, and invisible, full-width or reversed characters are stripped before checking |
+| Unattended runs | One Jarvis script per command (no chaining, comments or shell tricks), writes only in `data/`, and a short script list for each scan agent |
+| Secrets and personal data | Kept out of git, read rules on `.env`, browser logins, backups and OS login folders (`.ssh`, `.aws`, `.gnupg`, `.kube`), self-protected hook files, optional OS keyring + AES-256 off-PC backups |
+| Fake recruiters | Offline `scam_check.py` flags payment, chat-only interviews, early ID/bank requests and look-alike senders, quoting the exact line |
 
 Threat model, evidence and known limits: [SECURITY.md](SECURITY.md).
 
@@ -41,32 +42,78 @@ One job scored 70+, so its packet was built on its own. A suburb was scored as "
 |---|---|
 | **Learn you** | Reads your resume, then research agents work out your job titles, field words, skills, area, level and the employers that hire people like you. You approve the result. |
 | **Find skills you forgot** | "Balanced the register" proves *cash handling*. It shows what your work already proves and adds only what you approve. |
-| **Find jobs** | 663 employer job boards to start (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS and more), plus Indeed, Glassdoor, LinkedIn's public search and community lists. It also catches jobs like yours under other names. |
-| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Only jobs that can't work for anyone at your level are dropped: too many years required, a fee to start, or abroad. |
+| **Find jobs** | 663 employer job boards to start (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, BambooHR, Recruitee, Rippling, Pinpoint, Breezy, iCIMS and more), plus Indeed, Glassdoor, LinkedIn's public search and community lists. It also catches jobs like yours under other names and flags stale or reposted listings. |
+| **Score honestly** | A fixed formula (skills, level, title, location, signals) using only facts from the employer's own posting. Every score explains itself. Only jobs that can't work for anyone at your level are dropped: too many years required, a fee to start, or abroad. Ghost/repost signals appear as a separate advisory. |
 | **Build packets** | For every job scoring 70+: a one-page resume chosen from your real experience, a short cover letter, form answers and a list of gaps. Hard requirements (license, clearance, graduation date, years) are flagged first. The PDF is read back the way applicant tracking software reads it, and a second agent checks the first 6 seconds of reading and asks 3 tough questions about your bullets. Every claim must trace back to your resume, or the build stops. |
-| **Keep you on track** | Tracker, deadlines, reminders, tasks, notes, response rates and one screen for the day (`jarvis today`). |
-| **Help you get the job** | One-page interview prep, a mock interview that scores each answer from 1 to 4, daily practice questions, email reply drafts (never sent), recruiter checks, and who to message at a company. |
+| **Keep you on track** | Tracker, instant full-text search (`jarvis search`), near-duplicate checks, deadlines, reminders, tasks, notes, response rates and one screen for the day (`jarvis today`). |
+| **Help you get the job** | One-page interview prep, a mock interview with dynamic follow-up probes scored 1 to 4, daily practice questions (`jarvis practice` / `stats`), email reply drafts (never sent), offline recruiter scam checks, optional H-1B sponsor lookup, and who to message at a company. |
 
 ## Get started
-You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12 or newer, and Git.
+**What you need:** a paid Claude plan (Pro, Max, Team, Enterprise or Console), **Python 3.12+**, and **Git**. *(Only an editable install, `pip install -e .`, works.)*
 
-1. **Install Claude Code** ([setup page](https://code.claude.com/docs/en/setup)). Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`. macOS/Linux: `curl -fsSL https://claude.ai/install.sh | bash`.
-2. **Download Jarvis:**
-   ```
-   git clone https://github.com/QuestBokwe/jarvis.git
-   cd jarvis
-   pip install -e .
-   ```
-   On macOS and Linux, make a virtual environment first and start Claude from it: `python3 -m venv .venv && source .venv/bin/activate`. The safety hook needs a command named `python`, which it provides. Only this editable install (`-e`) works.
-3. **Open Claude once in the jarvis folder**, accept "trust this folder" (log in if asked), then type `/exit`:
-   ```
-   claude
-   ```
-   Until a folder is trusted, Claude Code ignores Jarvis's settings.
-4. **Add your resume.** Put it (PDF, Word, Markdown or text) in the `my-resume` folder, then run `jarvis setup`. Open `data/master_resume.md` and fix anything that came out wrong: every tailored resume is built only from this file.
-5. **Onboard** (about 10 minutes): `jarvis onboard`. It asks a few questions, researches your field and shows you a proposal.
-6. **Check:** `jarvis check`, then `jarvis test`.
-7. **Find jobs:** `jarvis find`.
+### 1. Install Claude Code
+See the [Claude Code setup page](https://code.claude.com/docs/en/setup), or run:
+- **Windows (PowerShell):** `irm https://claude.ai/install.ps1 | iex`
+- **macOS / Linux:** `curl -fsSL https://claude.ai/install.sh | bash`
+
+### 2. Download Jarvis and set up a virtual environment
+Using a `.venv` keeps dependencies clean and guarantees the safety hook finds `python` on `PATH`.
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/QuestBokwe/jarvis.git
+cd jarvis
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/QuestBokwe/jarvis.git
+cd jarvis
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+*(Optional, recommended for backups and fuzzy matching: `pip install -e ".[keyring,matching]"`. `keyring` stores your encrypted backup passphrase in your OS credential store instead of `.env`; `matching` speeds up `dupes --fuzzy`.)*
+
+### 3. Trust the folder in Claude Code
+Open Claude once inside the `jarvis` folder, accept **"trust this folder"** (log in if asked), then type `/exit`:
+```bash
+claude
+```
+Until a folder is trusted, Claude Code ignores Jarvis's settings and safety hook.
+
+### 4. Add your resume and run setup
+Drop your resume (`PDF`, `DOCX`, `.md`, or `.txt`) into the `my-resume/` folder, then run:
+```bash
+jarvis setup
+```
+Open `data/master_resume.md` and fix anything that came out wrong: **every tailored resume is built only from this file.**
+
+### 5. Tune Jarvis to your background
+```bash
+jarvis onboard
+```
+Takes about 10 minutes. It asks a few questions, researches your field, and shows you a proposal to approve. *(Optional later: `jarvis skills` to uncover skills your bullets already prove.)*
+
+### 6. Check your setup
+```bash
+jarvis check
+jarvis test
+```
+`jarvis test` runs on a clean temp copy and never touches your `data/`.
+
+### 7. Find your first jobs (start free!)
+```bash
+jarvis find --free
+```
+This reads your job boards with **zero Claude usage** so you can confirm everything works. When you are ready for full web search, scoring, and automatic packets, run:
+```bash
+jarvis find
+```
 
 ## Every day
 | You want to | Type |
@@ -80,7 +127,8 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 | Drop a job / undo | `jarvis skip <id>` / `jarvis undo <id>` |
 | Answer a form question once for every packet | `jarvis questions`, then `jarvis answer <topic> <text>` |
 | Set a reminder | `jarvis remind 2h call Acme` |
-| Practice interviews | `jarvis practice` |
+| Practice interviews | `jarvis practice` (or `jarvis practice stats`) |
+| Back up your data | `jarvis backup` (off-PC encrypted copy: `python scripts/backup.py setup`) |
 | Ask anything | `jarvis chat`, then type: "tailor the Acme job", "prep me for the Acme interview", "mock interview for Acme", "check my job email", "is this recruiter legit?" |
 
 All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside Claude, the same commands are in the `/` menu as `/jarvis find`, `/jarvis today` and so on.
@@ -149,12 +197,14 @@ Jarvis runs on your Claude plan. Heaviest: `jarvis onboard` (once) and `jarvis f
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| `jarvis` not found | `pip install -e .` in the jarvis folder, or use `python jarvis_cli.py ...` |
+| `jarvis` not found | Activate `.venv` first and run `pip install -e .`, or use `python jarvis_cli.py ...` |
+| PowerShell blocks `Activate.ps1` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or skip activation and call `.\.venv\Scripts\jarvis.exe` |
 | Settings or scheduled runs are blocked | Open `claude` in the jarvis folder once and accept the trust prompt |
 | Resume shows almost no text | The PDF is a scanned image: export a text PDF or .docx |
 | No jobs found | `jarvis settings` to check your field words and area, then `jarvis find --free` |
 | `jarvis find` stopped for low memory | Close apps and browser tabs, make sure a scheduled scan isn't running, and pick fewer agents (`jarvis find --check` shows how many fit). Run it in its own terminal, not inside Claude, which stops background commands when memory is low. Start it again the same day and it continues where it stopped |
 | A nearby town scores as "relocation" | Add it to your area with `jarvis settings` |
+| Backup warns keyring is unavailable | Install `pip install -e ".[keyring]"` and run `python scripts/backup.py setup` again (otherwise `.env` fallback is used) |
 
 More in the [user guide](docs/USER_GUIDE.md) and, for developers, [ARCHITECTURE.md](docs/ARCHITECTURE.md). `jarvis test` runs the test suite on a clean copy, so it never touches your `data/`.
 
