@@ -142,6 +142,7 @@ All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside C
 | `python scripts/tracker.py dupes --fuzzy` | Lists near duplicates, changes nothing |
 | `python scripts/sponsor_check.py "Acme"` | H-1B sponsor lookup in a CSV you supply |
 | `python scripts/ats_dataset.py --source stapply --limit 20` | Prints jobs from a public dataset (`stapply` or `aggregator`) |
+| `python scripts/ats_dataset.py --source stapply --ats bamboohr --filter --days 14` | Only the dataset jobs that pass your own checks (place, skills, level, not tracked yet). `--check-live` drops closed ones |
 | `python scripts/preflight.py --snapshot` | Saves a yes/no readiness file with no personal data |
 
 `jarvis add-board` also takes BambooHR, Recruitee, Rippling, Pinpoint and Breezy links (read by `ats_adapters.py`). Optional packages: `pip install -e ".[keyring,matching]"` keeps the backup passphrase in your system keyring and speeds up fuzzy matching.
