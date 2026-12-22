@@ -36,7 +36,10 @@ jobs:
       - name: Static security scan
         run: bandit -q -ll -r scripts .claude/hooks jarvis_cli.py
       - name: Known vulnerabilities in dependencies
-        run: pip-audit --skip-editable
+        # Temporary: pillow 13.0.0 (from reportlab) has CVE-2026-137940 (ImageMath TIFF DoS),
+        # with no fixed release (13.1.0) on PyPI yet. Jarvis only generates text PDFs.
+        # Remove this flag once pillow>=13.1.0 is released.
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: Secret scan
         if: always()
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
