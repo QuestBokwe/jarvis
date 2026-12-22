@@ -153,7 +153,7 @@ There are two ways to use Jarvis, and you can mix them.
 | `jarvis outcome <id> interview` | What happened next: assessment, interview, offer, rejected, ghosted |
 | `jarvis undo <id>` | Undo the last applied, skip or outcome |
 | `jarvis skip <id>` | Drop a job |
-| `jarvis jobs [status]`, `jarvis job <id>`, `jarvis due [days]`, `jarvis stats` | Your tracker |
+| `jarvis jobs [status]`, `jarvis search <words>`, `jarvis job <id>`, `jarvis due [days]`, `jarvis stats` | Your tracker |
 | `jarvis questions`, `jarvis answer <topic> <answer>` | Form questions to answer once for every packet |
 | `jarvis remind 2h call Acme`, `jarvis reminders` | Reminders (30m, 2h, 1d, a date like 2026-12-20T15:00, or `daily 08:00 ...`) |
 | `jarvis todo [text]`, `jarvis note <text>` | Tasks and notes |
@@ -413,7 +413,7 @@ On a Pro plan, skip scheduled board hunts and run the scout every other day if y
 
 ## 18. Backups, updates, uninstall
 
-**Backups:** `jarvis backup` zips the project (without `.env` files) into `backups/` and keeps the newest 10. `jarvis backup verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `jarvis backup setup` once; write the passphrase on paper, because nobody can open the copy without it.
+**Backups:** `jarvis backup` zips the project (without `.env` files) into `backups/` and keeps the newest 10. `jarvis backup verify` proves the newest one opens. For an encrypted copy you can keep elsewhere, install GnuPG and run `jarvis backup setup` once (first `pip install -e ".[keyring]"` if you want the passphrase in your system keyring instead of `.env`); write the passphrase on paper, because nobody can open the copy without it.
 
 **Updates:** `git pull` then `pip install -e .`. Your `data/` folder is never touched by updates. Run `jarvis test` afterwards.
 

@@ -11,6 +11,9 @@ you run import-csv (keep the hand edits) or export (discard them).
   python scripts/tracker.py match '{"company":..,"role":..,"url":..,"posted_date":..}'
         gate a candidate BEFORE scoring or tailoring: duplicate, stale, aggregator-only
   python scripts/tracker.py dupes                 duplicate pairs already in the tracker
+  python scripts/tracker.py dupes --fuzzy [--threshold 88]
+        look-alike pairs with a score (0 to 100) that plain dupes misses. Advice only, changes nothing
+  python scripts/tracker.py search <words>        jobs containing every word, best match first
   python scripts/tracker.py show <id>             every field of one row
   python scripts/tracker.py due [days]            deadlines, interviews, follow-ups, next actions, soonest first
   python scripts/tracker.py export [path]         write the CSV mirror (default data/tracker.csv)
@@ -20,6 +23,7 @@ Identity rules live in scripts/jobkey.py (normalized company + req id or normali
 """
 import contextlib
 import csv
+import difflib
 import hashlib
 import json
 import os
@@ -247,6 +251,165 @@ def _due(rows, days):
     return [h for _, h in sorted(hits)]
 
 
+# ---------- look-alike pairs (dupes --fuzzy) ----------
+FUZZY_THRESHOLD = 88
+FUZZY_SHOWN = 200
+WORD_BAR = 80  # words that differ must still look like a spelling variant: "north" and "south" do not
+NUMERALS = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5"}
+LEVELS = {"intern", "co", "op", "apprentice", "trainee", "junior", "associate", "assistant", "senior", "staff", "lead",
+          "principal", "supervisor", "manager", "director", "head", "chief", "vp"} | set("123456789")
+SEASONS = {"summer", "fall", "autumn", "spring", "winter"}
+
+
+def _scorer():
+    """-> score(a, b), 0 to 100, word order ignored. rapidfuzz when installed, else the standard library."""
+    try:
+        from rapidfuzz import fuzz
+        return fuzz.token_sort_ratio
+    except ImportError:
+        pass
+    m = difflib.SequenceMatcher(None, autojunk=False)
+
+    def score(a, b):
+        a, b = (" ".join(sorted(s.split())) for s in (a, b))
+        if b != m.b:  # difflib prepares b once, so callers keep b fixed while a changes
+            m.set_seq2(b)
+        m.set_seq1(a)
+        return 100 * m.ratio()
+    return score
+
+
+def _alike(a, b, low, score):
+    """Score of two normalized names, or None when they are too different."""
+    if 200 * min(len(a), len(b)) < low * (len(a) + len(b)):  # the lengths alone rule it out
+        return None
+    s = score(a, b)
+    if s < low:
+        return None
+    x, y = set(a.split()), set(b.split())
+    if x - y and y - x and score(" ".join(sorted(x - y)), " ".join(sorted(y - x))) < min(low, WORD_BAR):
+        return None
+    return s
+
+
+def _role_parts(role):
+    """(text to compare, level words, years, seasons). Brackets stay in: "(Level II)" and "(Backend)" matter."""
+    raw = re.sub(r"[()]", " ", role or "")
+    words = {NUMERALS.get(w, w) for w in jobkey.norm_title(raw).split()}
+    return (" ".join(sorted(words)), words & LEVELS, set(re.findall(r"\b20\d\d\b", raw)),
+            set(re.findall(r"[a-z]+", raw.lower())) & SEASONS)
+
+
+def _roles_alike(a, b, low, score):
+    """The level must match (Engineer I is not II). A year or season only counts when both titles name one."""
+    if not a[0] or not b[0] or a[1] != b[1] or any(p and q and not p & q for p, q in zip(a[2:], b[2:])):
+        return None
+    return _alike(a[0], b[0], low, score)
+
+
+def fuzzy_dupes(rows, threshold=FUZZY_THRESHOLD):
+    """[(score, row, row)], best first: company AND role both look alike, and same_job() does not already say so.
+    Companies are compared first, so a few thousand rows do not mean millions of title comparisons."""
+    score, groups, hits = _scorer(), {}, []
+    for i, r in enumerate(rows):
+        if name := jobkey.norm_company(r["company"]):
+            groups.setdefault(name, []).append((i, r, _role_parts(r["role"])))
+    names = sorted(groups, key=len)
+    for n, b in enumerate(names):
+        for a in names[n:]:
+            if 200 * len(b) < threshold * (len(a) + len(b)):
+                break  # sorted by length: every later name is longer still
+            co = 100 if a == b else _alike(a, b, threshold, score)
+            if co is None:
+                continue
+            for x, (i, r, p) in enumerate(groups[b]):
+                for j, s, q in groups[a][x + 1 if a == b else 0:]:
+                    ro = _roles_alike(q, p, threshold, score)
+                    if ro is None or jobkey.same_job(r, s):
+                        continue
+                    if r["req_id"] and s["req_id"] and r["req_id"].upper() != s["req_id"].upper():
+                        continue  # two requisition numbers are two jobs, as in jobkey.py
+                    hits.append((min(co, ro), *((r, s) if i < j else (s, r))))
+    return sorted(hits, key=lambda h: -h[0])
+
+
+def _dupes_fuzzy(rows, args):
+    low = str(FUZZY_THRESHOLD)
+    args = [x for a in args for x in (a.split("=", 1) if a.startswith("--threshold=") else [a])]
+    if "--threshold" in args:
+        i = args.index("--threshold")
+        low = args[i + 1] if i + 1 < len(args) else ""
+        del args[i:i + 2]
+    try:
+        low = float(low)
+    except ValueError:
+        low = -1
+    if not 0 <= low <= 100:
+        print("--threshold takes a number from 0 to 100. Example: tracker.py dupes --fuzzy --threshold 88")
+        return 2
+    if args != ["--fuzzy"]:
+        print("Usage: tracker.py dupes [--fuzzy [--threshold 88]]")
+        return 2
+    hits = fuzzy_dupes(rows, low)
+    for s, a, b in hits[:FUZZY_SHOWN]:
+        print(f"{s:3.0f}  {a['id']} ~ {b['id']}  ({a['company']} | {a['role']}  ~  {b['company']} | {b['role']})")
+    if len(hits) > FUZZY_SHOWN:
+        print(f"showing the best {FUZZY_SHOWN}. Raise --threshold to see fewer.")
+    print(f"{len(hits)} possible duplicate pairs. Check them yourself: nothing was changed. "
+          "Exact duplicates are not listed here, see: tracker.py dupes")
+    return 0
+
+
+# ---------- search ----------
+# The index is built in memory for each search. For a few thousand rows that takes a moment, it can never be out of
+# date, and tracker.db needs no extra tables, so search works on old, busy and read-only databases alike.
+SEARCH_COLS = ["id", "company", "role", "status", "location", "work_mode", "source", "contact_name", "next_action",
+               "req_id", "notes"]
+FTS_TABLE = f"CREATE VIRTUAL TABLE idx USING fts5({', '.join(SEARCH_COLS)})"
+
+
+def _search_words(query):
+    query = (query or "").replace("\0", " ").encode("utf-8", "replace").decode("utf-8")
+    return [w for w in query.split() if any(ch.isalnum() for ch in w)]
+
+
+def _fts(c, rows, words):
+    c.execute(FTS_TABLE)
+    c.executemany(f"INSERT INTO idx (rowid, {', '.join(SEARCH_COLS)}) VALUES (?{', ?' * len(SEARCH_COLS)})",  # fixed column names, values are bound  # nosec B608
+                  ([i, *(r[k] for k in SEARCH_COLS)] for i, r in enumerate(rows)))
+    terms = ['"' + w.replace('"', '""') + '"' for w in words]  # quoted, so OR, NOT, * and - are plain text
+    if len(words[-1]) > 2 and words[-1][-1].isalnum():
+        terms[-1] += "*"  # the last word may be unfinished: "cyb" finds cybersecurity
+    return c.execute("SELECT rowid FROM idx WHERE idx MATCH ? ORDER BY bm25(idx, 5, 10, 10), rowid",
+                     (" AND ".join(terms),))
+
+
+def _like(c, rows, words):
+    """For a Python whose SQLite has no FTS5: every word somewhere in the row, in tracker order."""
+    c.execute("CREATE TABLE plain (n INTEGER PRIMARY KEY, body TEXT)")
+    c.executemany("INSERT INTO plain VALUES (?, ?)",
+                  ((i, "\n".join(r[k] for k in SEARCH_COLS).lower()) for i, r in enumerate(rows)))
+    pats = []
+    for w in words:
+        w = w.lower().strip("\"'()[]{}:;,.*-")
+        pats.append("%" + re.sub(r"([\\%_])", r"\\\1", w) + "%")
+    where = " AND ".join([r"body LIKE ? ESCAPE '\'"] * len(pats))
+    return c.execute(f"SELECT n FROM plain WHERE {where} ORDER BY n", pats)  # fixed text, values are bound  # nosec B608
+
+
+def search(rows, query):
+    """Rows containing every word of the query, or None when the query has no words."""
+    words = _search_words(query)
+    if not words:
+        return None
+    with contextlib.closing(sqlite3.connect(":memory:")) as c:
+        try:
+            hits = _fts(c, rows, words).fetchall()
+        except sqlite3.Error:
+            hits = _like(c, rows, words).fetchall()
+    return [rows[i] for i, in hits]
+
+
 @contextlib.contextmanager
 def _lock(wait=15.0):
     """One writer at a time. Each change rewrites the whole table, so the daily scan and a manual update
@@ -371,6 +534,18 @@ def _main(argv):
         code, lines = gate(rows, json.loads(argv[1]))
         print("\n".join(lines))
         return code
+    elif cmd == "search":
+        query = " ".join(argv[1:])
+        hits = search(rows, query)
+        if hits is None:
+            print("Type at least one word to search for. Example: tracker.py search acme analyst")
+            return 2
+        for r in hits:
+            print(" ".join(f"{r['id']} {r['status']} {r['company']} | {r['role']}".split()))
+        if not hits:
+            print(f"no jobs match: {query}")
+    elif cmd == "dupes" and any(a.startswith(("--fuzzy", "--threshold")) for a in argv[1:]):
+        return _dupes_fuzzy(rows, argv[1:])
     elif cmd == "dupes":
         pairs = [(a["id"], b["id"]) for i, a in enumerate(rows) for b in rows[i + 1:] if jobkey.same_job(a, b)]
         for a, b in pairs:
@@ -398,4 +573,5 @@ def _main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")  # a character the console lacks prints as ?, not a crash
     sys.exit(main(sys.argv[1:]))

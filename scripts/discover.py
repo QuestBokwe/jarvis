@@ -50,7 +50,8 @@ def parse(url):
     """-> watchlist entry without the company name, or None. Nothing here is guessed."""
     u = urlparse((url or "").strip())
     host, parts = (u.hostname or "").lower(), [unquote(p) for p in u.path.split("/") if p]
-    if u.scheme not in ("http", "https") or not parts and not host.endswith(".icims.com"):
+    own = re.fullmatch(r"([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.(bamboohr\.com|recruitee\.com|pinpointhq\.com|breezy\.hr)", host)
+    if u.scheme not in ("http", "https") or not parts and not own and not host.endswith(".icims.com"):
         return None
 
     def slug(ats, s):
@@ -68,6 +69,11 @@ def parse(url):
         return slug("smartrecruiters", parts[0])
     if host == "apply.workable.com":
         return slug("workable", parts[0])
+    if host == "ats.rippling.com":
+        rest = parts[1:] if re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]) else parts  # /en-GB/acme/jobs
+        return slug("rippling", rest[0]) if rest else None
+    if own and own[1] not in ("www", "app", "support", "help", "docs", "developer", "developers", "blog", "status", "marketing"):
+        return slug({"bamboohr.com": "bamboohr", "recruitee.com": "recruitee", "pinpointhq.com": "pinpoint", "breezy.hr": "breezy"}[own[2]], own[1])
     if re.fullmatch(r"[a-z0-9-]+\.wd\d+\.myworkdayjobs\.com", host):
         rest = [p for p in parts if not re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2})?", p)]
         if rest[:2] == ["wday", "cxs"]:

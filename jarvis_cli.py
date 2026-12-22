@@ -42,6 +42,9 @@ GROUPS = [
         ("today", "Everything for today on one screen", "News, deadlines, packets ready, reminders and tasks."),
         ("ready", "Packets ready to send, best first", "Read the packet, apply on the employer's site, then: jarvis applied <company>."),
         ("jobs", "Every job you're tracking", "jarvis jobs [status]: one status only, e.g. jarvis jobs interview."),
+        ("search <words>", "Find a job you're tracking",
+         "Shows jobs containing every word: company, role, status, location, contact, notes.\n"
+         "The last word can be unfinished: jarvis search acme cyb"),
         ("job <id>", "Everything about one job", "Score, dates, links and its packet folder."),
         ("due", "What's coming up this week", "jarvis due [days]: deadlines, interviews and follow-ups (default 7 days)."),
         ("applied <job>", "You applied: record it", "jarvis applied <id or company> [--earlier]  (--earlier: you applied before today)."),
@@ -229,7 +232,8 @@ def c_add_board(a):
     e = d.parse(url)
     if not e:
         out("Jarvis can't scan that link. If it is a careers page, open a job and use the link behind its Apply "
-            "button (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, iCIMS, UKG or Oracle). "
+            "button (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, BambooHR, Recruitee, "
+            "Rippling, Pinpoint, Breezy, iCIMS, UKG or Oracle). "
             "Otherwise save it in data/job-boards.md to check by hand.")
         return 1
     f = ROOT / "data" / "new-boards.txt"
@@ -264,6 +268,14 @@ def c_ready(a):
 
 def c_jobs(a):
     return script("tracker", "list", *a[:1]) if need_data() else 1
+
+
+def c_search(a):
+    query = " ".join(a)
+    if not any(ch.isalnum() for ch in query):
+        out("Usage: jarvis search <words>   (at least one word, e.g. jarvis search acme analyst)")
+        return 2
+    return script("tracker", "search", query) if need_data() else 1
 
 
 def c_job(a):

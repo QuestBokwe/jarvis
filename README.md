@@ -72,6 +72,7 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 | You want to | Type |
 |---|---|
 | See today: news, deadlines, packets, reminders | `jarvis today` |
+| Search the jobs you track | `jarvis search acme analyst` |
 | Find new jobs | `jarvis find` (or `jarvis find --free`: no Claude, no cost) |
 | See packets ready to send | `jarvis ready` |
 | Say you applied | `jarvis applied acme` |
@@ -83,6 +84,19 @@ You need a paid Claude plan (Pro, Max, Team, Enterprise or Console), Python 3.12
 | Ask anything | `jarvis chat`, then type: "tailor the Acme job", "prep me for the Acme interview", "mock interview for Acme", "check my job email", "is this recruiter legit?" |
 
 All commands: `jarvis help`. One command in detail: `jarvis help find`. Inside Claude, the same commands are in the `/` menu as `/jarvis find`, `/jarvis today` and so on.
+
+**Extra tools**, all free and run only when you ask:
+
+| Tool | What it does |
+|---|---|
+| `python scripts/scam_check.py --file message.txt` | Flags scam signs in a recruiter message and quotes the line |
+| `python scripts/liveness.py --ghost` | Signs that a posting is stale, always open or reposted |
+| `python scripts/tracker.py dupes --fuzzy` | Lists near duplicates, changes nothing |
+| `python scripts/sponsor_check.py "Acme"` | H-1B sponsor lookup in a CSV you supply |
+| `python scripts/ats_dataset.py --source stapply --limit 20` | Prints jobs from a public dataset (`stapply` or `aggregator`) |
+| `python scripts/preflight.py --snapshot` | Saves a yes/no readiness file with no personal data |
+
+`jarvis add-board` also takes BambooHR, Recruitee, Rippling, Pinpoint and Breezy links (read by `ats_adapters.py`). Optional packages: `pip install -e ".[keyring,matching]"` keeps the backup passphrase in your system keyring and speeds up fuzzy matching.
 
 ## Skills
 Ask in plain English and Claude picks the right one, or call it with a slash, like `/interview-prep`.

@@ -19,6 +19,11 @@ dependencies = [
   "pytest>=8",  # for `jarvis test`: setup checks should work out of the box
 ]
 
+# Extras you can add, never required: pip install -e ".[keyring,matching]"
+[project.optional-dependencies]
+keyring = ["keyring>=25"]  # keeps the backup passphrase in the system keyring instead of .env
+matching = ["rapidfuzz>=3"]  # better matching in `tracker.py dupes --fuzzy`
+
 [project.urls]
 Homepage = "https://github.com/QuestBokwe/jarvis"
 Repository = "https://github.com/QuestBokwe/jarvis"

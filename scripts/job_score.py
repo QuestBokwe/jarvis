@@ -11,6 +11,8 @@ Facts JSON (copy wording from the posting; leave a field out when the posting do
    "level": "intern|entry|junior|mid|senior", "employment_type": "internship|full-time|contract|part-time",
    "location": "City, ST", "work_mode": "remote|hybrid|onsite",
    "pay_listed": true, "direct_employer": true, "named_contact": false, "staffing_agency": false}
+  Optional, for the ghost/repost advisory only (they never change the score):
+  {"company": "...", "posted_date": "YYYY-MM-DD", "posting_text": "..."}
 
 Weights come from profile.json "scoring". Bands: strong 80+, potential 70-79 (tracker minimum),
 stretch 55-69 (report only), poor under 55. Skills: required items carry 80% of the skills
@@ -358,7 +360,19 @@ def render(facts, res):
     return "\n".join(lines)
 
 
-def save(tid, facts, res):
+def ghost_advice(facts, tid="", history=None):
+    """Lines of the separate ghost/repost advisory, or [] when there is nothing to judge. Never part of the score."""
+    import liveness
+    history = liveness.read_history() if history is None else history
+    row = dict(next((r for r in history if tid and r.get("id") == tid), {}))
+    for col, key in (("company", "company"), ("role", "title"), ("posted_date", "posted_date")):
+        row[col] = row.get(col) or facts.get(key) or ""
+    g = liveness.ghost_signals(row, facts.get("posting_text") or "", history)
+    known = row["posted_date"] or (history and row["company"])
+    return liveness.ghost_lines(g) if g["ghost_score"] or known else []
+
+
+def save(tid, facts, res, advice=()):
     import tracker
     rows = tracker.load()
     row = next((r for r in rows if r["id"] == tid), None)
@@ -368,7 +382,10 @@ def save(tid, facts, res):
     tracker.save(rows)
     SCORES.mkdir(parents=True, exist_ok=True)
     body = [f"# Score: {row['company']} | {row['role']} ({tid})", "", "```", render(facts, res), "```", "",
-            "Facts used (extracted from the posting):", "```", json.dumps(facts, indent=1), "```"]
+            "Facts used (extracted from the posting):", "```",
+            json.dumps({k: v for k, v in facts.items() if k != "posting_text"}, indent=1), "```"]
+    if advice:  # after the facts: skill_gaps.py reads the first block that follows "Facts used"
+        body += ["", *advice]
     (SCORES / f"{tid}.md").write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
@@ -379,10 +396,13 @@ def main(argv):
     facts = json.loads(argv[0])
     res = score(facts)
     print(render(facts, res))
+    advice = ghost_advice(facts, "".join(argv[argv.index("--save") + 1:][:1]) if "--save" in argv else "")
+    if advice:
+        print("\n" + "\n".join(advice))
     if "--save" in argv:
         tid = argv[argv.index("--save") + 1]
         try:
-            save(tid, facts, res)
+            save(tid, facts, res, advice)
         except Exception as e:  # tracker.Blocked, missing id
             print(f"not saved: {e}")
             return 1

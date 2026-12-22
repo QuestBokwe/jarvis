@@ -49,7 +49,9 @@ Fails closed on unreadable input.
 import json
 import os
 import re
+import shlex
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -112,6 +114,18 @@ JOB_AGENTS = {
     "onboard-researcher": (set(), "data/onboard/lanes"),
 }
 ENTER = re.compile(r"(^|\+)(enter|return|numpadenter)$")
+# Characters nobody sees that are not in category Cf: fillers, joiners, variation selectors.
+INVISIBLE = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\ufe00-\ufe0f\U000e0100-\U000e01ef]")
+# Login and key files. A one-word argument counts by name; in a sentence ("what is a .env file?") only a path counts.
+KEYS = r"(?:\.ssh|\.aws|\.gnupg|\.kube|\.config[/\\](?:gh|gcloud)|\.env|id_rsa|id_ed25519)"
+KEY_WORD = re.compile(r"(?:^|[/\\=:,\"'@({\[])" + KEYS + r"(?=$|[/\\\"',:.)}\]])")
+KEY_PATH = re.compile(r"[/\\]" + KEYS + r"(?=$|[/\\\"',:.)}\]\s])"
+                      r"|(?:^|[\s\"'=(])\.(?:ssh|aws|gnupg|kube)[/\\]")
+ENCODED_WORD = re.compile(r"^-{0,2}(?:base64|xxd|certutil(?:\.exe)?|frombase64string)(?:=|$)")
+ENCODED_TEXT = re.compile(r"frombase64string\s*\(|\bcertutil(?:\.exe)?\s+[-/](?:en|de)code"
+                          r"|\bbase64\s+-{1,2}\w|\bxxd\s+-\w")
+# The brakes themselves: never written in an unattended run, whatever folder the agent has.
+OWN_RULES = (".claude/hooks", ".claude/settings.json", ".claude/settings.local.json", ".claude/unattended.json")
 
 
 def _now():
@@ -219,6 +233,36 @@ def level_of(tool):
     return 3
 
 
+def _normalize(text):
+    """Text as a person reads it: full-width and similar letters made plain, invisible characters gone."""
+    s = unicodedata.normalize("NFKC", str(text or ""))
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")
+    s = re.sub("[\u2010-\u2015\u2212]", "-", s)
+    return " ".join(INVISIBLE.sub("", s).split())
+
+
+def _seen(text):
+    """_normalize, plus the text backwards when a right-to-left override can show "timbuS" as "Submit"."""
+    s = _normalize(text)
+    return f"{s} {s[::-1]}" if "\u202e" in str(text) else s
+
+
+def key_or_code(cmd):
+    """What in the arguments names a login file or hides its meaning, or ''. Writing about them is fine."""
+    try:
+        args = shlex.split(cmd)
+    except ValueError:
+        return "text that cannot be read"
+    for a in args[2:]:
+        low = a.lower().strip()
+        prose = re.search(r"\s", low)
+        if (KEY_PATH if prose else KEY_WORD).search(low):
+            return "the path of a login or key file"
+        if ENCODED_TEXT.search(low) or (not prose and ENCODED_WORD.search(low)):
+            return "an encoding tool in it"
+    return ""
+
+
 def any_match(patterns, text):
     return any(re.search(p, text) for p in patterns)
 
@@ -230,6 +274,9 @@ def bad_upload(inp):
         v = inp.get(k)
         paths += v if isinstance(v, list) else [v] if v else []
     for p in paths:
+        raw = str(p)
+        if "\x00" in raw or any(unicodedata.category(ch) == "Cf" for ch in raw):
+            return ascii(raw)[:80]  # a name that does not look like what it is
         try:
             full = (ROOT / str(p)).resolve()  # an absolute p replaces ROOT
         except Exception:
@@ -252,10 +299,14 @@ def more_than_one(cmd):
             i += 1  # the next character is plain text
         elif ch == "`" or cmd[i:i + 2] == "$(":
             return "a command inside the command"
+        elif not quote and cmd[i:i + 2] == "$'":
+            return "an encoded string ($'...')"  # its \' does not end the string, so the quotes here would be misread
         elif quote:
             quote = "" if ch == '"' else quote
         elif ch in "'\"":
             quote = ch
+        elif ch == "#" and (i == 0 or cmd[i - 1].isspace()):
+            return "a comment (#)"  # a quote inside a comment would hide the next line
         elif ch in ";&|<>\n":
             return f"{ch!r}"
         i += 1
@@ -281,6 +332,9 @@ def local_rules(name, inp, agent):
         extra = more_than_one(cmd)
         if extra:
             return no(f"one script per call. This command has {extra}. Run each script in its own call.", shown)
+        found = key_or_code(cmd)
+        if found:
+            return no(f"this command has {found}. Jarvis scripts never need that.", shown)
         if scripts is not None and (m[1] or m[2]) not in scripts:
             return no(f"the {agent} agent may only run {', '.join(sorted(scripts))}.", shown)
         log(name, "allow", element=shown)
@@ -291,6 +345,8 @@ def local_rules(name, inp, agent):
     except (ValueError, OSError):
         return no("files may only be written inside the jarvis data/ folder.", Path(raw).name)
     low = rel.lower()  # Windows ignores case
+    if low.startswith(OWN_RULES):
+        return no("the safety hook and its settings are never changed in an unattended run.", rel)
     if ceiling(False) < 2:
         return no("this run is read-only (level 1).", rel)
     if not folder or not low.startswith(folder + "/"):
@@ -340,7 +396,7 @@ def browser_rules(tool, inp, optin):
         for fld in inp.get("fields") or []:
             if not isinstance(fld, dict):
                 continue
-            label = " ".join([str(fld.get("name", "")), resolve_ref(fld.get("ref"))]).lower()
+            label = _seen(" ".join([str(fld.get("name", "")), resolve_ref(fld.get("ref"))])).lower()
             if str(fld.get("type", "")).lower() in ("checkbox", "radio") and any_match(CONSENT, label):
                 return deny(tool, "agreeing to terms or consent needs the user.", label, dirty)
         write_dirty(True)
@@ -362,7 +418,7 @@ def browser_rules(tool, inp, optin):
         ref = inp.get("ref") or inp.get("target")
         desc = " ".join(str(inp.get(k, "")) for k in ("element", "selector"))
         resolved = resolve_ref(ref)
-        blob = f"{desc} {resolved}".lower()
+        blob = _seen(f"{desc} {resolved}").lower()
         shown = (resolved or desc).strip()
         if any_match(PAY_BUTTON, blob):
             return deny(tool, "that control pays or places an order. The user clicks it, always.", shown, dirty)
@@ -383,7 +439,7 @@ def browser_rules(tool, inp, optin):
 
 def main():
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(sys.stdin.buffer.read())  # bytes: Windows would read UTF-8 text in its own code page
     except Exception:
         print("Blocked by Jarvis: could not parse the tool call. Failing closed.", file=sys.stderr)
         return 2
