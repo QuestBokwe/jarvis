@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "jarvis-job-assistant"
 version = "0.1.0"
 description = "A job-search assistant that runs inside Claude Code: finds jobs that fit your resume, scores them, and prepares applications you submit yourself."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
   "python-dotenv>=1.0",

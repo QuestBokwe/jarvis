@@ -28,7 +28,8 @@ DEST = ROOT / "backups"
 ENV = ROOT / ".env"
 STATUS = ROOT / "logs" / "backup_status.json"
 # .browser-profile holds live website logins (cookies): never copied into a zip (2026-12-14).
-SKIP_DIRS = {"backups", "__pycache__", ".git", "node_modules", ".browser-profile", ".playwright-mcp", ".pytest_cache"}
+SKIP_DIRS = {"backups", "__pycache__", ".git", "node_modules", ".browser-profile", ".playwright-mcp", ".pytest_cache",
+             ".venv", "venv", "build", "dist"}
 KEEP = 10
 KEEP_OFF = 4  # encrypted copies kept in the cloud or USB folder
 DBS = ("data/tracker.db", "data/runs.db", "data/memory/memory.db")
