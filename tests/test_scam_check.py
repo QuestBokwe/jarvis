@@ -48,6 +48,11 @@ CLEAN = [
     "Immediate start. Weekly pay. No experience needed. $18 per hour.",
     "Purchase office supplies and order equipment for the lab. We will reimburse travel.",
     "We pay certification and training fees. The company will buy your laptop.",
+    "We will never ask you to pay $50 for a background check. You do not need to pay $20 for training.",
+    "We pay $500 for your training. Acme will pay $75 for the background check and $1,000 for equipment.",
+    "Pay: $25 per hour. We pay $30 an hour for training shifts. You will be paid $200 for the onboarding day.",
+    "Duties: process refunds, send invoices over $500 for equipment orders, and pay vendors.",
+    "Drivers pay $5 for parking on site.",
     "Contact customers via WhatsApp and email.",
     "Apply at https://boards.greenhouse.io/acme/jobs/1 or https://careers.acme.com/jobs?id=2",
 ]
@@ -73,6 +78,11 @@ SCAMS = [
     ("crypto_payment", "Convert it at a Bitcoin ATM, then send the bitcoin to our wallet."),
     ("upfront_fee", "You must pay a refundable training fee."),
     ("upfront_fee", "A registration fee of $45 applies."),
+    ("upfront_fee", "Please send $50 for the background check."),  # these three scored 0 until 2026-12-22
+    ("upfront_fee", "You must pay $50 for the background check before starting."),
+    ("upfront_fee", "Send $50 via Zelle to begin."),
+    ("upfront_fee", "To secure your slot you will need to pay us $1,250.00 through Cash App."),
+    ("upfront_fee", "Pay a $30 deposit for your laptop."),
     ("buy_equipment", "You need to buy equipment from our approved vendor."),
     ("sensitive_info", "Send your SSN before the interview."),
     ("sensitive_info", "You have been selected. Provide your bank account and routing number."),
