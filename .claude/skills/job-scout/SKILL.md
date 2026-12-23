@@ -24,10 +24,10 @@ Use a team unless the prompt says "solo" or "1 agent". The prompt gives the size
    - Reader k (subagent_type job-reader): "Read .claude/skills/job-scout/reader-brief.md in the jarvis folder and follow it exactly. Your file: data/scout_runs/<today>-part-<k>.jsonl."
    - Searcher k (subagent_type job-searcher): "Read .claude/skills/team-scan/brief.md in the jarvis folder and follow it exactly. Your name is s<k>. Your area: <area>. Use at least 6 different searches." Give each a different area from step 2b's batches and field.py (local area, remote, discovery areas).
 5. **Wait** for every agent. Don't poll. Then `python scripts/team.py export data/scout_runs/<today>-team.jsonl` and run steps 3 to 7 on those finds (over 20: split them for a second wave of readers).
-6. **Packets:** `python scripts/packet_audit.py` lists 70+ rows without a folder. Queue one agent per job (subagent_type packet-builder): "Read .claude/skills/team-scan/packet-brief.md in the jarvis folder and follow it for tracker id <id>." Then `python scripts/resume_check.py "<folder>"` must pass before the row is prepared.
+6. **Packets:** `python scripts/packet_audit.py` lists 70+ rows without a folder. Queue one agent per job (subagent_type packet-builder): "Read .claude/skills/team-scan/packet-brief.md in the jarvis folder and follow it for tracker id <id>." Then `python scripts/resume_check.py "<folder>"` must pass before the row is prepared. Builders cannot start agents, so you do tailor-application step 5b for each packet: one reviewer agent, then apply its findings and rebuild.
 7. Steps 8a, 8b and 9. Add one report line: agents used, jobs each wave read, packets built.
 
-Solo mode: do the steps below yourself.
+Solo mode: do the steps below yourself, except the packet reviewer (tailor-application step 5b).
 
 ## Steps (in this order: nothing is scored before it passes, nothing is tailored before it scores)
 1. Read data/profile.json. Run `python scripts/tracker.py check` and note its warnings for the report.
