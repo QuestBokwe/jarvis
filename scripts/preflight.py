@@ -39,6 +39,19 @@ def _env_file() -> dict:
     return out
 
 
+def trust_problem() -> str:
+    """'' when Claude Code trusts this folder, else what to do. Until then it ignores .claude/settings.json, so every
+    Jarvis script is refused in an unattended run. Read only: accepting is the user's decision."""
+    fix = "Claude Code ignores Jarvis's permissions here. Run `claude` in this folder and pick \"Yes, I trust this folder\" (the default is No)."
+    home = os.environ.get("CLAUDE_CONFIG_DIR")
+    try:
+        projects = json.loads((Path(home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))["projects"]
+        mine = [v for k, v in projects.items() if os.path.normcase(k) == os.path.normcase(str(ROOT))]
+        return "" if any(v.get("hasTrustDialogAccepted") is True for v in mine) else fix
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return fix
+
+
 def run_checks():
     r = []  # (level, name, detail)
 
@@ -68,6 +81,9 @@ def run_checks():
         r.append(("PASS" if ok else "WARN", "settings.json", "valid, deny rules present" if ok else "valid but deny rules look incomplete"))
     except Exception as e:
         r.append(("FAIL", "settings.json", f"unreadable: {e}"))
+
+    untrusted = trust_problem()
+    r.append(("WARN", "folder trust", untrusted) if untrusted else ("PASS", "folder trust", "accepted in Claude Code"))
 
     tests = [("send blocked", {"tool_name": "mcp__x__send_message"}, 2),
              ("draft allowed", {"tool_name": "mcp__x__create_draft"}, 0),

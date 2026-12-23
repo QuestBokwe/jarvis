@@ -80,7 +80,7 @@ pip install -e .
 *(Optional, recommended for backups and fuzzy matching: `pip install -e ".[keyring,matching]"`. `keyring` stores your encrypted backup passphrase in your OS credential store instead of `.env`; `matching` speeds up `dupes --fuzzy`.)*
 
 ### 3. Trust the folder in Claude Code
-Open Claude once inside the `jarvis` folder, accept **"trust this folder"** (log in if asked), then type `/exit`:
+Open Claude once inside the `jarvis` folder, pick **"Yes, I trust this folder"** (the default is "No, exit", so press the down arrow first; log in if asked), then type `/exit`:
 ```bash
 claude
 ```
