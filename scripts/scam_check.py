@@ -78,6 +78,16 @@ PRE_HIRE = r"\binterview|\bpre-?(?:hire|employment)|shortlist|\byou (?:have been
            r"\bbefore (?:\w+ ){0,3}offer"
 SEND = r"\b(?:send|provide|submit|share|give|text|e-?mail|reply with|forward|upload|need|confirm|verify|enter|fill (?:out|in)|complete)\b"
 
+# "Send $50 for the background check": the reader is told to pay an amount for part of being hired, or over a payment app
+# (2026-12-22: scored 0). "Acme will pay $75 for training" and "pay $25 per hour" are not that.
+PAY_AMOUNT = r"(?:^\s*|, |\b(?:please|kindly|simply|just|you|you'll|you will|you to|must|should|need to|have to|required to|then|first) )" \
+             r"(?:send|pay|wire|transfer|remit|submit) (?:(?:me|us|a|an|the|of|only|just|your|refundable|initial|small) ){0,4}" \
+             r"\$ ?\d[\d,.]{0,12}(?:(?! per\b| an? (?:hour|day|week)|/ ?h).){0,40}?" \
+             r"(?: (?:for|towards?|to cover) (?:(?:the|a|an|your|our) )?(?:\w{1,20} ){0,2}?(?:background|training|equipment|registration|" \
+             r"application|onboarding|processing|screening|drug (?:test|screen)|credit check|certification|starter kit|laptop|computer|" \
+             r"software|uniform|paperwork|visa)\b|" \
+             r" (?:via|through|by|using|on|with) (?:zelle|cash ?app|venmo|paypal|western union|moneygram|apple pay|google pay|wire|bitcoin|crypto)\b)"
+
 # rule, severity, pattern, also needed in the same sentence, also needed nearby, reason
 RULES = [(r, s, re.compile(p), n and re.compile(n), c and re.compile(c), w) for r, s, p, n, c, w in [
     ("gift_cards", "high",
@@ -106,7 +116,7 @@ RULES = [(r, s, re.compile(p), n and re.compile(n), c and re.compile(c), w) for 
      r"\b(?:pay|paying|send|submit|remit|requires?|required|charge|upfront|refundable)\b.{0,50}\b(?:training|registration|application|"
      r"processing|onboarding|background check|equipment|enrollment|admin(?:istrative|istration)?|starter kit) (?:fees?|deposit|costs?)\b|"
      r"\b(?:training|registration|application|processing|onboarding|background check|equipment|enrollment|starter kit) (?:fee|deposit)s? "
-     r"(?:of \$|is \$|(?:is |are )?(?:required|refundable|due|must|will be (?:refunded|reimbursed)))", None, None,
+     r"(?:of \$|is \$|(?:is |are )?(?:required|refundable|due|must|will be (?:refunded|reimbursed)))|" + PAY_AMOUNT, None, None,
      "Asks you to pay to get the job. Real employers do not charge applicants."),
     ("buy_equipment", "high",
      r"\b(?:buy|purchase|order|pay for)\b.{0,50}\b(?:equipment|laptop|computer|macbook|software|home office|office supplies|workstation)\b",
