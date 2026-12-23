@@ -39,7 +39,7 @@ LISTS = (  # (label, raw file URL, format). All pushed to on 2026-12-08. Formats
     ("openjoblists", RAW + "OpenJobLists/2027-Cybersecurity-Jobs/HEAD/data/jobs.json", "ojl"),
     ("zapply", RAW + "zapplyjobs/Internships-2027/main/README.md", "md"),  # links go through zapply.jobs, which answers 403
 )
-CYBER_ONLY = {"cyber", "openjoblists"}  # the title filter is skipped for a list that is already all security roles
+CYBER_ONLY = {"cyber", "openjoblists"}  # all security roles: a security user skips the title filter here, others do not
 # Simplify has no security category; security and IT roles sit under Software, Hardware and others.
 # Plain "risk", "compliance" and "infrastructure" pulled in finance and ML roles (live run 2026-12-08).
 TITLE = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|access management|grc|it (risk|compliance|infrastructure)|"
@@ -210,6 +210,7 @@ def place(locs, summer):
 
 def candidates(rows, days, today, label="list"):
     out, stats = [], {"rows": len(rows), "fresh": 0, "title": 0, "place": 0, "degree": 0}
+    trusted = label in CYBER_ONLY and bool(TITLE.search("cybersecurity security"))
     cut = datetime.combine(today, datetime.min.time(), timezone.utc).timestamp() - days * 86400
     for r in rows:
         if not r.get("active") or r.get("is_visible") is False or (r.get("date_posted") or 0) < cut:
@@ -217,7 +218,7 @@ def candidates(rows, days, today, label="list"):
         stats["fresh"] += 1
         title = r.get("title", "")
         t = " " + re.sub(r"[^a-z0-9+]+", " ", title.lower()) + " "
-        if (label not in CYBER_ONLY and not TITLE.search(title) and not _similar(title)) or js.wrong_level_or_field(t):
+        if (not trusted and not TITLE.search(title) and not _similar(title)) or js.wrong_level_or_field(t):
             continue
         stats["title"] += 1
         degs = {str(d).lower() for d in r.get("degrees") or []}
