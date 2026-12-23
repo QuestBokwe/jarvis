@@ -443,8 +443,7 @@ def _main(task, watch=None):
     if task == "scout":  # a new employer seen in today's links joins tomorrow's scan (2026-12-14)
         stage(task, "Adding new employers")
         try:
-            import discover
-            print(discover.report(discover.run(list(discover.saved_links()) + list(discover.list_links()), "found by a job scan")))
+            print(new_employers())
         except Exception as e:
             print(f"new employer check failed: {type(e).__name__}: {e}")
     if task == "scout" and res["status"] == "ok":
@@ -490,6 +489,13 @@ def _main(task, watch=None):
         except (Exception, SystemExit) as e:
             print(f"board hunt failed: {type(e).__name__}: {e}")
     return 0 if res["status"] == "ok" else 1
+
+
+def new_employers():
+    """Test boards seen in today's links, and those onboarding found that are still untested. -> report text"""
+    import discover
+    return discover.report(discover.run(list(discover.saved_links()) + list(discover.list_links()), "found by a job scan",
+                                        own=discover.onboard_links()))
 
 
 def _employers():
