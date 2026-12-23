@@ -212,7 +212,7 @@ def main(argv):
             print(f"Not applied: {e}")
             return 1
         print(f"Updated data/{', data/'.join(changed)}. Old copies are in data/onboard/backup-*/.")
-        print("Next: python scripts/discover.py --file data/onboard/employer-links.txt --max 120")
+        print("Next: python scripts/discover.py --file data/onboard/employer-links.txt --max 120 --by-hand")
         return 0
     lanes = load_lanes()
     if not lanes:

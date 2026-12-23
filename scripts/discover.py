@@ -8,6 +8,7 @@ website, add it", and "a lot of AI agents to search the web for job boards").
   python scripts/discover.py slices [n]          this run's search areas for the board-hunt skill (they rotate)
   python scripts/discover.py added [days]        employers added lately
   options: --max N  boards tested per run (default 40)     --dry  test, add nothing
+           --by-hand  with --file: save the employers whose careers page Jarvis can't scan to data/job-boards.md
 
 A link only counts when it is on a job system Jarvis can read. Before an employer is added, its own public
 feed is read once, and it must list a US job in the user's field (data/field.json) at the user's level. Staffing
@@ -30,8 +31,11 @@ import rejects  # noqa: E402
 import field  # noqa: E402
 
 STATE = ROOT / "data" / "discover_state.json"
+ONBOARD_LINKS = ROOT / "data" / "onboard" / "employer-links.txt"  # what onboarding found for this user
+BY_HAND = ROOT / "data" / "job-boards.md"
 MAX_TESTS = 40
 MAX_WORKDAY = 220  # each one adds about 10 slow seconds to every morning scan
+MAX_WORKDAY_OWN = 260  # the shipped list nearly fills the first 220: places for employers found for this user (2026-12-22)
 MAX_SECONDS = 420  # then stop testing and save; the rest waits for the next run
 RETRY_DAYS = {"no match": 45, "empty": 21, "error": 5, "staffing": 365}
 SLUG = r"[A-Za-z0-9][A-Za-z0-9_.%+-]{0,80}"
@@ -157,7 +161,38 @@ def file_links(path):
     for ln in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         m = re.search(r"https?://[^\s|)\]>\"']+", ln)
         if m:
-            yield re.sub(r"^[\s*#\d.|-]+", "", ln[:m.start()]).strip(" |-\t"), m[0]
+            yield re.sub(r"^\s*(?:[*#|-]+\s*)?(?:\d+[.)]\s+)?", "", ln[:m.start()]).strip(" |-\t"), m[0]
+
+
+def onboard_links():
+    """The employers onboarding found. Every scan offers them again: tested ones are skipped, the rest get their turn."""
+    return list(file_links(ONBOARD_LINKS)) if ONBOARD_LINKS.exists() else []
+
+
+def by_hand(links):
+    """[(company, url)]: employers Jarvis can't scan at all, each once."""
+    links = [(c, u) for c, u in links if c and re.match(r"https?://", u or "")]
+    done = {jobkey.norm_company(c) for c, u in links if parse(u)}
+    done |= {jobkey.norm_company(e["company"]) for e in _read(watchlist_file(), {"employers": []})["employers"]}  # scanned already
+    out = []
+    for company, url in links:
+        name = jobkey.norm_company(company)
+        if name not in done and not rejects.banned(company, url):
+            done.add(name)
+            out.append((company, url))
+    return out
+
+
+def save_by_hand(rows, today=None):
+    """Add them to data/job-boards.md, the list the user checks by hand. -> how many were new."""
+    old = BY_HAND.read_text(encoding="utf-8") if BY_HAND.exists() else "# Job boards to check by hand\n\n"
+    new = [(c, u) for c, u in rows if f"| {u} |" not in old]
+    if new:
+        BY_HAND.parent.mkdir(parents=True, exist_ok=True)
+        BY_HAND.write_text(old.rstrip("\n") + ("\n\n" if "\n- " not in old else "\n") + "".join(
+            f"- {today or date.today()} | {c.replace('|', '/')} | {u} | employer careers page | open it and search by hand\n"
+            for c, u in new), encoding="utf-8")
+    return len(new)
 
 
 # ---------- the watchlist ----------
@@ -195,16 +230,19 @@ def test_board(e, fetch=None):
     return ("ok", len(fit), fit[0]["role"]) if fit else ("no match", 0, "")
 
 
-def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None):
-    """-> {"added": [...], "seen": n, "known": n, "waiting": n, "tested": n, "left out": {verdict: n}}"""
+def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None, own=()):
+    """own: links found for this user (onboarding, an agent, the user), which may use the extra Workday places.
+    -> {"added": [...], "seen": n, "known": n, "waiting": n, "tested": n, "left out": {verdict: n}, "no room": [company]}"""
     import watchlist
     today, t0 = today or date.today(), time.monotonic()
     wl = json.loads(watchlist.FILE.read_text(encoding="utf-8"))
     have = {key(e) for e in wl["employers"]}
     names = {(jobkey.norm_company(e["company"]), e["ats"]) for e in wl["employers"]}
     state = _read(STATE, {})
-    found, out = {}, {"added": [], "seen": 0, "known": 0, "waiting": 0, "tested": 0, "left out": {}}
-    for company, url in links:
+    found, out = {}, {"added": [], "seen": 0, "known": 0, "waiting": 0, "tested": 0, "left out": {}, "no room": []}
+    own = list(own)
+    mine = {key(e) for e in (parse(url) for _, url in own) if e}
+    for company, url in own + list(links):
         e = parse(url)
         if not e or rejects.banned(company or e.get("slug"), url):
             continue
@@ -227,7 +265,10 @@ def run(links, why, limit=MAX_TESTS, dry=False, fetch=None, today=None):
         if old and today < date.fromisoformat(old["date"]) + timedelta(days=RETRY_DAYS.get(old["verdict"], 30)):
             out["known"] += 1
             continue
-        if len(todo) >= limit or (e["ats"] == "workday" and workday >= MAX_WORKDAY):
+        if e["ats"] == "workday" and workday >= (MAX_WORKDAY_OWN if k in mine else MAX_WORKDAY):
+            out["no room"].append(company)  # not "next time": nothing frees a place
+            continue
+        if len(todo) >= limit:
             out["waiting"] += 1
             continue
         verdict, n, example = ("staffing", 0, "") if STAFFING.search(company) else (None, 0, "")
@@ -279,6 +320,9 @@ def report(out, dry=False):
              + (f", {out['waiting']} left for next time" if out["waiting"] else "") + "."]
     if out["left out"]:
         lines.append("Left out: " + ", ".join(f"{n} {k}" for k, n in sorted(out["left out"].items())))
+    if out["no room"]:
+        lines.append(f"The Workday list is full, so {plural(len(out['no room']), 'employer')} did not fit: {', '.join(out['no room'][:15])}"
+                     + (" and others" if len(out["no room"]) > 15 else "") + ". Check their careers pages by hand.")
     lines += [f"+ {a['company']} ({a['ats']}): {plural(a['n'], 'fitting job')}, like \"{a['example'][:70]}\"" for a in out["added"]]
     return "\n".join(lines)
 
@@ -333,7 +377,7 @@ def main(argv):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     argv = list(argv)
     limit, path = int(_opt(argv, "--max", MAX_TESTS)), _opt(argv, "--file", None)
-    dry = "--dry" in argv
+    dry, hand = "--dry" in argv, "--by-hand" in argv
     cmd = next((a for a in argv if not a.startswith("--")), "")
     if cmd == "check":
         import watchlist
@@ -354,9 +398,16 @@ def main(argv):
         if not Path(path).exists():
             print(f"No such file: {path}")
             return 1
-        print(report(run(list(file_links(path)), "found by a web search agent", limit, dry), dry))
+        links = list(file_links(path))
+        print(report(run([], "found by a web search agent", limit, dry, own=links), dry))
+        rows = by_hand(links) if hand else []
+        if rows:
+            if not dry:
+                save_by_hand(rows)
+            print(f"{plural(len(rows), 'employer')} only have a careers page Jarvis can't scan. Listed in data/job-boards.md to check by hand: "
+                  + ", ".join(c for c, _ in rows))
     else:
-        print(report(run(list(saved_links()) + list(list_links()), "found by a job scan", limit, dry), dry))
+        print(report(run(list(saved_links()) + list(list_links()), "found by a job scan", limit, dry, own=onboard_links()), dry))
     return 0
 
 
