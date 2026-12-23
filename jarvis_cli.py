@@ -187,6 +187,9 @@ def c_find(a):
     if left:  # a long scan for someone else's jobs, with someone else's name on the resumes
         lib("notify").tell("jarvis find did not start. Fix this first:\n" + "\n".join(f"- {x}" for x in left))
         return 1
+    untrusted = lib("preflight").trust_problem()
+    if untrusted:  # a warning only: the scan itself needs no Claude, and the check could be wrong one day
+        out(f"WARNING: {untrusted}")
     if rt.auto_agents():
         out(f"Memory auto mode: up to {rt.agents()} agents, more or fewer as free memory changes.")
     else:
