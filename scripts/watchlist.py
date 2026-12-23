@@ -350,7 +350,29 @@ ABROAD = re.compile(r"buenos aires|eindhoven|amsterdam|canada|united kingdom|\bu
                     r"australia|japan|brazil|mexico|france|spain|portugal|emea|apac|london|toronto|dublin|berlin"
                     r"|china|\bprc\b|shanghai|beijing|shenzhen|taiwan|taipei|korea|seoul|hong kong|vietnam|philippines|"
                     r"malaysia|costa rica|argentina|colombia|chile|romania|czech|hungary|italy|sweden|switzerland|belgium|"
-                    r"denmark|norway|finland|austria|egypt|south africa|uae|dubai|saudi|turkey|new zealand", re.I)  # China etc. added 2026-12-08
+                    r"denmark|norway|finland|austria|egypt|south africa|uae|dubai|saudi|turkey|new zealand|"  # China etc. added 2026-12-08
+                    r"\b(pakistan|karachi|lahore|islamabad|peru|lima|nigeria|lagos|kenya|nairobi|ghana|ethiopia|uganda|rwanda|tanzania|"
+                    r"morocco|tunisia|bangladesh|dhaka|sri lanka|nepal|indonesia|jakarta|thailand|bangkok|cambodia|manila|"
+                    r"bangalore|bengaluru|hyderabad|mumbai|new delhi|chennai|pune|ukraine|kyiv|greece|serbia|bulgaria|croatia|lithuania|latvia|"
+                    r"estonia|slovakia|slovenia|iceland|luxembourg|malta|cyprus|armenia|kazakhstan|qatar|kuwait|bahrain|oman|iraq|"
+                    r"united arab emirates|ecuador|uruguay|venezuela|bolivia|paraguay|guatemala|honduras|el salvador|nicaragua|"
+                    r"dominican republic|jamaica|latam)\b", re.I)  # 2026-12-22: remote jobs in Pakistan passed
+US_WORD = re.compile(r"united states|\bus\b|\busa\b|americas|north america", re.I)
+_CODES = set(field.STATE_ABBR.values())
+US_NAME = re.compile(r"\b(" + "|".join(field.STATE_ABBR) + r")\b", re.I)
+# A country code that is also a state code proves nothing next to its own country: "Berlin, DE", "Bangalore, IN".
+OWN_CODE = {"DE": r"germany|berlin", "IN": r"\bindia\b|bangalore|bengaluru|hyderabad|mumbai|delhi|chennai|pune", "CA": r"canada|toronto",
+            "IL": r"israel", "CO": r"colombia", "AR": r"argentina|buenos aires", "ID": r"indonesia|jakarta", "MA": r"morocco",
+            "TN": r"tunisia", "MT": r"malta"}
+
+
+def abroad(loc):
+    """Outside the US. A foreign-sounding town with its state is in the US: Dublin, OH and Albuquerque, New Mexico."""
+    loc = loc or ""
+    if not ABROAD.search(loc) or US_WORD.search(loc) or US_NAME.search(loc):
+        return False
+    return not any(c in _CODES and not re.search(OWN_CODE.get(c, r"(?!x)x"), loc, re.I)
+                   for c in re.findall(r",\s*([A-Z]{2})\b", loc))
 
 
 def local_ok(c):
@@ -361,7 +383,7 @@ def local_ok(c):
         return True
     loc = re.sub(r"\bUNAVAILABLE\b,?\s*", "", c.get("location", "")).strip(" ,;")  # iCIMS placeholder
     c["location"] = loc
-    if ABROAD.search(loc) and not re.search(r"united states|\bus\b|\busa\b|americas|north america", loc, re.I):
+    if abroad(loc):
         return False
     if c["work_mode"] == "remote" or LOCAL.search(loc):
         return True

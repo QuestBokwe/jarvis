@@ -48,7 +48,7 @@ TITLE = field.regex("field_terms", r"\b(security|cyber\w*|soc|iam|identity|acces
 US_STATE = re.compile(r",\s*(A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|"
                       r"S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b")
 ABROAD = re.compile(r"canada|\buk\b|united kingdom|germany|france|\bindia\b|netherlands|ireland|israel|singapore|"
-                    r"china|japan|poland|mexico|brazil|australia|spain|austria|switzerland|\bqc\b|\bon\b,", re.I)
+                    r"china|japan|poland|(?<!new )mexico|brazil|australia|spain|austria|switzerland|\bqc\b|\bon\b,", re.I)
 LOCAL = re.compile(field.local_pattern(), re.I)
 
 

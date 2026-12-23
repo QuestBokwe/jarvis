@@ -117,6 +117,18 @@ DEFAULT_HOME = NOWHERE
 DEFAULT_SEARCH = "United States"
 
 
+def _place(t):
+    """One local term -> regex text. A town or county named like a state is not that state: "delaware" (the Ohio county)
+    is not "Wilmington, Delaware" (2026-12-22). New York keeps both: the city's jobs often name only the state."""
+    if t.strip().lower() in {s.lower() for s in STATE_ABBR} - {"new york"}:
+        return rf"(?<!, )(?<!,)\b{_term(t)}\b(?!,?\s*(?:united states|usa?)\b)"
+    return _term(t)
+
+
+def place_pattern(terms):
+    return r"\b(" + "|".join(_place(t) for t in terms) + r")\b"
+
+
 def local_pattern(cfg=None):
     """Places near the user, as regex text (no 'remote')."""
     cfg = load() if cfg is None else cfg
@@ -124,7 +136,7 @@ def local_pattern(cfg=None):
     state = cfg.get("home_state")
     if not terms and not state:
         return DEFAULT_LOCAL
-    parts = [_term(t) for t in terms]
+    parts = [_place(t) for t in terms if t.strip().lower() != (state or "").lower()]
     if state:
         parts += [_term(state), r"\b" + STATE_ABBR[state].lower() + r"\b"]
     return "|".join(parts)

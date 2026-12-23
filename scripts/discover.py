@@ -191,7 +191,7 @@ def test_board(e, fetch=None):
     if not jobs:
         return "empty", 0, ""
     fit = [j for j in jobs if (WANTED.search(j["role"]) or titles_similar(j["role"])) and not js.wrong_level_or_field(" " + j["role"].lower() + " ")
-           and not (wl.ABROAD.search(j.get("location", "")) and not re.search(r"united states|\bus\b|\busa\b", j["location"], re.I))]
+           and not wl.abroad(j.get("location", ""))]
     return ("ok", len(fit), fit[0]["role"]) if fit else ("no match", 0, "")
 
 

@@ -323,7 +323,7 @@ def score(facts, profile=None, text=None):
     near = field.load().get("local_terms") or []
     if mode == "remote":
         parts.append(("location_fit", W["location_fit"], "fully remote"))
-    elif any(h and h in loc for h in home) or (near and re.search(field.terms_pattern(near), loc)):
+    elif any(h and h in loc for h in home) or (near and re.search(field.place_pattern(near), loc)):
         parts.append(("location_fit", W["location_fit"], f"{mode or 'on site'} in a profile location"))
     elif loc or mode:
         parts.append(("location_fit", round(W["location_fit"] * 0.3),

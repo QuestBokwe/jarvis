@@ -57,7 +57,7 @@ def why_not(c, today_age=None):
         return "old"
     if re.search(r"\b20(1\d|2[0-6])\b", role) and not re.search(r"\b202[7-9]\b", role):
         return "old"
-    if wl.ABROAD.search(loc) and not re.search(r"united states|\bus\b|\busa\b|americas|north america", loc, re.I) or pf.CANADA.search(loc):
+    if wl.abroad(loc) or pf.CANADA.search(loc):
         return "abroad"
     if c.get("work_mode") == "remote" or wl.LOCAL.search(loc) or c.get("_multi"):
         return ""
