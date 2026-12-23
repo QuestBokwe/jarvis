@@ -119,7 +119,9 @@ def main(argv):
     pf.main([str(base)])
     res = [json.loads(ln) for ln in base.with_suffix(".scored.jsonl").read_text(encoding="utf-8").splitlines()]
     for r in sorted((r for r in res if (r.get("score") or 0) >= 60), key=lambda r: -r["score"]):
-        print(f"{r['score']} {r['result'][:10]} | {r['company']} | {r['role']} | {(r.get('facts') or {}).get('location', '')[:40]} | {r.get('posted_date')} | {r['employer_url']}")
+        result = {"scored_no_sections": "scored (no sections)"}.get(r["result"], r["result"])
+        print(f"{r['score']} {result} | {r['company']} | {r['role']} | {(r.get('facts') or {}).get('location', '')[:40]} | {r.get('posted_date')} | {r['employer_url']}")
+    print("Next: jarvis find (full search and packets) or jarvis onboard (tune titles and area first).")
     return 0
 
 

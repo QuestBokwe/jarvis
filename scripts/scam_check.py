@@ -80,7 +80,7 @@ SEND = r"\b(?:send|provide|submit|share|give|text|e-?mail|reply with|forward|upl
 
 # "Send $50 for the background check": the reader is told to pay an amount for part of being hired, or over a payment app
 # (2026-12-22: scored 0). "Acme will pay $75 for training" and "pay $25 per hour" are not that.
-PAY_AMOUNT = r"(?:^\s*|, |\b(?:please|kindly|simply|just|you|you'll|you will|you to|must|should|need to|have to|required to|then|first) )" \
+PAY_AMOUNT = r"(?:(?:^|[.!?\n])\s*|, |\b(?:please|kindly|simply|just|you|you'll|you will|you to|must|should|need to|have to|required to|then|first) )" \
              r"(?:send|pay|wire|transfer|remit|submit) (?:(?:me|us|a|an|the|of|only|just|your|refundable|initial|small) ){0,4}" \
              r"\$ ?\d[\d,.]{0,12}(?:(?! per\b| an? (?:hour|day|week)|/ ?h).){0,40}?" \
              r"(?: (?:for|towards?|to cover) (?:(?:the|a|an|your|our) )?(?:\w{1,20} ){0,2}?(?:background|training|equipment|registration|" \
