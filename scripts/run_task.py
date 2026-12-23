@@ -202,7 +202,8 @@ def finish_packets(res, secs, turns, task):
                    "what it prints. ".format(n=n) if auto_agents() else "Run up to {n} at once. ".format(n=n))
                if n > 1 else "")
         prompt = ("Use the job-scout skill, step 8 only: build the application packet for each of these tracker ids, "
-                  f"which scored 70+ and have none: {', '.join(left)}. {how}Set each to prepared once its PDF builds. "
+                  f"which scored 70+ and have none: {', '.join(left)}. {how}Once its PDF builds, do tailor-application step 5b "
+                  "for each: one fresh reviewer agent per packet, one at a time. Then set it to prepared. "
                   f"Then update data/scout-{TODAY}.md in place if it exists (one page). Never submit anything.")
         more = jarvis_run.run(prompt, source=f"scheduled:{task}-packets", max_turns=turns, timeout=int(room))
         used += more["duration_s"]
@@ -330,7 +331,8 @@ def team_words(n=None, auto=None):
     n = agents() if n is None else n
     auto = auto_agents() if auto is None else auto
     if n == 1:
-        return "Solo mode: 1 agent, you do every step yourself."
+        return ("Solo mode: do every step yourself, with one exception. Each packet's second opinion (tailor-application "
+                "step 5b) needs a fresh reviewer agent: start one at a time.")
     if auto:
         return (f"Team mode with {n} agents, memory auto mode on: check `python scripts/team.py room` before "
                 "every launch and start at most what it prints.")
