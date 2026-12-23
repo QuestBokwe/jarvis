@@ -76,6 +76,13 @@ class SettingsFiles(unittest.TestCase):
         for command in matchers.values():
             self.assertEqual(self.matchers("settings.json"), [("mcp__.*", command)])
 
+    def test_main_model_is_the_newest_opus(self):
+        """With no model set, Claude Code fell back to an older Opus (2026-12-22). The short name follows new
+        releases; a full id (claude-opus-X-Y) would go stale. JARVIS_MODEL still overrides unattended runs."""
+        cfg = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg.get("model"), "opus")
+        self.assertNotIn("model", json.loads((ROOT / ".claude" / "unattended.json").read_text(encoding="utf-8")))
+
     def test_secrets_are_denied(self):
         deny = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"]["deny"]
         for path in (".env", ".env.*", ".browser-profile/**", "backups/**"):
