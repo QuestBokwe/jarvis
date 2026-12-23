@@ -112,7 +112,7 @@ ALIASES = {"azure ad": "entra", "azure active directory": "entra", "bachelor": "
            # system; Excel is Microsoft Office. Only the "1 or more" wording, never a deeper OS claim.
            "general purpose languages": "python", "general purpose language": "python",
            "1 or more operating systems": "linux", "one or more operating systems": "linux",
-           "microsoft office": "microsoft excel", "ms office": "microsoft excel"}
+           "microsoft office": "excel", "ms office": "excel"}
 EXAMPLE_MARK = re.compile(r"\(|\b(?:like|such as|including|e\.g\.?|for example|one or more of|any of|one of)\b:?|:", re.I)
 
 
@@ -154,9 +154,18 @@ def skill_match(skill, text):
     return _phrase_match(skill, text)
 
 
+# A maker or country in front of a name that is clear without it: US GAAP is GAAP, Microsoft Excel is Excel (2026-12-22).
+# Only names that mean nothing else alone, so not Microsoft Access or Word.
+SAME_NAME = re.compile(r"\b(?:(?:microsoft|ms) (?=(?:excel|powerpoint|power bi|sharepoint|outlook)\b)|u\.?s\.? (?=gaap\b))")
+ADVANCED_EXCEL = re.compile(r"\badvanced (?=excel\b)")
+EXCEL_DEPTH = re.compile(r"\b(pivot ?tables?|[xvh]lookups?|index[ /-]match|power (query|pivot)|vba|macros?)\b")
+
+
 def _phrase_match(skill, text):
     s = re.sub(r"[()/,]", " ", skill.lower()).strip()
-    s = re.sub(r"\s+", " ", s)
+    s = SAME_NAME.sub("", re.sub(r"\s+", " ", s))
+    if EXCEL_DEPTH.search(text):  # "advanced" is a claim of its own: the resume must show it
+        s = ADVANCED_EXCEL.sub("", s)
     for k, v in ALIASES.items():
         if has(s, k):
             if has(text, v):
@@ -169,8 +178,10 @@ def _phrase_match(skill, text):
 
 
 def _forms(w):
-    """networking -> network, analysts -> analyst. Only strips, never adds meaning."""
+    """networking -> network, analysts -> analyst, and one or many: entry -> entries. Never adds meaning."""
     out = [w]
+    if w.isalpha() and len(w) >= 4 and not w.endswith("s"):
+        out.append(w[:-1] + "ies" if re.search(r"[^aeiou]y$", w) else w + "s")
     for suf in ("ing", "s", "ed"):
         if w.endswith(suf) and len(w) - len(suf) >= 4:
             out.append(w[: -len(suf)])
