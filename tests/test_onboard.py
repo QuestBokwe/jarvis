@@ -122,6 +122,28 @@ def test_merge_votes_filters_and_applies(tmp_path):
         om.apply({**p, "target_roles": [], "target_jobs": []}, data=data)
 
 
+@pytest.mark.parametrize("kind,key,core_lane,next_lane", [
+    ("job", "target_jobs", "job-titles", "intern-titles"),
+    ("intern", "target_roles", "intern-titles", "job-titles"),
+])
+def test_core_titles_are_not_pushed_out_by_other_lanes(tmp_path, kind, key, core_lane, next_lane):
+    """2026-12-23: lane files load alphabetically, so adjacent titles filled every slot before the core ones."""
+    core = ["Data Analyst", "Financial Analyst", "Business Analyst"]
+    cap = om.CAPS[key]
+    lane(tmp_path, "adjacent-titles", {"titles": [{"title": f"Adjacent {i}", "kind": kind} for i in range(cap)]})
+    lane(tmp_path, next_lane, {"titles": [{"title": f"Next {i}", "kind": kind} for i in range(10)]})
+    lane(tmp_path, core_lane, {"titles": [{"title": t, "kind": kind} for t in core]})
+    got = om.merge(om.load_lanes(tmp_path))[key]
+    assert got == core + [f"Next {i}" for i in range(10)] + [f"Adjacent {i}" for i in range(cap - 13)]
+
+
+def test_more_votes_still_beat_a_core_lane(tmp_path):
+    lane(tmp_path, "adjacent-titles", {"titles": [{"title": "Two Votes", "kind": "job"}]})
+    lane(tmp_path, "job-titles", {"titles": [{"title": "Data Analyst", "kind": "job"}]})
+    lane(tmp_path, "skills", {"titles": [{"title": "Two Votes", "kind": "job"}]})
+    assert om.merge(om.load_lanes(tmp_path))["target_jobs"] == ["Two Votes", "Data Analyst"]
+
+
 def test_picks_the_newest_resume_in_the_folder(tmp_path):
     import os
     (tmp_path / "README.md").write_text("instructions", encoding="utf-8")

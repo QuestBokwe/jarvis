@@ -27,6 +27,8 @@ DATA = ROOT / "data"
 ONBOARD = DATA / "onboard"
 LANES = ONBOARD / "lanes"
 TITLE_LANES = {"job-titles", "intern-titles", "adjacent-titles"}
+TITLE_ORDER = {"job": {"job-titles": 0, "intern-titles": 1, "adjacent-titles": 2},
+               "intern": {"intern-titles": 0, "job-titles": 1, "adjacent-titles": 2}}
 CAPS = {"target_roles": 20, "target_jobs": 15, "field_terms": 30, "related_terms": 30, "wrong_terms": 40,
         "track_words": 20, "board_searches": 6, "local_terms": 12, "discovery_areas": 30, "aliases": 10, "employers": 400}
 TERM_KEYS = ("field_terms", "related_terms", "wrong_terms", "track_words", "board_searches", "local_terms", "discovery_areas")
@@ -113,7 +115,10 @@ def merge(lanes, lvl=None):
                 notes.append(f"{lane}: {clean(n, 400)}")
 
     def pick(kind, cap):
-        ok = [k for k, n in titles[kind].most_common() if n >= 2 or lanes_for[k] & TITLE_LANES]
+        # Equal votes: the lane for this kind goes first, or adjacent titles fill the cap (files load alphabetically)
+        order = TITLE_ORDER[kind]
+        ok = [k for k, n in titles[kind].items() if n >= 2 or lanes_for[k] & TITLE_LANES]
+        ok.sort(key=lambda k: (-titles[kind][k], min(order.get(lane, len(order)) for lane in lanes_for[k])))
         return [named[k] for k in ok[:cap]]
 
     roles, jobs = pick("intern", CAPS["target_roles"]), pick("job", CAPS["target_jobs"])

@@ -8,7 +8,6 @@ Exit code 1 if any FAIL. WARN means it works but you should look.
 import importlib.util
 import json
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -50,6 +49,19 @@ def trust_problem() -> str:
         return "" if any(v.get("hasTrustDialogAccepted") is True for v in mine) else fix
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return fix
+
+
+def null_keys(d) -> list:
+    """Names of the settings that are still null, nested ones too. Keys starting with _ are notes."""
+    out = []
+    for k, v in d.items():
+        if k.startswith("_"):
+            continue
+        if v is None:
+            out.append(k)
+        elif isinstance(v, dict):
+            out += null_keys(v)
+    return out
 
 
 def run_checks():
@@ -118,10 +130,13 @@ def run_checks():
             r.append(("FAIL", "data folder", repr(e)))
 
     try:
-        prof = (ROOT / "data" / "profile.json").read_text()
-        nulls = len(re.findall(r'": null', prof))
+        nulls = null_keys(json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8")))
         if nulls:
-            r.append(("WARN", "profile.json", f"{nulls} answer{'s' if nulls != 1 else ''} still null. Packets will mark those questions OWNER TO ANSWER."))
+            r.append(("WARN", "profile.json", f"{len(nulls)} answer{'s' if len(nulls) != 1 else ''} still null "
+                                              f"({', '.join(nulls[:5])}{', ...' if len(nulls) > 5 else ''}). "
+                                              "Packets will mark those questions OWNER TO ANSWER."))
+    except ValueError:
+        r.append(("WARN", "profile.json", "unreadable: not valid JSON"))
     except Exception:
         r.append(("WARN", "profile.json", "missing"))
     import field

@@ -83,6 +83,8 @@ SCAMS = [
     ("upfront_fee", "Send $50 via Zelle to begin."),
     ("upfront_fee", "To secure your slot you will need to pay us $1,250.00 through Cash App."),
     ("upfront_fee", "Pay a $30 deposit for your laptop."),
+    ("upfront_fee", "Congratulations! Send $50 for the background check."),
+    ("upfront_fee", "<b>Congratulations!</b>Send $50 for the background check."),  # no space left once the tags are gone
     ("buy_equipment", "You need to buy equipment from our approved vendor."),
     ("sensitive_info", "Send your SSN before the interview."),
     ("sensitive_info", "You have been selected. Provide your bank account and routing number."),
@@ -104,6 +106,11 @@ def test_scam_phrases(rule, text):
     f = next(f for f in res["flags"] if f["rule"] == rule)
     assert (f["line_no"], f["quote"]) == (3, text)
     assert res["band"] != "low"
+
+
+def test_fee_in_a_sentence_on_the_next_line():
+    text = "You passed the screen.\nSend $75 via Zelle for onboarding."
+    assert [f["quote"] for f in sc.check(text)["flags"] if f["rule"] == "upfront_fee"] == [text]
 
 
 def test_full_check_scam_is_high_with_every_field():

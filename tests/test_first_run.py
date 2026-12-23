@@ -107,9 +107,26 @@ def test_check_counts_open_answers_in_plain_english(tmp_path, monkeypatch):
     (tmp_path / "data").mkdir()
     monkeypatch.setattr(preflight, "ROOT", tmp_path)
     monkeypatch.setattr(preflight, "_hook", lambda payload: 0)
-    for answers, want in (({"a": None}, "1 answer still null."), ({"a": None, "b": None}, "2 answers still null.")):
+    tail = " Packets will mark those questions OWNER TO ANSWER."
+    for answers, want in (
+            ({"salary_floor_usd": None, "_note": None, "_old": {"x": None}}, "1 answer still null (salary_floor_usd)." + tail),
+            ({"a": None, "knockout_answers": {"gpa": None, "_note": None, "ok": "yes"}}, "2 answers still null (a, gpa)." + tail),
+            ({k: None for k in "abcde"}, "5 answers still null (a, b, c, d, e)." + tail),
+            ({k: None for k in "abcdef"}, "6 answers still null (a, b, c, d, e, ...)." + tail)):
         (tmp_path / "data" / "profile.json").write_text(json.dumps(answers), encoding="utf-8")
-        assert any(d.startswith(want) for _, name, d in preflight.run_checks() if name == "profile.json"), want
+        assert want in [d for _, name, d in preflight.run_checks() if name == "profile.json"], want
+
+
+def test_check_tells_a_missing_profile_from_a_broken_one(tmp_path, monkeypatch):
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr(preflight, "ROOT", tmp_path)
+    monkeypatch.setattr(preflight, "_hook", lambda payload: 0)
+
+    def said():
+        return [(lv, d) for lv, name, d in preflight.run_checks() if name == "profile.json"]
+    assert ("WARN", "missing") in said()
+    (tmp_path / "data" / "profile.json").write_text("{not json", encoding="utf-8")
+    assert ("WARN", "unreadable: not valid JSON") in said()
 
 
 # ---------- boards down ----------
