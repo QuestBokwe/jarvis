@@ -220,7 +220,10 @@ def ask_agents(rt, ask=input, tty=None):
 
 
 def c_brief(a):
-    return script("run_task", "brief") if need_data() else 1
+    if not need_data():
+        return 1
+    out("Writing your brief with Claude. This takes a minute or two...")
+    return script("run_task", "brief")
 
 
 def c_add_board(a):

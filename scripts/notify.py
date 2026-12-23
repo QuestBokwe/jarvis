@@ -7,6 +7,7 @@ Read it with --show, or ask Claude (Remote Control or the terminal) "what's new?
   python scripts/notify.py --show          # print the newest entries
 """
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTBOX = ROOT / "data" / "notifications.md"
 MAX_CHARS = 200_000  # older entries fall off the bottom
 HEADER = "# Jarvis notifications (newest first)\n\n"
+ENTRY = re.compile(r"\n## (?=\d{4}-\d\d-\d\d \d\d:\d\d\n)")  # only a time stamp starts an entry: reports have headings of their own
 
 
 def env(key):
@@ -51,7 +53,7 @@ def latest(n=5):
     except OSError:
         return []
     out = []
-    for chunk in body.split("\n## ")[:n]:
+    for chunk in ENTRY.split(body)[:n]:
         stamp, _, text = chunk.removeprefix("## ").partition("\n")
         out.append((stamp.strip(), text.strip()))
     return [o for o in out if o[0]]
