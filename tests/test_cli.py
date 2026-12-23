@@ -87,3 +87,13 @@ def test_find_free_runs_only_the_board_scan(monkeypatch, tmp_path):
     cli.main(["find", "--free", "--workday"])
     cli.main(["find"])
     assert calls == [("deep_scan", ("--workday",)), ("run_task", ("scout",))]
+
+
+def test_no_crash_before_setup_or_on_a_bad_number(tmp_path, monkeypatch, capsys):
+    """2026-12-22: `practice` before setup and `due abc` ended in a traceback, and `run-due` filed "drill failed"."""
+    assert cli.main(["due", "abc"]) == 2 and "jarvis due 14" in capsys.readouterr().out
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setattr(cli, "script", lambda *a: (_ for _ in ()).throw(AssertionError("must not run")))
+    monkeypatch.setattr(cli.lib("drill"), "BANK", tmp_path / "none.json")
+    for cmd in ("practice", "run-due"):
+        assert cli.main([cmd]) == 1 and "jarvis setup" in capsys.readouterr().out, cmd

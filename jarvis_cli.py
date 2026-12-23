@@ -292,6 +292,9 @@ def c_job(a):
 
 
 def c_due(a):
+    if a and not (a[0].isascii() and a[0].isdigit() and int(a[0]) <= 3650):
+        out("Usage: jarvis due [days], a whole number. Example: jarvis due 14")
+        return 2
     return script("tracker", "due", *(a[:1] or ["7"])) if need_data() else 1
 
 
@@ -377,6 +380,8 @@ def c_note(a):
 
 
 def c_practice(a):
+    if not need_data():
+        return 1
     drill = lib("drill")
     sub = (a[:1] or [""])[0].lower()
     if sub in ("got", "miss"):
@@ -391,7 +396,7 @@ def c_practice(a):
 
 
 def c_run_due(a):
-    return script("daily", "run")
+    return script("daily", "run") if need_data() else 1
 
 
 def c_schedule(a):
