@@ -15,6 +15,6 @@ These commands need care inside Claude:
 - **chat**: you are already in the chat; just answer the message.
 - **brief**: use the brief skill here.
 - **applied, skip, outcome, undo**: these change the tracker. Run them as asked; they only record what the user did.
-- **setup --force**: overwrites the setup in data/: confirm with the user first.
+- **setup --force**: overwrites the resume in data/, and the whole profile when the resume is someone else's: confirm with the user first.
 
 Never add options the user did not ask for. If a command fails, show the error and the fix it prints.

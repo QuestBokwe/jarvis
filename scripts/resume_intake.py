@@ -7,7 +7,8 @@
 - Copies the sample files from examples/data into data/ (never overwrites).
 - Writes the resume text to data/onboard/resume.txt for the onboard agents.
 - Writes data/master_resume.md from it, unless one exists (--force replaces it; the old one is kept as
-  master_resume.bak.md). Edit master_resume.md afterwards: every tailored resume is built only from it.
+  master_resume.bak.md). With --force, someone else's resume also starts a new profile, and your own updates the
+  contact details in it. Edit master_resume.md afterwards: every tailored resume is built only from it.
 Nothing leaves this PC.
 """
 import json
@@ -140,9 +141,43 @@ def new_profile(sample, text):
     return p
 
 
+PERSONAL = ("profile.json", "field.json", "title_aliases.json", "answers.json")  # one person's setup and answers
+
+
+def same_person(a, b):
+    """First and last name agree, so a middle initial is no new person."""
+    a, b = a.lower().split(), b.lower().split()
+    return bool(a and b) and (a[0], a[-1]) == (b[0], b[-1])
+
+
+def refresh_profile(data, text):
+    """--force on an existing setup (2026-12-22: a second person's packets would have carried the first one's name).
+    The same person keeps their answers and gets the resume's contact details. Someone else starts over; the old
+    files are kept as .bak.json. -> the name that was replaced, or ''"""
+    path = data / "profile.json"
+    try:
+        prof = json.loads(path.read_text(encoding="utf-8"))
+        old = prof.get("name") or ASK
+    except (OSError, ValueError, AttributeError):
+        return ""
+    found = contact(text)
+    new = found.pop("name")
+    if new and old != ASK and not same_person(new, old):
+        for name in PERSONAL:
+            if (data / name).exists():
+                (data / name).replace(data / name.replace(".json", ".bak.json"))
+        return old
+    if new:
+        prof["name"] = new
+    prof["contact"] = (prof.get("contact") or {}) | {k: v for k, v in found.items() if v}
+    path.write_text(json.dumps(prof, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return ""
+
+
 def intake(path, force=False, data=None):
     data = Path(data or DATA)
     text = read_resume(path)
+    replaced = refresh_profile(data, text) if force else ""
     copied = seed(data=data)
     (data / "onboard").mkdir(parents=True, exist_ok=True)
     (data / "onboard" / "resume.txt").write_text(text, encoding="utf-8")
@@ -163,7 +198,7 @@ def intake(path, force=False, data=None):
         name = made["name"]
     else:
         name = None
-    return {"words": len(text.split()), "copied": copied, "master_written": wrote, "name": name}
+    return {"words": len(text.split()), "copied": copied, "master_written": wrote, "name": name, "replaced": replaced}
 
 
 def main(argv):
@@ -187,6 +222,9 @@ def main(argv):
     print(f"Read {res['words']} words into data/onboard/resume.txt.")
     print("Wrote data/master_resume.md: check it, every tailored resume uses only what is in it."
           if res["master_written"] else "Kept the existing data/master_resume.md (use --force to replace it).")
+    if res["replaced"]:
+        print(f"This resume is not {res['replaced']}'s, so the profile, job settings and form answers start over. The old "
+              "ones are in data/ as .bak.json files. Tracked jobs, notes and data/memory/ were kept: check them.")
     if res["copied"]:
         print(f"Sample files added to data/: {', '.join(res['copied'])}")
     if res["name"]:

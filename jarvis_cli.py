@@ -19,7 +19,7 @@ SCRIPTS = ROOT / "scripts"
 GROUPS = [
     ("Start here", [
         ("setup [resume file]", "Read your resume and set Jarvis up",
-         "Reads the resume in my-resume/ (or the file you give) and creates data/.\n--force: start over (replaces your setup)."),
+         "Reads the resume in my-resume/ (or the file you give) and creates data/.\n--force: use a new resume. Someone else's resume also starts a new profile (the old files are kept as .bak)."),
         ("onboard", "Tune Jarvis to your resume (Claude)",
          "13 research agents find the job titles, skills, boards and employers that fit you."),
         ("skills", "Find skills you forgot to list (Claude)",
