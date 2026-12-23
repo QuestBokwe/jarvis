@@ -159,3 +159,13 @@ def test_onboarding_agents_cannot_save_web_pages():
     assert set(tools) == {"Read", "Write", "WebSearch", "WebFetch"}
     assert "subagent_type onboard-researcher" in (root / "skills/onboard/SKILL.md").read_text(encoding="utf-8")
     assert "Never save a web page" in (root / "skills/onboard/lane-brief.md").read_text(encoding="utf-8")
+
+
+def test_intern_wildcard_is_about_internships_only():
+    """2026-12-22: onboarding blocked "intern*", and "Senior Accountant, International" and "Internal Audit" jobs vanished."""
+    rx = re.compile(field.terms_pattern(["intern*", "junior"]), re.I)
+    for title in ("Accounting Intern", "Interns, Finance", "Internship: Accounting", "Summer Internships"):
+        assert rx.search(title), title
+    for title in ("Senior Accountant, International", "Internal Audit Accountant", "Internal Controls Analyst", "Internet Support"):
+        assert not rx.search(title), title
+    assert re.search(field.terms_pattern(["nurs*"]), "nursing assistant")  # other wildcards are unchanged

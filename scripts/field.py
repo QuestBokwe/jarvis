@@ -80,6 +80,8 @@ def problems(cfg):
 
 def _term(t):
     """One term -> regex text. Letters stay literal, '*' means any word ending, a space matches any spacing."""
+    if t.strip().lower() == "intern*":  # internships, not "internal audit" or "international" (2026-12-22)
+        return r"intern(?:s|ships?)?"
     return re.sub(r"(\\ )+", r"\\s+", re.escape(t.strip().lower())).replace(r"\*", r"\w*")
 
 
