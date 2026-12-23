@@ -3,6 +3,7 @@ Run: python -m pytest -q
 """
 import json
 import os
+import re
 import sys
 import unittest
 from datetime import date, datetime, timezone
@@ -93,3 +94,17 @@ def test_indiana_is_not_india():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_cyber_only_lists_keep_the_title_check_for_other_fields(monkeypatch):
+    """2026-12-22: an accountant got SOC and PKI jobs, because these lists skipped the title check for everyone."""
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    rows = [{"active": True, "date_posted": now.timestamp(), "title": t, "company_name": "Acme", "url": f"https://x.example/{i}",
+             "locations": ["Remote, US"]} for i, t in enumerate(["PKI Operations Engineer", "Accountant"])]
+
+    def roles():
+        return [c["role"] for c in gl.candidates(rows, 2, now.date(), "cyber")[0]]
+    monkeypatch.setattr(gl, "_similar", lambda title: "")
+    assert roles() == ["PKI Operations Engineer", "Accountant"]  # security user: the list is all theirs
+    monkeypatch.setattr(gl, "TITLE", re.compile(r"\b(accountant|accounting)\b", re.I))
+    assert roles() == ["Accountant"]
