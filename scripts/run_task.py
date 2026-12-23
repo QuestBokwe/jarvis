@@ -471,10 +471,11 @@ def _main(task, watch=None):
                 new = [e["company"] for e in discover.added(0)]
                 note += f"New employers added: {', '.join(new[:15])}{' and more' if len(new) > 15 else ''}\n\n" if new else ""
             note += f"NO PACKET YET (70+): {', '.join(bare)}\n\n" if bare else ""
-            notify.send(note + f.read_text(encoding="utf-8"))
+            report = note + f.read_text(encoding="utf-8")
         else:
-            notify.send(f"{problems}Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. "
-                        f"{res['text'][:300]}")
+            report = f"{problems}Jarvis {task} run: {res['status']} after {res['duration_s']:.0f}s. {res['text'][:300]}"
+        notify.send(report)
+        print(f"\n{report}", flush=True)  # someone who ran it by hand is waiting for it
     except SystemExit as e:  # .env not set up yet
         print(f"notify skipped: {e}")
     except Exception as e:
@@ -503,4 +504,6 @@ def discover_key(e):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ""))
