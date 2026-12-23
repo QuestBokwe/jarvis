@@ -341,7 +341,7 @@ def place_problem(f, text=""):
     """Summer internships may be on site anywhere in the US (decision 2026-12-01). Fall, spring, winter,
     co-op and year-round roles must be remote or in the user's area. Abroad never works."""
     loc = f.get("location", "")
-    if (wl.ABROAD.search(loc) or CANADA.search(loc)) and not re.search(r"united states|\bus\b|\busa\b|americas|north america", loc, re.I):
+    if wl.abroad(loc) or (CANADA.search(loc) and not wl.US_WORD.search(loc)):
         return f"location abroad ({loc})"
     if f.get("work_mode") == "remote":
         tied = remote_states(loc, text)
