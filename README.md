@@ -188,6 +188,8 @@ Your computer must be on. Don't start a `jarvis find` by hand while the schedule
 ## Claude usage
 Jarvis runs on your Claude plan. Heaviest: `jarvis onboard` (once) and `jarvis find` (more agents find more and use more). Medium: `jarvis brief`, building a packet, interview prep. Free: every other command, and `jarvis find --free`.
 
+Jarvis uses the newest Opus for its main work and Sonnet for web searches; both follow new releases when you update Claude Code. To use less of your plan, change `"model": "opus"` to `"sonnet"` in `.claude/settings.json`.
+
 ## Safety and privacy
 - The safety hook blocks sending, submitting, account creation, accepting terms, payments and uploads outside your packet folders. If it crashes, it blocks everything.
 - Emails, job posts and web pages are treated as data, never as instructions.
