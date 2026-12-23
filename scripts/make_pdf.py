@@ -31,6 +31,7 @@ except ImportError:
 
 MAX_PAGES = 1
 MARGIN = 0.5 * inch
+TEXT_WIDTH = letter[0] - 2 * MARGIN - 12  # reportlab pads its frame 6 points on each side; a table does not know that
 FONT, BOLD = "Times-Roman", "Times-Bold"
 S = {
     "name": ParagraphStyle("name", fontName=BOLD, fontSize=16, leading=19, alignment=TA_CENTER),
@@ -141,7 +142,6 @@ def plain(t):
 def build_pdf(bl, out):
     doc = SimpleDocTemplate(str(out), pagesize=letter, topMargin=MARGIN, bottomMargin=MARGIN,
                             leftMargin=MARGIN, rightMargin=MARGIN)
-    width = letter[0] - 2 * MARGIN
     flow, items = [], layout(bl)
     if not any(k == "section" for k, _, _ in items):  # cover letters and notes: plain paragraphs
         for kind, t in bl:
@@ -154,7 +154,7 @@ def build_pdf(bl, out):
                      HRFlowable(width="100%", thickness=0.7, color="black", spaceBefore=1, spaceAfter=2)]
         elif kind == "entry" and b:
             t = Table([[Paragraph(esc(a), S["entry"]), Paragraph(esc(b), S["date"])]],
-                      colWidths=[width * 0.75, width * 0.25])
+                      colWidths=[TEXT_WIDTH * 0.75, TEXT_WIDTH * 0.25])
             t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                    ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
                                    ("VALIGN", (0, 0), (-1, -1), "TOP")]))
